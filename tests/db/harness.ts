@@ -17,11 +17,6 @@ grant usage on schema auth to authenticated, anon;
 grant execute on all functions in schema auth to authenticated, anon;
 `
 
-const GRANTS = `
-grant usage on schema public to authenticated;
-grant select, insert, update, delete on all tables in schema public to authenticated;
-`
-
 export async function novoBanco() {
   const db = new PGlite()
   await db.exec(STUB)
@@ -30,7 +25,6 @@ export async function novoBanco() {
     if (f.includes('fotos')) continue // storage é testado no Supabase local
     await db.exec(readFileSync(join(dir, f), 'utf8'))
   }
-  await db.exec(GRANTS)
   return db
 }
 
