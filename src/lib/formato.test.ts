@@ -1,0 +1,94 @@
+import { describe, it, expect } from 'vitest'
+import { combinaBusca, estadoGarantia, estoqueBaixo, lerValor, moeda, nomeSeguro, dataBR, tamanhoLegivel, centavosParaTexto } from './formato'
+import type { Equipamento } from './tipos'
+
+const base: Equipamento = {
+  id: '1', ministerio_id: 'm', tipo: 'patrimonio', codigo: 'MID-0014', nome: 'Câmera Sony', categoria: 'Vídeo', marca: 'Sony',
+  modelo: 'FX3', numero_serie: 'SN123', conservacao: 'bom', situacao: 'disponivel', local: 'Sala de mídia', anexado_a: null,
+  quantidade: 1, quantidade_minima: null, valor_centavos: 1500000, foto_path: null, link: null, observacoes: null,
+  data_compra: null, garantia_ate: null,
+}
+
+describe('garantia', () => {
+  const hoje = new Date(2026, 11, 21) // 21/12/2026, horário local
+  it('dado garantia em 10 dias, quando calcula, então avisa que está vencendo', () => {
+    expect(estadoGarantia('2027-12-31', hoje).tipo).toBe('vigente')
+    expect(estadoGarantia('2026-12-31', hoje)).toEqual({ tipo: 'vencendo', dias: 10 })
+  })
+  it('dado garantia que vence hoje, então ainda vale (0 dias)', () => {
+    expect(estadoGarantia('2026-12-21', hoje)).toEqual({ tipo: 'vencendo', dias: 0 })
+  })
+  it('dado garantia de ontem, então está vencida', () => {
+    expect(estadoGarantia('2026-12-20', hoje)).toEqual({ tipo: 'vencida', dias: -1 })
+  })
+  it('dado exatamente 30 dias, então avisa; com 31, não', () => {
+    expect(estadoGarantia('2027-01-20', hoje).tipo).toBe('vencendo')
+    expect(estadoGarantia('2027-01-21', hoje).tipo).toBe('vigente')
+  })
+  it('dado sem data, então é "sem garantia"', () => {
+    expect(estadoGarantia(null, hoje)).toEqual({ tipo: 'sem', dias: null })
+  })
+  it('dado mudança de horário de verão, então os dias não se deslocam', () => {
+    expect(estadoGarantia('2027-03-01', new Date(2027, 1, 1)).dias).toBe(28)
+  })
+})
+
+describe('busca global', () => {
+  it('dado palavra sem acento, quando busca "camera", então acha "Câmera"', () => {
+    expect(combinaBusca(base, 'camera')).toBe(true)
+  })
+  it('dado várias palavras em campos diferentes, quando busca, então exige todas', () => {
+    expect(combinaBusca(base, 'sony sala')).toBe(true)
+    expect(combinaBusca(base, 'sony louvor')).toBe(false)
+  })
+  it('dado código ou número de série, quando busca, então acha', () => {
+    expect(combinaBusca(base, 'mid-0014')).toBe(true)
+    expect(combinaBusca(base, 'sn123')).toBe(true)
+  })
+  it('dado busca vazia, então mostra tudo', () => {
+    expect(combinaBusca(base, '   ')).toBe(true)
+  })
+})
+
+describe('valores', () => {
+  it('dado texto em formatos brasileiros e simples, quando lê, então vira centavos', () => {
+    expect(lerValor('1.234,56')).toBe(123456)
+    expect(lerValor('R$ 15,5')).toBe(1550)
+    expect(lerValor('1234.56')).toBe(123456)
+    expect(lerValor('10')).toBe(1000)
+    expect(lerValor('')).toBeNull()
+  })
+  it('dado texto inválido ou com mais de 2 casas, quando lê, então é NaN', () => {
+    expect(lerValor('abc')).toBeNaN()
+    expect(lerValor('-5')).toBeNaN()
+    expect(lerValor('1,234')).toBeNaN()
+  })
+  it('dado 0,29 e 1,15, quando lê, então não perde centavo por ponto flutuante', () => {
+    expect(lerValor('0,29')).toBe(29)
+    expect(lerValor('1,15')).toBe(115)
+  })
+  it('formata moeda, data e tamanho', () => {
+    expect(moeda(150000).replace(/\s/g, ' ')).toBe('R$ 1.500,00')
+    expect(moeda(null)).toBe('—')
+    expect(dataBR('2026-12-05')).toBe('05/12/2026')
+    expect(tamanhoLegivel(512)).toBe('512 B')
+    expect(tamanhoLegivel(150 * 1024)).toBe('150 KB')
+    expect(tamanhoLegivel(2.5 * 1024 * 1024)).toBe('2,5 MB')
+    expect(centavosParaTexto(123456)).toBe('1234,56')
+  })
+})
+
+describe('estoque e arquivos', () => {
+  it('dado consumível no mínimo ou abaixo, então está baixo; patrimônio nunca', () => {
+    expect(estoqueBaixo({ ...base, tipo: 'consumivel', quantidade: 2, quantidade_minima: 2 })).toBe(true)
+    expect(estoqueBaixo({ ...base, tipo: 'consumivel', quantidade: 3, quantidade_minima: 2 })).toBe(false)
+    expect(estoqueBaixo({ ...base, tipo: 'consumivel', quantidade: 0, quantidade_minima: null })).toBe(false)
+    expect(estoqueBaixo({ ...base, quantidade: 1, quantidade_minima: 5 })).toBe(false)
+  })
+  it('dado nome de arquivo com acento, espaço e caminho malicioso, então vira nome seguro', () => {
+    expect(nomeSeguro('Nota Fiscal – Câmera.PDF')).toBe('nota-fiscal-camera.pdf')
+    expect(nomeSeguro('../../etc/passwd')).toBe('passwd')
+    expect(nomeSeguro('.pdf')).toBe('pdf')
+    expect(nomeSeguro('***.jpg')).toBe('arquivo.jpg')
+  })
+})

@@ -6,9 +6,13 @@ orçamentos de projetos e membros com papéis. Sucessor do
 
 ## Estado
 
-Etapa 0 (base) em desenvolvimento: banco com regras de acesso por ministério, leitor de etiquetas,
-login por link no e-mail e estrutura das telas. As telas de estoque, QR, orçamentos e membros vêm nas
-próximas etapas. Nada publicado ainda.
+Etapa 0 (base) e Etapa 1 (estoque) implementadas. Nada publicado ainda.
+
+Etapa 1: cadastro, edição e lista de equipamentos com filtros e busca global; kits (um nível); fotos;
+documentos anexados (PDF ou imagem, até 5 MB) com nota fiscal, manual, garantia e laudo; garantia com aviso
+(30 dias) no Início e na lista; estoque baixo para consumíveis; leitor de QR (câmera, foto ou digitação,
+aceita os links `?patrimonio=MID-XXXX` já impressos); impressão de etiquetas QR.
+Movimentações, membros e orçamentos vêm nas próximas etapas.
 
 ## Rodar localmente
 
@@ -34,7 +38,7 @@ npm run dev
 `npm test` roda os testes do leitor de etiquetas e os testes do banco: as migrações reais são aplicadas num
 Postgres em memória (PGlite) e as regras de acesso são verificadas com usuários fictícios
 (isolamento entre ministérios, papéis, etiquetas, anexos, movimentações e orçamentos).
-O armazenamento de fotos (`20261220000100_fotos.sql`) depende do Supabase e é verificado no projeto real.
+Os arquivos de armazenamento (`*_fotos.sql` e `*_storage_documentos.sql`) dependem do Supabase e são verificados no projeto real.
 
 ## Modelo de dados
 
@@ -42,6 +46,7 @@ O armazenamento de fotos (`20261220000100_fotos.sql`) depende do Supabase e é v
 | --- | --- |
 | `ministerios` | Nome, sigla das etiquetas (MID, LOU…), cor |
 | `membros` | Pessoas de cada ministério, função e papel (admin, editor, leitor) |
-| `equipamentos` | Patrimônio (com etiqueta, unitário) ou consumível (com quantidade); pode estar anexado a um kit |
+| `equipamentos` | Patrimônio (com etiqueta, unitário) ou consumível (com quantidade); pode estar anexado a um kit; data da compra e fim da garantia |
+| `documentos` | Notas fiscais, manuais, garantias e laudos anexados a um equipamento (arquivo no bucket privado `documentos`) |
 | `movimentacoes` | Retirada, devolução, manutenção, entrada e saída; atualizam a situação e o estoque |
 | `orcamentos`, `orcamento_itens`, `orcamento_membros` | Projeto ou evento, itens do estoque ou a comprar, equipe |

@@ -1,0 +1,167 @@
+import { useState, type FormEvent } from 'react'
+import type { Contexto, Vista } from '../lib/contexto'
+import { caminhoFoto, cliente, enviarFoto } from '../lib/dados'
+import { centavosParaTexto, CONSERVACAO, lerValor } from '../lib/formato'
+import { comprimirFoto } from '../lib/imagem'
+import type { Conservacao, Equipamento } from '../lib/tipos'
+
+type Campos = {
+  tipo: 'patrimonio' | 'consumivel'; codigo: string; nome: string; categoria: string; marca: string; modelo: string
+  numero_serie: string; conservacao: Conservacao; local: string; anexado_a: string; quantidade: string
+  quantidade_minima: string; valor: string; link: string; observacoes: string; data_compra: string; garantia_ate: string
+}
+
+function iniciais(e: Equipamento | undefined, codigo: string, anexarA: string): Campos {
+  return {
+    tipo: e?.tipo ?? 'patrimonio', codigo: e?.codigo ?? codigo, nome: e?.nome ?? '', categoria: e?.categoria ?? '',
+    marca: e?.marca ?? '', modelo: e?.modelo ?? '', numero_serie: e?.numero_serie ?? '', conservacao: e?.conservacao ?? 'nao_informado',
+    local: e?.local ?? '', anexado_a: e?.anexado_a ?? anexarA, quantidade: String(e?.quantidade ?? 1),
+    quantidade_minima: e?.quantidade_minima == null ? '' : String(e.quantidade_minima), valor: centavosParaTexto(e?.valor_centavos ?? null),
+    link: e?.link ?? '', observacoes: e?.observacoes ?? '', data_compra: e?.data_compra ?? '', garantia_ate: e?.garantia_ate ?? '',
+  }
+}
+
+const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
+
+export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Extract<Vista, { t: 'form' }>; setVista: (v: Vista) => void }) {
+  const editando = vista.id ? ctx.equipamentos.find(e => e.id === vista.id) : undefined
+  const [c, setC] = useState<Campos>(() => iniciais(editando, vista.codigo ?? '', vista.anexarA ?? ''))
+  const [foto, setFoto] = useState<{ blob: Blob; url: string } | null>(null)
+  const [erro, setErro] = useState('')
+  const [salvando, setSalvando] = useState(false)
+  const set = <K extends keyof Campos>(k: K, v: Campos[K]) => setC(x => ({ ...x, [k]: v }))
+  const patrimonio = c.tipo === 'patrimonio'
+  const temAnexos = !!editando && ctx.equipamentos.some(e => e.anexado_a === editando.id)
+  const principais = ctx.equipamentos.filter(e => !e.anexado_a && e.id !== editando?.id)
+
+  if (vista.id && !editando) return <div className="card"><p>Equipamento não encontrado.</p></div>
+  if (!ctx.podeEditar) return <div className="card"><p>Seu papel neste ministério só permite consultar.</p></div>
+
+  async function gerarEtiqueta() {
+    const { data, error } = await cliente().rpc('proxima_etiqueta', { m: ctx.vinculo.ministerio.id })
+    if (error || !data) return setErro('Não foi possível gerar a etiqueta agora.')
+    set('codigo', data as string)
+  }
+
+  async function escolherFoto(arquivo: File | undefined) {
+    if (!arquivo) return
+    setErro('')
+    try {
+      const blob = await comprimirFoto(arquivo)
+      if (foto) URL.revokeObjectURL(foto.url)
+      setFoto({ blob, url: URL.createObjectURL(blob) })
+    } catch (e) {
+      setErro((e as Error).message)
+    }
+  }
+
+  async function salvar(ev: FormEvent) {
+    ev.preventDefault()
+    setErro('')
+    const valor = lerValor(c.valor)
+    if (Number.isNaN(valor)) return setErro('Valor inválido. Use o formato 1.234,56.')
+    const qtd = patrimonio ? 1 : Number(c.quantidade)
+    if (!Number.isInteger(qtd) || qtd < 0) return setErro('Quantidade inválida.')
+    const min = c.quantidade_minima.trim() === '' ? null : Number(c.quantidade_minima)
+    if (min !== null && (!Number.isInteger(min) || min < 0)) return setErro('Quantidade mínima inválida.')
+    if (c.garantia_ate && c.data_compra && c.garantia_ate < c.data_compra) return setErro('A garantia não pode terminar antes da data da compra.')
+    if (c.link && !/^https?:\/\/\S+$/i.test(c.link)) return setErro('O link precisa começar com http:// ou https://.')
+
+    const id = editando?.id ?? crypto.randomUUID()
+    const m = ctx.vinculo.ministerio
+    const linha = {
+      tipo: c.tipo, codigo: patrimonio ? vazio(c.codigo.toUpperCase()) : null, nome: c.nome.trim(), categoria: vazio(c.categoria),
+      marca: vazio(c.marca), modelo: vazio(c.modelo), numero_serie: vazio(c.numero_serie), conservacao: c.conservacao,
+      local: vazio(c.local), anexado_a: c.anexado_a || null, quantidade: qtd, quantidade_minima: patrimonio ? null : min,
+      valor_centavos: valor, link: vazio(c.link), observacoes: vazio(c.observacoes),
+      data_compra: c.data_compra || null, garantia_ate: c.garantia_ate || null,
+    }
+    setSalvando(true)
+    const db = cliente()
+    let fotoPath: string | null = null
+    try {
+      if (foto) fotoPath = await enviarFoto(m.id, id, foto.blob)
+    } catch {
+      setSalvando(false)
+      return setErro('Não foi possível enviar a foto. Tente de novo ou salve sem foto.')
+    }
+    const dados = fotoPath ? { ...linha, foto_path: fotoPath } : linha
+    const { error } = editando
+      ? await db.from('equipamentos').update(dados).eq('id', id)
+      : await db.from('equipamentos').insert({ ...dados, id, ministerio_id: m.id })
+    if (error) {
+      if (fotoPath && !editando) await db.storage.from('fotos').remove([caminhoFoto(m.id, id)])
+      setSalvando(false)
+      const t = error.message
+      return setErro(
+        t.includes('equipamentos_ministerio_id_codigo_key') ? 'Essa etiqueta já está em uso.'
+          : t.includes('sigla') ? `A etiqueta precisa começar com ${m.sigla}-.`
+          : t.includes('um nível') || t.includes('já tem itens anexados') ? t
+          : t.includes('equipamentos_codigo_check') ? 'Etiqueta inválida. Use o formato MID-0001.'
+          : 'Não foi possível salvar. Confira os campos e tente de novo.')
+    }
+    await ctx.recarregar()
+    setSalvando(false)
+    setVista({ t: 'detalhe', id })
+  }
+
+  return (
+    <form className="card form-grande" onSubmit={salvar}>
+      <h1>{editando ? 'Editar equipamento' : 'Novo equipamento'}</h1>
+      <div className="grade">
+        <label>Tipo
+          <select value={c.tipo} disabled={!!editando} onChange={e => set('tipo', e.target.value as Campos['tipo'])}>
+            <option value="patrimonio">Patrimônio (com etiqueta)</option><option value="consumivel">Consumível (quantidade)</option>
+          </select>
+        </label>
+        <label>Nome<input required maxLength={160} value={c.nome} onChange={e => set('nome', e.target.value)} /></label>
+        {patrimonio && (
+          <label>Etiqueta
+            <span className="com-botao">
+              <input value={c.codigo} placeholder={`${ctx.vinculo.ministerio.sigla}-0001`} maxLength={11} onChange={e => set('codigo', e.target.value.toUpperCase())} />
+              <button type="button" className="btn btn-sec" onClick={gerarEtiqueta}>Gerar próxima</button>
+            </span>
+          </label>
+        )}
+        {!patrimonio && (
+          <>
+            <label>Quantidade em estoque<input inputMode="numeric" required value={c.quantidade} onChange={e => set('quantidade', e.target.value)} /></label>
+            <label>Avisar quando chegar a<input inputMode="numeric" placeholder="ex.: 2" value={c.quantidade_minima} onChange={e => set('quantidade_minima', e.target.value)} /></label>
+          </>
+        )}
+        <label>Categoria<input maxLength={60} value={c.categoria} placeholder="Áudio, Vídeo, Cabos…" onChange={e => set('categoria', e.target.value)} /></label>
+        <label>Marca<input maxLength={80} value={c.marca} onChange={e => set('marca', e.target.value)} /></label>
+        <label>Modelo<input maxLength={80} value={c.modelo} onChange={e => set('modelo', e.target.value)} /></label>
+        {patrimonio && <label>Número de série<input maxLength={80} value={c.numero_serie} onChange={e => set('numero_serie', e.target.value)} /></label>}
+        <label>Estado de conservação
+          <select value={c.conservacao} onChange={e => set('conservacao', e.target.value as Conservacao)}>
+            {Object.entries(CONSERVACAO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        <label>Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} /></label>
+        <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
+        <label>Data da compra<input type="date" value={c.data_compra} onChange={e => set('data_compra', e.target.value)} /></label>
+        <label>Garantia válida até<input type="date" value={c.garantia_ate} onChange={e => set('garantia_ate', e.target.value)} /></label>
+        <label>Anexar a um kit
+          <select value={c.anexado_a} disabled={temAnexos} onChange={e => set('anexado_a', e.target.value)}>
+            <option value="">Não, é um item principal</option>
+            {principais.map(p => <option key={p.id} value={p.id}>{p.codigo ? `${p.codigo} · ` : ''}{p.nome}</option>)}
+          </select>
+          {temAnexos && <small className="muted">Este item já é um kit, então não pode ser anexado a outro.</small>}
+        </label>
+        <label>Link (loja ou manual)<input type="url" maxLength={300} value={c.link} placeholder="https://" onChange={e => set('link', e.target.value)} /></label>
+      </div>
+      <label>Observações<textarea rows={3} maxLength={2000} value={c.observacoes} onChange={e => set('observacoes', e.target.value)} /></label>
+      <label>Foto
+        <input type="file" accept="image/*" onChange={e => void escolherFoto(e.target.files?.[0])} />
+        <small className="muted">A foto é reduzida automaticamente. {editando?.foto_path && !foto ? 'Escolher outra substitui a atual.' : ''}</small>
+      </label>
+      {foto && <img className="previa" src={foto.url} alt="Prévia da foto escolhida" />}
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      <div className="acoes">
+        <button className="btn" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button>
+        <button type="button" className="btn btn-sec" disabled={salvando} onClick={() => setVista(editando ? { t: 'detalhe', id: editando.id } : { t: 'lista' })}>Cancelar</button>
+      </div>
+    </form>
+  )
+}

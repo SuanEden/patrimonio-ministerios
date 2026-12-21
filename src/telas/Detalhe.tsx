@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { Contexto, Vista } from '../lib/contexto'
+import { carregarDocumentos, cliente, enviarDocumento, excluirDocumento, limparArquivos, urlAssinada } from '../lib/dados'
+import { CATEGORIA_DOC, CONSERVACAO, dataBR, moeda, tamanhoLegivel } from '../lib/formato'
+import type { Documento, Equipamento } from '../lib/tipos'
+import { SeloGarantia, SeloSituacao } from './Selos'
+
+export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void }) {
+  const [foto, setFoto] = useState<string | null>(null)
+  const [docs, setDocs] = useState<Documento[] | null>(null)
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const [categoria, setCategoria] = useState<Documento['categoria']>('nota_fiscal')
+  const anexos = ctx.equipamentos.filter(x => x.anexado_a === e.id)
+  const kit = e.anexado_a ? ctx.equipamentos.find(x => x.id === e.anexado_a) : undefined
+
+  const carregarDocs = useCallback(async () => {
+    try { setDocs(await carregarDocumentos(e.id)) } catch { setErro('Não foi possível carregar os documentos.') }
+  }, [e.id])
+
+  useEffect(() => { void carregarDocs() }, [carregarDocs])
+  useEffect(() => {
+    let vivo = true
+    if (e.foto_path) void urlAssinada('fotos', e.foto_path).then(u => { if (vivo) setFoto(u) })
+    return () => { vivo = false }
+  }, [e.foto_path])
+
+  async function anexar(arquivo: File | undefined) {
+    if (!arquivo) return
+    setErro('')
+    setEnviando(true)
+    try {
+      await enviarDocumento(ctx.vinculo.ministerio.id, e.id, arquivo, categoria)
+      await carregarDocs()
+    } catch (x) {
+      setErro((x as Error).message.startsWith('Use') || (x as Error).message.startsWith('O arquivo') ? (x as Error).message : 'Não foi possível enviar o documento. Tente de novo.')
+    }
+    setEnviando(false)
+  }
+
+  async function abrirDoc(d: Documento) {
+    const url = await urlAssinada('documentos', d.path, 300)
+    if (url) window.open(url, '_blank', 'noopener')
+    else setErro('Não foi possível abrir o documento.')
+  }
+
+  async function removerDoc(d: Documento) {
+    if (!window.confirm(`Excluir o documento "${d.nome}"?`)) return
+    try { await excluirDocumento(d); await carregarDocs() } catch { setErro('Não foi possível excluir o documento.') }
+  }
+
+  async function excluir() {
+    if (!window.confirm(`Excluir "${e.nome}" definitivamente? Fotos, documentos e histórico dele também serão apagados.`)) return
+    try {
+      await limparArquivos(e)
+      const { error } = await cliente().from('equipamentos').delete().eq('id', e.id)
+      if (error) throw error
+      await ctx.recarregar()
+      setVista({ t: 'lista' })
+    } catch { setErro('Não foi possível excluir. Só administradores podem excluir.') }
+  }
+
+  const linhas: [string, string][] = [
+    ['Categoria', e.categoria ?? '—'], ['Marca', e.marca ?? '—'], ['Modelo', e.modelo ?? '—'],
+    ...(e.tipo === 'patrimonio' ? [['Número de série', e.numero_serie ?? '—'] as [string, string]] : []),
+    ['Conservação', CONSERVACAO[e.conservacao]], ['Local', e.local ?? '—'],
+    ['Valor', moeda(e.valor_centavos) + (e.tipo === 'consumivel' && e.valor_centavos != null ? ' por unidade' : '')],
+    ['Compra', dataBR(e.data_compra)], ['Garantia até', dataBR(e.garantia_ate)],
+  ]
+
+  return (
+    <>
+      <button className="btn btn-sec" onClick={() => setVista({ t: 'lista' })}>← Estoque</button>
+      <div className="card detalhe">
+        {foto ? <img className="foto" src={foto} alt={`Foto de ${e.nome}`} /> : <div className="foto foto-vazia" aria-hidden="true">{e.tipo === 'patrimonio' ? '▦' : '▤'}</div>}
+        <div>
+          <p className="muted">{e.codigo ?? 'Consumível'}</p>
+          <h1>{e.nome}</h1>
+          <p className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} />
+            {e.tipo === 'consumivel' && <span className="selo selo-neutro">{e.quantidade} em estoque{e.quantidade_minima != null ? ` (mín. ${e.quantidade_minima})` : ''}</span>}</p>
+          <dl className="dados">{linhas.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
+          {e.observacoes && <p>{e.observacoes}</p>}
+          <div className="acoes">
+            {ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>}
+            {ctx.podeEditar && e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Anexar item</button>}
+            {ctx.ehAdmin && <button className="btn btn-perigo" onClick={excluir}>Excluir</button>}
+          </div>
+        </div>
+      </div>
+
+      {(kit || anexos.length > 0) && (
+        <section className="card" aria-labelledby="h-kit">
+          <h2 id="h-kit">Kit</h2>
+          {kit && <p>Anexado a <button className="link" onClick={() => setVista({ t: 'detalhe', id: kit.id })}>{kit.codigo ? `${kit.codigo} · ` : ''}{kit.nome}</button></p>}
+          {anexos.length > 0 && <ul className="lista">{anexos.map(a => (
+            <li key={a.id}><button className="linha" onClick={() => setVista({ t: 'detalhe', id: a.id })}>
+              <span className="linha-corpo"><strong>{a.nome}</strong><span className="muted">{a.codigo ?? `${a.quantidade} un.`}</span></span></button></li>))}</ul>}
+        </section>
+      )}
+
+      <section className="card" aria-labelledby="h-docs">
+        <h2 id="h-docs">Documentos</h2>
+        {docs === null && <p className="muted" role="status">Carregando…</p>}
+        {docs?.length === 0 && <p className="muted">Nenhum documento anexado.</p>}
+        {docs && docs.length > 0 && <ul className="lista">{docs.map(d => (
+          <li key={d.id} className="doc">
+            <button className="linha" onClick={() => void abrirDoc(d)}>
+              <span className="linha-icone" aria-hidden="true">{d.mime === 'application/pdf' ? '📄' : '🖼'}</span>
+              <span className="linha-corpo"><strong>{d.nome}</strong><span className="muted">{CATEGORIA_DOC[d.categoria]} · {tamanhoLegivel(d.tamanho)} · {new Date(d.criado_em).toLocaleDateString('pt-BR')}</span></span>
+            </button>
+            {ctx.podeEditar && <button className="btn btn-sec" aria-label={`Excluir ${d.nome}`} onClick={() => void removerDoc(d)}>Excluir</button>}
+          </li>))}</ul>}
+        {ctx.podeEditar && (
+          <div className="envio">
+            <label>Tipo do documento
+              <select value={categoria} onChange={ev => setCategoria(ev.target.value as Documento['categoria'])}>
+                {Object.entries(CATEGORIA_DOC).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </label>
+            <label>Anexar arquivo (PDF ou imagem, até 5 MB)
+              <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" disabled={enviando}
+                onChange={ev => { void anexar(ev.target.files?.[0]); ev.target.value = '' }} />
+            </label>
+            {enviando && <p className="muted" role="status">Enviando…</p>}
+          </div>
+        )}
+      </section>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+    </>
+  )
+}

@@ -22,7 +22,7 @@ export async function novoBanco() {
   await db.exec(STUB)
   const dir = join(import.meta.dirname, '../../supabase/migrations')
   for (const f of readdirSync(dir).sort()) {
-    if (f.includes('fotos')) continue // storage é testado no Supabase local
+    if (/fotos|storage/.test(f)) continue // storage é testado no Supabase real
     await db.exec(readFileSync(join(dir, f), 'utf8'))
   }
   return db
