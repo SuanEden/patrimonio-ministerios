@@ -38,6 +38,8 @@ export interface Equipamento {
   observacoes: string | null
   data_compra: string | null
   garantia_ate: string | null
+  manutencao_cada_dias: number | null
+  ultima_manutencao: string | null
 }
 
 export interface Documento {
@@ -48,5 +50,50 @@ export interface Documento {
   path: string
   mime: string
   tamanho: number
+  criado_em: string
+}
+
+export interface Membro {
+  id: string
+  user_id: string | null
+  nome: string
+  email: string | null
+  telefone: string | null
+  funcao: string | null
+  papel: Papel
+  ativo: boolean
+}
+
+export type TipoMovimentacao = 'retirada' | 'devolucao' | 'manutencao' | 'retorno_manutencao' | 'entrada' | 'saida' | 'baixa'
+
+export interface Movimentacao {
+  id: string
+  tipo: TipoMovimentacao
+  quantidade: number
+  motivo: string | null
+  membro_id: string | null
+  devolucao_prevista: string | null
+  termo_aceito: boolean
+  foto_path: string | null
+  conservacao_apos: Conservacao | null
+  criado_por: string | null
+  criado_em: string
+}
+
+export interface Emprestimo {
+  equipamento_id: string
+  membro_id: string | null
+  devolucao_prevista: string | null
+  retirado_em: string
+}
+
+export interface Alteracao {
+  id: number
+  tabela: string
+  registro_id: string
+  acao: 'insert' | 'update' | 'delete'
+  usuario: string | null
+  antes: Record<string, unknown> | null
+  depois: Record<string, unknown> | null
   criado_em: string
 }

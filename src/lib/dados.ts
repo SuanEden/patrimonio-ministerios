@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from './supabase'
-import type { Documento, Equipamento } from './tipos'
+import type { Alteracao, Documento, Emprestimo, Equipamento, Membro, Movimentacao, TipoMovimentacao, Conservacao } from './tipos'
 import { nomeSeguro } from './formato'
 
 export function cliente(): SupabaseClient {
@@ -9,7 +9,7 @@ export function cliente(): SupabaseClient {
 }
 
 const COLUNAS =
-  'id, ministerio_id, tipo, codigo, nome, categoria, marca, modelo, numero_serie, conservacao, situacao, local, anexado_a, quantidade, quantidade_minima, valor_centavos, foto_path, link, observacoes, data_compra, garantia_ate'
+  'id, ministerio_id, tipo, codigo, nome, categoria, marca, modelo, numero_serie, conservacao, situacao, local, anexado_a, quantidade, quantidade_minima, valor_centavos, foto_path, link, observacoes, data_compra, garantia_ate, manutencao_cada_dias, ultima_manutencao'
 
 export async function carregarEquipamentos(ministerioId: string): Promise<Equipamento[]> {
   const { data, error } = await cliente().from('equipamentos').select(COLUNAS)
@@ -82,4 +82,67 @@ export async function limparArquivos(e: Equipamento): Promise<void> {
   const docs = await carregarDocumentos(e.id)
   if (docs.length) await c.storage.from('documentos').remove(docs.map(d => d.path))
   if (e.foto_path) await c.storage.from('fotos').remove([e.foto_path])
+}
+
+export async function carregarMembros(ministerioId: string): Promise<Membro[]> {
+  const { data, error } = await cliente().from('membros')
+    .select('id, user_id, nome, email, telefone, funcao, papel, ativo').eq('ministerio_id', ministerioId).order('nome')
+  if (error) throw error
+  return data as unknown as Membro[]
+}
+
+export async function carregarEmprestimos(ministerioId: string): Promise<Emprestimo[]> {
+  const { data, error } = await cliente().from('emprestimos_abertos')
+    .select('equipamento_id, membro_id, devolucao_prevista, retirado_em').eq('ministerio_id', ministerioId)
+  if (error) throw error
+  return data as unknown as Emprestimo[]
+}
+
+export async function carregarMovimentacoes(equipamentoId: string): Promise<Movimentacao[]> {
+  const { data, error } = await cliente().from('movimentacoes')
+    .select('id, tipo, quantidade, motivo, membro_id, devolucao_prevista, termo_aceito, foto_path, conservacao_apos, criado_por, criado_em')
+    .eq('equipamento_id', equipamentoId).order('criado_em', { ascending: false }).limit(100)
+  if (error) throw error
+  return data as unknown as Movimentacao[]
+}
+
+export async function carregarAlteracoes(equipamentoId: string): Promise<Alteracao[]> {
+  const { data, error } = await cliente().from('historico')
+    .select('id, tabela, registro_id, acao, usuario, antes, depois, criado_em')
+    .or(`registro_id.eq.${equipamentoId},depois->>equipamento_id.eq.${equipamentoId},antes->>equipamento_id.eq.${equipamentoId}`)
+    .order('id', { ascending: false }).limit(100)
+  if (error) throw error
+  return data as unknown as Alteracao[]
+}
+
+export interface NovaMovimentacao {
+  ministerioId: string
+  equipamentoId: string
+  tipo: TipoMovimentacao
+  quantidade?: number
+  motivo?: string
+  membroId?: string
+  devolucaoPrevista?: string
+  termoAceito?: boolean
+  conservacaoApos?: Conservacao
+  foto?: Blob
+}
+
+export async function registrarMovimentacao(n: NovaMovimentacao): Promise<void> {
+  const c = cliente()
+  let fotoPath: string | null = null
+  if (n.foto) {
+    fotoPath = `${n.ministerioId}/mov/${crypto.randomUUID()}.jpg`
+    const { error } = await c.storage.from('fotos').upload(fotoPath, n.foto, { contentType: n.foto.type })
+    if (error) throw new Error('Não foi possível enviar a foto.')
+  }
+  const { error } = await c.from('movimentacoes').insert({
+    ministerio_id: n.ministerioId, equipamento_id: n.equipamentoId, tipo: n.tipo, quantidade: n.quantidade ?? 1,
+    motivo: n.motivo?.trim() || null, membro_id: n.membroId || null, devolucao_prevista: n.devolucaoPrevista || null,
+    termo_aceito: n.termoAceito ?? false, conservacao_apos: n.conservacaoApos ?? null, foto_path: fotoPath,
+  })
+  if (error) {
+    if (fotoPath) await c.storage.from('fotos').remove([fotoPath])
+    throw error
+  }
 }

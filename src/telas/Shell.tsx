@@ -1,24 +1,26 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { APP_URL } from '../lib/app'
 import type { Contexto, Vista } from '../lib/contexto'
-import { carregarEquipamentos } from '../lib/dados'
+import { carregarEmprestimos, carregarEquipamentos, carregarMembros } from '../lib/dados'
 import { lerEtiqueta } from '../lib/etiqueta'
-import type { Equipamento, Vinculo } from '../lib/tipos'
+import type { Emprestimo, Equipamento, Membro, Vinculo } from '../lib/tipos'
 import { supabase } from '../lib/supabase'
 import { BuscaGlobal } from './BuscaGlobal'
 import { Estoque } from './Estoque'
 import { Inicio } from './Inicio'
+import { Membros } from './Membros'
 
 const Escanear = lazy(() => import('./Escanear').then(m => ({ default: m.Escanear })))
 const Etiquetas = lazy(() => import('./Etiquetas').then(m => ({ default: m.Etiquetas })))
 
-type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'orcamentos' | 'mais'
+type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'membros' | 'orcamentos' | 'mais'
 
 const ROTAS: { id: Rota; rotulo: string; icone: string; barra: boolean }[] = [
   { id: 'inicio', rotulo: 'Início', icone: '⌂', barra: true },
   { id: 'estoque', rotulo: 'Estoque', icone: '▦', barra: true },
   { id: 'escanear', rotulo: 'Escanear', icone: '⌗', barra: true },
   { id: 'etiquetas', rotulo: 'Etiquetas QR', icone: '▣', barra: false },
+  { id: 'membros', rotulo: 'Membros', icone: '☺', barra: false },
   { id: 'orcamentos', rotulo: 'Orçamentos', icone: '🧾', barra: true },
   { id: 'mais', rotulo: 'Mais', icone: '☰', barra: true },
 ]
@@ -33,6 +35,8 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
   const [vista, setVista] = useState<Vista>({ t: 'lista' })
   const [atual, setAtual] = useState(vinculos[0])
   const [equipamentos, setEquipamentos] = useState<Equipamento[]>([])
+  const [membros, setMembros] = useState<Membro[]>([])
+  const [emprestimos, setEmprestimos] = useState<Emprestimo[]>([])
   const [carregado, setCarregado] = useState(false)
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
@@ -41,7 +45,8 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
 
   const recarregar = useCallback(async () => {
     try {
-      setEquipamentos(await carregarEquipamentos(atual.ministerio.id))
+      const [eq, mb, em] = await Promise.all([carregarEquipamentos(atual.ministerio.id), carregarMembros(atual.ministerio.id), carregarEmprestimos(atual.ministerio.id)])
+      setEquipamentos(eq); setMembros(mb); setEmprestimos(em)
       setErro('')
     } catch {
       setErro('Não foi possível carregar o estoque. Verifique a conexão.')
@@ -52,8 +57,8 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
   useEffect(() => { void recarregar() }, [recarregar])
 
   const ctx: Contexto = useMemo(() => ({
-    vinculo: atual, equipamentos, recarregar, podeEditar, ehAdmin: atual.papel === 'admin',
-  }), [atual, equipamentos, recarregar, podeEditar])
+    vinculo: atual, equipamentos, membros, emprestimos, recarregar, podeEditar, ehAdmin: atual.papel === 'admin',
+  }), [atual, equipamentos, membros, emprestimos, recarregar, podeEditar])
 
   const ir = useCallback((r: Rota) => { setRota(r); setAviso(''); if (r === 'estoque') setVista({ t: 'lista' }) }, [])
   const abrir = useCallback((v: Vista) => { setRota('estoque'); setVista(v); setAviso('') }, [])
@@ -113,12 +118,14 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
           {rota === 'escanear' && <Escanear siglaPadrao={atual.ministerio.sigla} aoLer={abrirCodigo} />}
           {rota === 'etiquetas' && <Etiquetas ctx={ctx} />}
         </Suspense>
+        {rota === 'membros' && <Membros ctx={ctx} />}
         {rota === 'orcamentos' && <><h1>{titulo}</h1><div className="card"><p>Os orçamentos chegam na Etapa 3 do plano.</p></div></>}
         {rota === 'mais' && (
           <>
             <h1>Mais</h1>
             <div className="card form-grande">
               <button className="btn btn-sec" onClick={() => ir('etiquetas')}>Etiquetas QR</button>
+              <button className="btn btn-sec" onClick={() => ir('membros')}>Membros</button>
               <button className="btn btn-sec" onClick={trocarTema}>Alternar tema claro/escuro</button>
               <button className="btn btn-sec" onClick={() => supabase?.auth.signOut()}>Sair</button>
             </div>

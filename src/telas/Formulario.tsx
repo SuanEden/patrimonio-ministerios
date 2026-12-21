@@ -9,6 +9,7 @@ type Campos = {
   tipo: 'patrimonio' | 'consumivel'; codigo: string; nome: string; categoria: string; marca: string; modelo: string
   numero_serie: string; conservacao: Conservacao; local: string; anexado_a: string; quantidade: string
   quantidade_minima: string; valor: string; link: string; observacoes: string; data_compra: string; garantia_ate: string
+  manutencao_cada_dias: string; ultima_manutencao: string
 }
 
 function iniciais(e: Equipamento | undefined, codigo: string, anexarA: string): Campos {
@@ -18,6 +19,7 @@ function iniciais(e: Equipamento | undefined, codigo: string, anexarA: string): 
     local: e?.local ?? '', anexado_a: e?.anexado_a ?? anexarA, quantidade: String(e?.quantidade ?? 1),
     quantidade_minima: e?.quantidade_minima == null ? '' : String(e.quantidade_minima), valor: centavosParaTexto(e?.valor_centavos ?? null),
     link: e?.link ?? '', observacoes: e?.observacoes ?? '', data_compra: e?.data_compra ?? '', garantia_ate: e?.garantia_ate ?? '',
+    manutencao_cada_dias: e?.manutencao_cada_dias == null ? '' : String(e.manutencao_cada_dias), ultima_manutencao: e?.ultima_manutencao ?? '',
   }
 }
 
@@ -65,6 +67,8 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     const min = c.quantidade_minima.trim() === '' ? null : Number(c.quantidade_minima)
     if (min !== null && (!Number.isInteger(min) || min < 0)) return setErro('Quantidade mínima inválida.')
     if (c.garantia_ate && c.data_compra && c.garantia_ate < c.data_compra) return setErro('A garantia não pode terminar antes da data da compra.')
+    const rev = c.manutencao_cada_dias.trim() === '' ? null : Number(c.manutencao_cada_dias)
+    if (rev !== null && (!Number.isInteger(rev) || rev < 1 || rev > 3650)) return setErro('Intervalo de revisão inválido (1 a 3650 dias).')
     if (c.link && !/^https?:\/\/\S+$/i.test(c.link)) return setErro('O link precisa começar com http:// ou https://.')
 
     const id = editando?.id ?? crypto.randomUUID()
@@ -75,6 +79,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
       local: vazio(c.local), anexado_a: c.anexado_a || null, quantidade: qtd, quantidade_minima: patrimonio ? null : min,
       valor_centavos: valor, link: vazio(c.link), observacoes: vazio(c.observacoes),
       data_compra: c.data_compra || null, garantia_ate: c.garantia_ate || null,
+      manutencao_cada_dias: patrimonio ? rev : null, ultima_manutencao: patrimonio ? c.ultima_manutencao || null : null,
     }
     setSalvando(true)
     const db = cliente()
@@ -142,6 +147,8 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
         <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
         <label>Data da compra<input type="date" value={c.data_compra} onChange={e => set('data_compra', e.target.value)} /></label>
         <label>Garantia válida até<input type="date" value={c.garantia_ate} onChange={e => set('garantia_ate', e.target.value)} /></label>
+        {patrimonio && <label>Revisão periódica a cada (dias)<input inputMode="numeric" placeholder="ex.: 180" value={c.manutencao_cada_dias} onChange={e => set('manutencao_cada_dias', e.target.value)} /></label>}
+        {patrimonio && <label>Última manutenção<input type="date" value={c.ultima_manutencao} onChange={e => set('ultima_manutencao', e.target.value)} /></label>}
         <label>Anexar a um kit
           <select value={c.anexado_a} disabled={temAnexos} onChange={e => set('anexado_a', e.target.value)}>
             <option value="">Não, é um item principal</option>

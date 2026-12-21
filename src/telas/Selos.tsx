@@ -1,4 +1,4 @@
-import { estadoGarantia, SITUACAO, dataBR } from '../lib/formato'
+import { estadoGarantia, estadoManutencao, SITUACAO, dataBR } from '../lib/formato'
 import type { Equipamento } from '../lib/tipos'
 
 export function SeloSituacao({ e }: { e: Equipamento }) {
@@ -13,4 +13,11 @@ export function SeloGarantia({ e }: { e: Equipamento }) {
   if (g.tipo === 'vencendo')
     return <span className="selo selo-aviso">{g.dias === 0 ? 'Garantia vence hoje' : `Garantia vence em ${g.dias} ${g.dias === 1 ? 'dia' : 'dias'}`}</span>
   return <span className="selo selo-neutro">Garantia até {dataBR(e.garantia_ate)}</span>
+}
+
+export function SeloManutencao({ e }: { e: Equipamento }) {
+  const m = estadoManutencao(e)
+  if (m.tipo === 'sem' || m.tipo === 'ok') return null
+  if (m.tipo === 'vencida') return <span className="selo selo-perigo">Revisão atrasada desde {dataBR(m.proxima)}</span>
+  return <span className="selo selo-aviso">{m.dias === 0 ? 'Revisão hoje' : `Revisão em ${m.dias} ${m.dias === 1 ? 'dia' : 'dias'}`}</span>
 }

@@ -1,17 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { carregarDocumentos, cliente, enviarDocumento, excluirDocumento, limparArquivos, urlAssinada } from '../lib/dados'
-import { CATEGORIA_DOC, CONSERVACAO, dataBR, moeda, tamanhoLegivel } from '../lib/formato'
+import { CATEGORIA_DOC, CONSERVACAO, dataBR, emAtraso, estadoManutencao, moeda, tamanhoLegivel } from '../lib/formato'
 import type { Documento, Equipamento } from '../lib/tipos'
-import { SeloGarantia, SeloSituacao } from './Selos'
+import { Historico } from './Historico'
+import { Movimentar } from './Movimentar'
+import { SeloGarantia, SeloManutencao, SeloSituacao } from './Selos'
 
 export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void }) {
   const [foto, setFoto] = useState<string | null>(null)
   const [docs, setDocs] = useState<Documento[] | null>(null)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [versao, setVersao] = useState(0)
   const [categoria, setCategoria] = useState<Documento['categoria']>('nota_fiscal')
   const anexos = ctx.equipamentos.filter(x => x.anexado_a === e.id)
+  const emprestimo = ctx.emprestimos.find(x => x.equipamento_id === e.id)
+  const quemTem = emprestimo?.membro_id ? ctx.membros.find(m => m.id === emprestimo.membro_id)?.nome : undefined
   const kit = e.anexado_a ? ctx.equipamentos.find(x => x.id === e.anexado_a) : undefined
 
   const carregarDocs = useCallback(async () => {
@@ -32,6 +37,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
     try {
       await enviarDocumento(ctx.vinculo.ministerio.id, e.id, arquivo, categoria)
       await carregarDocs()
+      setVersao(v => v + 1)
     } catch (x) {
       setErro((x as Error).message.startsWith('Use') || (x as Error).message.startsWith('O arquivo') ? (x as Error).message : 'Não foi possível enviar o documento. Tente de novo.')
     }
@@ -46,7 +52,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
 
   async function removerDoc(d: Documento) {
     if (!window.confirm(`Excluir o documento "${d.nome}"?`)) return
-    try { await excluirDocumento(d); await carregarDocs() } catch { setErro('Não foi possível excluir o documento.') }
+    try { await excluirDocumento(d); await carregarDocs(); setVersao(v => v + 1) } catch { setErro('Não foi possível excluir o documento.') }
   }
 
   async function excluir() {
@@ -66,6 +72,8 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
     ['Conservação', CONSERVACAO[e.conservacao]], ['Local', e.local ?? '—'],
     ['Valor', moeda(e.valor_centavos) + (e.tipo === 'consumivel' && e.valor_centavos != null ? ' por unidade' : '')],
     ['Compra', dataBR(e.data_compra)], ['Garantia até', dataBR(e.garantia_ate)],
+    ...(e.manutencao_cada_dias ? [['Revisão', `a cada ${e.manutencao_cada_dias} dias · próxima ${dataBR(estadoManutencao(e).proxima)}`] as [string, string]] : []),
+    ...(e.ultima_manutencao ? [['Última manutenção', dataBR(e.ultima_manutencao)] as [string, string]] : []),
   ]
 
   return (
@@ -76,8 +84,14 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
         <div>
           <p className="muted">{e.codigo ?? 'Consumível'}</p>
           <h1>{e.nome}</h1>
-          <p className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} />
+          <p className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} /><SeloManutencao e={e} />
             {e.tipo === 'consumivel' && <span className="selo selo-neutro">{e.quantidade} em estoque{e.quantidade_minima != null ? ` (mín. ${e.quantidade_minima})` : ''}</span>}</p>
+          {emprestimo && (
+            <p className={emAtraso(emprestimo.devolucao_prevista) ? 'erro' : 'muted'}>
+              Com {quemTem ?? 'alguém'} desde {new Date(emprestimo.retirado_em).toLocaleDateString('pt-BR')}
+              {emprestimo.devolucao_prevista && ` · devolução prevista ${dataBR(emprestimo.devolucao_prevista.slice(0, 10))}${emAtraso(emprestimo.devolucao_prevista) ? ' (em atraso)' : ''}`}
+            </p>
+          )}
           <dl className="dados">{linhas.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
           {e.observacoes && <p>{e.observacoes}</p>}
@@ -88,6 +102,8 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           </div>
         </div>
       </div>
+
+      <Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} />
 
       {(kit || anexos.length > 0) && (
         <section className="card" aria-labelledby="h-kit">
@@ -126,6 +142,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           </div>
         )}
       </section>
+      <Historico ctx={ctx} e={e} versao={versao} />
       {erro && <p className="erro" role="alert">{erro}</p>}
     </>
   )

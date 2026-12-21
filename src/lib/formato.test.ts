@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { combinaBusca, estadoGarantia, estoqueBaixo, lerValor, moeda, nomeSeguro, dataBR, tamanhoLegivel, centavosParaTexto } from './formato'
+import { combinaBusca, emAtraso, estadoGarantia, estadoManutencao, estoqueBaixo, lerValor, moeda, nomeSeguro, dataBR, tamanhoLegivel, centavosParaTexto } from './formato'
 import type { Equipamento } from './tipos'
 
 const base: Equipamento = {
   id: '1', ministerio_id: 'm', tipo: 'patrimonio', codigo: 'MID-0014', nome: 'Câmera Sony', categoria: 'Vídeo', marca: 'Sony',
   modelo: 'FX3', numero_serie: 'SN123', conservacao: 'bom', situacao: 'disponivel', local: 'Sala de mídia', anexado_a: null,
   quantidade: 1, quantidade_minima: null, valor_centavos: 1500000, foto_path: null, link: null, observacoes: null,
-  data_compra: null, garantia_ate: null,
+  data_compra: null, garantia_ate: null, manutencao_cada_dias: null, ultima_manutencao: null,
 }
 
 describe('garantia', () => {
@@ -90,5 +90,34 @@ describe('estoque e arquivos', () => {
     expect(nomeSeguro('../../etc/passwd')).toBe('passwd')
     expect(nomeSeguro('.pdf')).toBe('pdf')
     expect(nomeSeguro('***.jpg')).toBe('arquivo.jpg')
+  })
+})
+
+describe('manutenção programada', () => {
+  const hoje = new Date(2026, 11, 21)
+  it('dado revisão a cada 180 dias, quando calcula, então soma à última manutenção e avisa', () => {
+    expect(estadoManutencao({ manutencao_cada_dias: 180, ultima_manutencao: '2026-06-28', data_compra: null }, hoje)).toEqual({ tipo: 'vencendo', dias: 4, proxima: '2026-12-25' })
+  })
+  it('dado sem última manutenção, quando calcula, então usa a data da compra', () => {
+    expect(estadoManutencao({ manutencao_cada_dias: 30, ultima_manutencao: null, data_compra: '2026-12-01' }, hoje).proxima).toBe('2026-12-31')
+  })
+  it('dado prazo vencido, então está atrasada; dado longe, então ok', () => {
+    expect(estadoManutencao({ manutencao_cada_dias: 10, ultima_manutencao: '2026-12-01', data_compra: null }, hoje).tipo).toBe('vencida')
+    expect(estadoManutencao({ manutencao_cada_dias: 365, ultima_manutencao: '2026-12-01', data_compra: null }, hoje).tipo).toBe('ok')
+  })
+  it('dado sem intervalo ou sem data base, então não alerta', () => {
+    expect(estadoManutencao({ manutencao_cada_dias: null, ultima_manutencao: '2026-01-01', data_compra: null }, hoje).tipo).toBe('sem')
+    expect(estadoManutencao({ manutencao_cada_dias: 30, ultima_manutencao: null, data_compra: null }, hoje).tipo).toBe('sem')
+  })
+})
+
+describe('atraso de devolução', () => {
+  const agora = new Date(2026, 11, 21, 10, 0)
+  it('dado previsão para hoje, então ainda não está em atraso', () => {
+    expect(emAtraso(new Date(2026, 11, 21, 23, 59).toISOString(), agora)).toBe(false)
+  })
+  it('dado previsão de ontem, então está em atraso; sem previsão, nunca', () => {
+    expect(emAtraso(new Date(2026, 11, 20, 12, 0).toISOString(), agora)).toBe(true)
+    expect(emAtraso(null, agora)).toBe(false)
   })
 })

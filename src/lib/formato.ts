@@ -80,3 +80,51 @@ export function nomeSeguro(bruto: string): string {
   const e = ext.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5)
   return e ? `${limpo}.${e}` : limpo
 }
+
+export const TIPO_MOVIMENTACAO: Record<string, string> = {
+  retirada: 'Retirada', devolucao: 'Devolução', manutencao: 'Enviado para manutenção', retorno_manutencao: 'Voltou da manutenção',
+  entrada: 'Entrada no estoque', saida: 'Saída do estoque', baixa: 'Baixa',
+}
+
+export const PAPEL: Record<string, string> = { admin: 'Administrador', editor: 'Editor', leitor: 'Leitor' }
+
+export type EstadoManutencao = { tipo: 'sem' | 'ok' | 'vencendo' | 'vencida'; dias: number | null; proxima: string | null }
+
+/** Próxima revisão = última manutenção (ou data da compra) + intervalo. */
+export function estadoManutencao(e: Pick<Equipamento, 'manutencao_cada_dias' | 'ultima_manutencao' | 'data_compra'>, hoje: Date = new Date(), aviso = 30): EstadoManutencao {
+  const base = e.ultima_manutencao ?? e.data_compra
+  if (!e.manutencao_cada_dias || !base) return { tipo: 'sem', dias: null, proxima: null }
+  const [a, m, d] = base.split('-').map(Number)
+  const proxima = new Date(Date.UTC(a, m - 1, d + e.manutencao_cada_dias))
+  const iso = proxima.toISOString().slice(0, 10)
+  const ini = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
+  const dias = Math.round((proxima.getTime() - ini) / 86_400_000)
+  return { tipo: dias < 0 ? 'vencida' : dias <= aviso ? 'vencendo' : 'ok', dias, proxima: iso }
+}
+
+/** Devolução em atraso: data prevista já passou (comparando o dia, no horário local). */
+export function emAtraso(prevista: string | null, agora: Date = new Date()): boolean {
+  if (!prevista) return false
+  const p = new Date(prevista)
+  const fimDoDia = new Date(p.getFullYear(), p.getMonth(), p.getDate(), 23, 59, 59, 999)
+  return agora.getTime() > fimDoDia.getTime()
+}
+
+export const ROTULO_CAMPO: Record<string, string> = {
+  nome: 'Nome', codigo: 'Etiqueta', categoria: 'Categoria', marca: 'Marca', modelo: 'Modelo', numero_serie: 'Número de série',
+  conservacao: 'Conservação', situacao: 'Situação', local: 'Local', quantidade: 'Quantidade', quantidade_minima: 'Quantidade mínima',
+  valor_centavos: 'Valor', link: 'Link', observacoes: 'Observações', data_compra: 'Data da compra', garantia_ate: 'Garantia até',
+  manutencao_cada_dias: 'Revisão a cada (dias)', ultima_manutencao: 'Última manutenção', anexado_a: 'Kit', tipo: 'Tipo',
+  foto_path: 'Foto', papel: 'Papel', ativo: 'Ativo', email: 'E-mail', telefone: 'Telefone', funcao: 'Função',
+}
+
+export function valorLegivel(campo: string, v: unknown): string {
+  if (v === null || v === undefined || v === '') return '—'
+  if (campo === 'valor_centavos') return moeda(Number(v))
+  if (campo === 'data_compra' || campo === 'garantia_ate' || campo === 'ultima_manutencao') return dataBR(String(v))
+  if (campo === 'situacao') return SITUACAO[v as Situacao] ?? String(v)
+  if (campo === 'conservacao') return CONSERVACAO[v as Conservacao] ?? String(v)
+  if (campo === 'papel') return PAPEL[String(v)] ?? String(v)
+  if (typeof v === 'boolean') return v ? 'Sim' : 'Não'
+  return String(v)
+}

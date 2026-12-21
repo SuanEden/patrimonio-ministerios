@@ -124,3 +124,13 @@ input[type='file'] { padding: 8px 10px; }
   body, .conteudo { background: #fff; padding: 0; }
   .etiqueta { border-color: #bbb; }
 }
+
+/* ---- Etapa 2: membros, movimentação, histórico ---- */
+.membro { display: grid; gap: 10px; }
+.membro .acoes { margin-top: 0; }
+h3 { font-family: Manrope, sans-serif; font-size: 16px; margin: 0; }
+.linha-tempo { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.linha-tempo li { display: grid; gap: 2px; padding-left: 12px; border-left: 3px solid var(--primary-soft); }
+.linha-tempo time { font-size: 12px; }
+.linha-tempo .linha-corpo span { overflow-wrap: anywhere; }
+.btn[aria-pressed='true'] { background: var(--primary-soft); border-color: var(--primary); }

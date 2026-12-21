@@ -1,8 +1,10 @@
-import type { Equipamento, Vinculo } from './tipos'
+import type { Emprestimo, Equipamento, Membro, Vinculo } from './tipos'
 
 export interface Contexto {
   vinculo: Vinculo
   equipamentos: Equipamento[]
+  membros: Membro[]
+  emprestimos: Emprestimo[]
   recarregar: () => Promise<void>
   podeEditar: boolean
   ehAdmin: boolean
