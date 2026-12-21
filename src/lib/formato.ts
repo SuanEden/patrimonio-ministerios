@@ -115,7 +115,7 @@ export const ROTULO_CAMPO: Record<string, string> = {
   conservacao: 'Conservação', situacao: 'Situação', local: 'Local', quantidade: 'Quantidade', quantidade_minima: 'Quantidade mínima',
   valor_centavos: 'Valor', link: 'Link', observacoes: 'Observações', data_compra: 'Data da compra', garantia_ate: 'Garantia até',
   manutencao_cada_dias: 'Revisão a cada (dias)', ultima_manutencao: 'Última manutenção', anexado_a: 'Kit', tipo: 'Tipo',
-  foto_path: 'Foto', papel: 'Papel', ativo: 'Ativo', email: 'E-mail', telefone: 'Telefone', funcao: 'Função',
+  foto_path: 'Foto', emprestavel: 'Emprestável', papel: 'Papel', ativo: 'Ativo', email: 'E-mail', telefone: 'Telefone', funcao: 'Função',
 }
 
 export function valorLegivel(campo: string, v: unknown): string {
@@ -127,4 +127,13 @@ export function valorLegivel(campo: string, v: unknown): string {
   if (campo === 'papel') return PAPEL[String(v)] ?? String(v)
   if (typeof v === 'boolean') return v ? 'Sim' : 'Não'
   return String(v)
+}
+
+/** Texto de data e hora local para campos datetime-local e telas. */
+export const dataHoraBR = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+
+/** Reserva em andamento ou nos próximos `dias` dias. */
+export function reservaProxima<T extends { inicio: string; fim: string }>(rs: T[], agora: Date = new Date(), dias = 7): T[] {
+  const limite = agora.getTime() + dias * 86_400_000
+  return rs.filter(r => new Date(r.fim).getTime() >= agora.getTime() && new Date(r.inicio).getTime() <= limite)
 }

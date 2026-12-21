@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from './supabase'
-import type { Alteracao, Documento, Emprestimo, Equipamento, Membro, Movimentacao, TipoMovimentacao, Conservacao } from './tipos'
+import type { Reserva, Alteracao, Documento, Emprestimo, Equipamento, Membro, Movimentacao, TipoMovimentacao, Conservacao } from './tipos'
 import { nomeSeguro } from './formato'
 
 export function cliente(): SupabaseClient {
@@ -9,7 +9,7 @@ export function cliente(): SupabaseClient {
 }
 
 const COLUNAS =
-  'id, ministerio_id, tipo, codigo, nome, categoria, marca, modelo, numero_serie, conservacao, situacao, local, anexado_a, quantidade, quantidade_minima, valor_centavos, foto_path, link, observacoes, data_compra, garantia_ate, manutencao_cada_dias, ultima_manutencao'
+  'id, ministerio_id, tipo, codigo, nome, categoria, marca, modelo, numero_serie, conservacao, situacao, local, anexado_a, quantidade, quantidade_minima, valor_centavos, foto_path, link, observacoes, data_compra, garantia_ate, manutencao_cada_dias, ultima_manutencao, emprestavel'
 
 export async function carregarEquipamentos(ministerioId: string): Promise<Equipamento[]> {
   const { data, error } = await cliente().from('equipamentos').select(COLUNAS)
@@ -50,18 +50,30 @@ export function validarDocumento(arquivo: File): string | null {
   return null
 }
 
+export interface DonoDocumento { equipamentoId?: string; orcamentoId?: string }
+
+export async function carregarDocumentosOrcamento(orcamentoId: string): Promise<Documento[]> {
+  const { data, error } = await cliente().from('documentos')
+    .select('id, equipamento_id, nome, categoria, path, mime, tamanho, criado_em')
+    .eq('orcamento_id', orcamentoId).order('criado_em', { ascending: false })
+  if (error) throw error
+  return data as unknown as Documento[]
+}
+
 export async function enviarDocumento(
-  ministerioId: string, equipamentoId: string, arquivo: File, categoria: Documento['categoria'],
+  ministerioId: string, dono: DonoDocumento | string, arquivo: File, categoria: Documento['categoria'],
 ): Promise<void> {
+  const d: DonoDocumento = typeof dono === 'string' ? { equipamentoId: dono } : dono
   const erro = validarDocumento(arquivo)
   if (erro) throw new Error(erro)
-  const path = `${ministerioId}/${equipamentoId}/${crypto.randomUUID()}-${nomeSeguro(arquivo.name)}`
+  const pasta = d.equipamentoId ? d.equipamentoId : `o-${d.orcamentoId}`
+  const path = `${ministerioId}/${pasta}/${crypto.randomUUID()}-${nomeSeguro(arquivo.name)}`
   const c = cliente()
   const { error: e1 } = await c.storage.from('documentos').upload(path, arquivo, { contentType: arquivo.type })
   if (e1) throw e1
   const { error: e2 } = await c.from('documentos').insert({
-    ministerio_id: ministerioId, equipamento_id: equipamentoId, nome: arquivo.name.slice(0, 160),
-    categoria, path, mime: arquivo.type, tamanho: arquivo.size,
+    ministerio_id: ministerioId, equipamento_id: d.equipamentoId ?? null, orcamento_id: d.orcamentoId ?? null,
+    nome: arquivo.name.slice(0, 160), categoria, path, mime: arquivo.type, tamanho: arquivo.size,
   })
   if (e2) {
     await c.storage.from('documentos').remove([path])
@@ -145,4 +157,13 @@ export async function registrarMovimentacao(n: NovaMovimentacao): Promise<void> 
     if (fotoPath) await c.storage.from('fotos').remove([fotoPath])
     throw error
   }
+}
+
+export async function carregarReservas(ministerioId: string): Promise<Reserva[]> {
+  const desde = new Date(Date.now() - 24 * 3600e3).toISOString()
+  const { data, error } = await cliente().from('reservas')
+    .select('id, equipamento_id, titulo, inicio, fim, membro_id, cancelada')
+    .eq('ministerio_id', ministerioId).eq('cancelada', false).gte('fim', desde).order('inicio').limit(1000)
+  if (error) throw error
+  return data as unknown as Reserva[]
 }

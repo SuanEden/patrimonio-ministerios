@@ -1,0 +1,113 @@
+import { useMemo, useState } from 'react'
+import type { Contexto } from '../lib/contexto'
+import { converterLinha, lerCSV, mapearColunas, type CampoImport, type ItemImportado } from '../lib/csv'
+import { cliente } from '../lib/dados'
+
+const CAMPOS: [CampoImport, string][] = [
+  ['codigo', 'Etiqueta (MID-0001)'], ['nome', 'Nome'], ['categoria', 'Categoria'], ['marca', 'Marca'], ['modelo', 'Modelo'],
+  ['numero_serie', 'Número de série'], ['valor', 'Valor'], ['local', 'Local'], ['conservacao', 'Estado'], ['quantidade', 'Quantidade'], ['observacoes', 'Observações'],
+]
+
+export function Importar({ ctx }: { ctx: Contexto }) {
+  const [linhas, setLinhas] = useState<string[][] | null>(null)
+  const [mapa, setMapa] = useState<Partial<Record<CampoImport, number>>>({})
+  const [arquivo, setArquivo] = useState('')
+  const [erro, setErro] = useState('')
+  const [msg, setMsg] = useState('')
+  const [progresso, setProgresso] = useState<string | null>(null)
+  const sigla = ctx.vinculo.ministerio.sigla
+
+  async function escolher(f: File | undefined) {
+    if (!f) return
+    setErro(''); setMsg('')
+    if (f.size > 5 * 1024 * 1024) return setErro('Arquivo grande demais (máximo 5 MB).')
+    const l = lerCSV(await f.text())
+    if (l.length < 2) return setErro('Não encontrei linhas de dados. Exporte a planilha como CSV, com o cabeçalho na primeira linha.')
+    setArquivo(f.name); setLinhas(l); setMapa(mapearColunas(l[0]))
+  }
+
+  const analise = useMemo(() => {
+    if (!linhas) return null
+    const existentes = new Set(ctx.equipamentos.map(e => e.codigo).filter(Boolean))
+    const vistos = new Set<string>()
+    const novos: ItemImportado[] = []
+    const problemas: { linha: number; motivo: string }[] = []
+    const jaExistem: string[] = []
+    linhas.slice(1).forEach((row, i) => {
+      const r = converterLinha(row, mapa, sigla, i + 2)
+      if (!r.item) return problemas.push({ linha: i + 2, motivo: r.erro! })
+      const c = r.item.codigo
+      if (c && existentes.has(c)) return jaExistem.push(c)
+      if (c && vistos.has(c)) return problemas.push({ linha: i + 2, motivo: `Código ${c} repetido na planilha` })
+      if (c) vistos.add(c)
+      novos.push(r.item)
+    })
+    return { novos, problemas, jaExistem }
+  }, [linhas, mapa, sigla, ctx.equipamentos])
+
+  async function importar() {
+    if (!analise?.novos.length) return
+    if (!window.confirm(`Importar ${analise.novos.length} itens para ${ctx.vinculo.ministerio.nome}? Os códigos já existentes são ignorados.`)) return
+    setErro(''); setMsg('')
+    const db = cliente()
+    let feitos = 0
+    for (let i = 0; i < analise.novos.length; i += 100) {
+      setProgresso(`Importando… ${feitos} de ${analise.novos.length}`)
+      const lote = analise.novos.slice(i, i + 100).map(n => ({
+        ministerio_id: ctx.vinculo.ministerio.id, tipo: n.tipo, codigo: n.codigo, nome: n.nome, categoria: n.categoria, marca: n.marca, modelo: n.modelo,
+        numero_serie: n.numero_serie, valor_centavos: n.valor_centavos, local: n.local, conservacao: n.conservacao, quantidade: n.quantidade,
+        observacoes: n.observacoes, legado_id: `planilha-linha-${n.linha}`,
+      }))
+      const { error } = await db.from('equipamentos').insert(lote)
+      if (error) {
+        setProgresso(null)
+        await ctx.recarregar()
+        return setErro(`A importação parou no lote que começa na linha ${analise.novos[i].linha}: ${error.message.slice(0, 120)}. Os ${feitos} itens anteriores já foram gravados; corrija a planilha e importe de novo (códigos já gravados são ignorados).`)
+      }
+      feitos += lote.length
+    }
+    setProgresso(null)
+    await ctx.recarregar()
+    setLinhas(null)
+    setMsg(`${feitos} itens importados.`)
+  }
+
+  if (!ctx.ehAdmin) return <div className="card"><p>Somente administradores importam planilhas.</p></div>
+  return (
+    <>
+      <h1>Importar planilha</h1>
+      <div className="card form-grande">
+        <p className="muted">Exporte sua planilha como CSV (no Google Planilhas: Arquivo → Fazer download → .csv). A primeira linha precisa ter os nomes das colunas.
+          Os códigos de etiqueta já impressos ({sigla}-0001…) são mantidos. Itens sem código e com quantidade maior que 1 viram consumíveis.</p>
+        <label>Arquivo CSV<input type="file" accept=".csv,text/csv,text/plain" onChange={e => { void escolher(e.target.files?.[0]); e.target.value = '' }} /></label>
+        {erro && <p className="erro" role="alert">{erro}</p>}
+        {msg && <p className="ok" role="status">{msg}</p>}
+      </div>
+      {linhas && analise && (
+        <>
+          <section className="card form-grande" aria-labelledby="h-map">
+            <h2 id="h-map">Colunas de {arquivo}</h2>
+            <div className="grade">{CAMPOS.map(([campo, rotulo]) => (
+              <label key={campo}>{rotulo}
+                <select value={mapa[campo] ?? ''} onChange={e => setMapa(m => { const n = { ...m }; if (e.target.value === '') delete n[campo]; else n[campo] = Number(e.target.value); return n })}>
+                  <option value="">— não importar —</option>
+                  {linhas[0].map((h, i) => <option key={i} value={i}>{h || `Coluna ${i + 1}`}</option>)}
+                </select></label>))}</div>
+            {mapa.nome === undefined && <p className="erro" role="alert">Escolha a coluna do nome.</p>}
+          </section>
+          <section className="card" aria-labelledby="h-prev">
+            <h2 id="h-prev">Conferência antes de importar</h2>
+            <p><strong>{analise.novos.length}</strong> itens novos · <strong>{analise.jaExistem.length}</strong> já existem (ignorados) · <strong className={analise.problemas.length ? 'texto-perigo' : ''}>{analise.problemas.length}</strong> com problema (ignorados)</p>
+            {analise.problemas.length > 0 && <ul>{analise.problemas.slice(0, 15).map(p => <li key={p.linha}>Linha {p.linha}: {p.motivo}</li>)}{analise.problemas.length > 15 && <li>… e mais {analise.problemas.length - 15}</li>}</ul>}
+            <table className="tabela"><thead><tr><th>Linha</th><th>Etiqueta</th><th>Nome</th><th>Tipo</th></tr></thead>
+              <tbody>{analise.novos.slice(0, 8).map(n => <tr key={n.linha}><td>{n.linha}</td><td>{n.codigo ?? '—'}</td><td>{n.nome}</td><td>{n.tipo === 'consumivel' ? `Consumível ×${n.quantidade}` : 'Patrimônio'}</td></tr>)}</tbody></table>
+            <div className="acoes">
+              <button className="btn" disabled={!analise.novos.length || mapa.nome === undefined || progresso !== null} onClick={() => void importar()}>{progresso ?? `Importar ${analise.novos.length} itens`}</button>
+              <button className="btn btn-sec" onClick={() => setLinhas(null)}>Cancelar</button>
+            </div>
+          </section>
+        </>
+      )}
+    </>
+  )
+}

@@ -134,3 +134,21 @@ h3 { font-family: Manrope, sans-serif; font-size: 16px; margin: 0; }
 .linha-tempo time { font-size: 12px; }
 .linha-tempo .linha-corpo span { overflow-wrap: anywhere; }
 .btn[aria-pressed='true'] { background: var(--primary-soft); border-color: var(--primary); }
+
+/* ---- Etapa 3: orçamento, relatórios, inventário ---- */
+.so-impressao { display: none; }
+.progresso { height: 12px; background: var(--primary-soft); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+.progresso span { display: block; height: 100%; background: var(--primary); }
+.tabela { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.tabela caption { text-align: left; font-family: Manrope, sans-serif; font-weight: 700; margin-bottom: 6px; }
+.tabela th, .tabela td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.tabela td:nth-child(n+2), .tabela th:nth-child(n+2) { text-align: right; }
+.resumo-relatorio { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; overflow-x: auto; }
+.so-impressao table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.so-impressao th, .so-impressao td { border: 1px solid #999; padding: 6px 8px; text-align: left; font-size: 12px; }
+@media print {
+  .so-impressao { display: block; color: #000; }
+  .resumo-relatorio { border: 0; padding: 0; }
+}
+.aviso { background: var(--warning-soft); color: var(--warning); padding: 10px 12px; border-radius: 10px; }
+.lateral { overflow-y: auto; }

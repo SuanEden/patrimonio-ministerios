@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
+import { lerCopia, salvarCopia } from './lib/offline'
 import type { Vinculo, Papel, Ministerio } from './lib/tipos'
 import { Entrar } from './telas/Entrar'
 import { CriarMinisterio } from './telas/CriarMinisterio'
@@ -23,14 +24,25 @@ export default function App() {
   const carregar = useCallback(async () => {
     if (!supabase || !sessao) return
     setErro('')
+    const chave = `vinculos-${sessao.user.id}`
+    if (!navigator.onLine) {   // aparelho avisa que está sem internet: não espera as tentativas de rede
+      const copia = lerCopia<Vinculo[]>(chave)
+      if (copia?.dados.length) return setVinculos(copia.dados)
+    }
     await supabase.rpc('aceitar_convites')
     const { data, error } = await supabase
       .from('membros')
       .select('id, papel, ministerios(id, nome, sigla, cor)')
       .eq('user_id', sessao.user.id)
       .eq('ativo', true)
-    if (error) return setErro('Não foi possível carregar seus ministérios. Verifique a conexão e tente de novo.')
-    setVinculos((data as unknown as Linha[]).filter(l => l.ministerios).map(l => ({ membroId: l.id, papel: l.papel, ministerio: l.ministerios! })))
+    if (error) {
+      const copia = lerCopia<Vinculo[]>(chave)   // sem internet: usa os ministérios lembrados neste aparelho
+      if (copia?.dados.length) return setVinculos(copia.dados)
+      return setErro('Não foi possível carregar seus ministérios. Verifique a conexão e tente de novo.')
+    }
+    const lista = (data as unknown as Linha[]).filter(l => l.ministerios).map(l => ({ membroId: l.id, papel: l.papel, ministerio: l.ministerios! }))
+    salvarCopia(chave, lista)
+    setVinculos(lista)
   }, [sessao])
 
   useEffect(() => { void carregar() }, [carregar])

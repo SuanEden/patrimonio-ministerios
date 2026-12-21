@@ -40,6 +40,7 @@ export interface Equipamento {
   garantia_ate: string | null
   manutencao_cada_dias: number | null
   ultima_manutencao: string | null
+  emprestavel: boolean
 }
 
 export interface Documento {
@@ -96,4 +97,49 @@ export interface Alteracao {
   antes: Record<string, unknown> | null
   depois: Record<string, unknown> | null
   criado_em: string
+}
+
+export interface Reserva {
+  id: string
+  equipamento_id: string
+  titulo: string
+  inicio: string
+  fim: string
+  membro_id: string | null
+  cancelada: boolean
+}
+
+export interface Inventario {
+  id: string
+  nome: string
+  local: string | null
+  status: 'aberto' | 'concluido'
+  criado_em: string
+  concluido_em: string | null
+}
+
+export interface PedidoEmprestimo {
+  id: string
+  equipamento_id: string
+  origem_id: string
+  destino_id: string
+  origem_nome: string | null
+  destino_nome: string | null
+  equipamento_nome: string | null
+  equipamento_codigo: string | null
+  status: 'pendente' | 'aprovado' | 'recusado' | 'devolvido' | 'cancelado'
+  devolucao_prevista: string | null
+  mensagem: string | null
+  criado_em: string
+}
+
+export interface ItemCatalogo {
+  id: string
+  ministerio_id: string
+  ministerio_nome: string
+  nome: string
+  codigo: string | null
+  categoria: string | null
+  marca: string | null
+  modelo: string | null
 }

@@ -6,7 +6,7 @@ const base: Equipamento = {
   id: '1', ministerio_id: 'm', tipo: 'patrimonio', codigo: 'MID-0014', nome: 'Câmera Sony', categoria: 'Vídeo', marca: 'Sony',
   modelo: 'FX3', numero_serie: 'SN123', conservacao: 'bom', situacao: 'disponivel', local: 'Sala de mídia', anexado_a: null,
   quantidade: 1, quantidade_minima: null, valor_centavos: 1500000, foto_path: null, link: null, observacoes: null,
-  data_compra: null, garantia_ate: null, manutencao_cada_dias: null, ultima_manutencao: null,
+  data_compra: null, garantia_ate: null, manutencao_cada_dias: null, ultima_manutencao: null, emprestavel: false,
 }
 
 describe('garantia', () => {

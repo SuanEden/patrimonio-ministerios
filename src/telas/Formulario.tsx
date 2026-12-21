@@ -9,7 +9,7 @@ type Campos = {
   tipo: 'patrimonio' | 'consumivel'; codigo: string; nome: string; categoria: string; marca: string; modelo: string
   numero_serie: string; conservacao: Conservacao; local: string; anexado_a: string; quantidade: string
   quantidade_minima: string; valor: string; link: string; observacoes: string; data_compra: string; garantia_ate: string
-  manutencao_cada_dias: string; ultima_manutencao: string
+  manutencao_cada_dias: string; ultima_manutencao: string; emprestavel: boolean
 }
 
 function iniciais(e: Equipamento | undefined, codigo: string, anexarA: string): Campos {
@@ -19,7 +19,7 @@ function iniciais(e: Equipamento | undefined, codigo: string, anexarA: string): 
     local: e?.local ?? '', anexado_a: e?.anexado_a ?? anexarA, quantidade: String(e?.quantidade ?? 1),
     quantidade_minima: e?.quantidade_minima == null ? '' : String(e.quantidade_minima), valor: centavosParaTexto(e?.valor_centavos ?? null),
     link: e?.link ?? '', observacoes: e?.observacoes ?? '', data_compra: e?.data_compra ?? '', garantia_ate: e?.garantia_ate ?? '',
-    manutencao_cada_dias: e?.manutencao_cada_dias == null ? '' : String(e.manutencao_cada_dias), ultima_manutencao: e?.ultima_manutencao ?? '',
+    manutencao_cada_dias: e?.manutencao_cada_dias == null ? '' : String(e.manutencao_cada_dias), ultima_manutencao: e?.ultima_manutencao ?? '', emprestavel: e?.emprestavel ?? false,
   }
 }
 
@@ -80,6 +80,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
       valor_centavos: valor, link: vazio(c.link), observacoes: vazio(c.observacoes),
       data_compra: c.data_compra || null, garantia_ate: c.garantia_ate || null,
       manutencao_cada_dias: patrimonio ? rev : null, ultima_manutencao: patrimonio ? c.ultima_manutencao || null : null,
+      emprestavel: patrimonio && !c.anexado_a ? c.emprestavel : false,
     }
     setSalvando(true)
     const db = cliente()
@@ -158,6 +159,10 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
         </label>
         <label>Link (loja ou manual)<input type="url" maxLength={300} value={c.link} placeholder="https://" onChange={e => set('link', e.target.value)} /></label>
       </div>
+      {patrimonio && !c.anexado_a && (
+        <label className="marcar"><input type="checkbox" checked={c.emprestavel} onChange={e => set('emprestavel', e.target.checked)} />
+          <span>Pode ser emprestado a outros ministérios (eles veem só nome, etiqueta e categoria)</span></label>
+      )}
       <label>Observações<textarea rows={3} maxLength={2000} value={c.observacoes} onChange={e => set('observacoes', e.target.value)} /></label>
       <label>Foto
         <input type="file" accept="image/*" onChange={e => void escolherFoto(e.target.files?.[0])} />

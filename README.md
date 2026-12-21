@@ -6,13 +6,25 @@ orçamentos de projetos e membros com papéis. Sucessor do
 
 ## Estado
 
-Etapa 0 (base) e Etapa 1 (estoque) implementadas. Nada publicado ainda.
+Etapas 0 a 3 implementadas e testadas (banco em PGlite, telas contra um Supabase simulado). Nada publicado ainda e nada de
+Etapas 1–3 foi validado no Supabase real nem em celular real (câmera, impressão, iPhone).
 
 Etapa 1: cadastro, edição e lista de equipamentos com filtros e busca global; kits (um nível); fotos;
 documentos anexados (PDF ou imagem, até 5 MB) com nota fiscal, manual, garantia e laudo; garantia com aviso
 (30 dias) no Início e na lista; estoque baixo para consumíveis; leitor de QR (câmera, foto ou digitação,
 aceita os links `?patrimonio=MID-XXXX` já impressos); impressão de etiquetas QR.
-Movimentações, membros e orçamentos vêm nas próximas etapas.
+
+Etapa 2: membros e papéis (admin/editor/leitor, nunca fica sem administrador); retirada e devolução com termo de
+responsabilidade, foto de dano e estado de conservação; empréstimos em aberto e atrasos; histórico de alterações;
+manutenção programada.
+
+Etapa 3: reservas para eventos (sem sobreposição, máx. 60 dias); inventário por QR; orçamentos com itens do estoque,
+equipe, anexos, impressão/PDF e texto para WhatsApp; relatórios em CSV; empréstimo entre ministérios (o outro ministério vê só
+nome, etiqueta e categoria); importação de planilha CSV da versão 1.x (confere antes de gravar); cópia offline somente
+leitura (apagada ao sair; sem fila de gravação); service worker que guarda só os arquivos do app.
+
+Ainda não existe: aviso por WhatsApp/e-mail fora do app, gravação offline, publicação (o workflow
+`.github/workflows/pages.yml` só roda manualmente).
 
 ## Rodar localmente
 
@@ -26,7 +38,7 @@ npm run dev
 
 1. Crie o projeto no [Supabase](https://supabase.com) (plano gratuito atende).
 2. Aplique as migrações em ordem, pelo SQL Editor ou pela CLI (`supabase db push`):
-   `supabase/migrations/*.sql`.
+   `supabase/migrations/*.sql` (ordem dos prefixos 20261220, 20261221, 20261222, 20261223).
 3. Em Authentication → Sign In / Providers, **desative "Allow new users to sign up"**. Novos membros entram por
    convite (Authentication → Users → Invite) e são cadastrados no ministério pelo administrador com o mesmo e-mail.
 4. Em Authentication → URL Configuration, adicione o endereço do app (local e GitHub Pages) em Redirect URLs.

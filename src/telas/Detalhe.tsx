@@ -5,6 +5,7 @@ import { CATEGORIA_DOC, CONSERVACAO, dataBR, emAtraso, estadoManutencao, moeda, 
 import type { Documento, Equipamento } from '../lib/tipos'
 import { Historico } from './Historico'
 import { Movimentar } from './Movimentar'
+import { ReservasEquipamento } from './Reservas'
 import { SeloGarantia, SeloManutencao, SeloSituacao } from './Selos'
 
 export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void }) {
@@ -84,7 +85,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
         <div>
           <p className="muted">{e.codigo ?? 'Consumível'}</p>
           <h1>{e.nome}</h1>
-          <p className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} /><SeloManutencao e={e} />
+          <p className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} /><SeloManutencao e={e} />{e.emprestavel && <span className="selo selo-info">Emprestável</span>}
             {e.tipo === 'consumivel' && <span className="selo selo-neutro">{e.quantidade} em estoque{e.quantidade_minima != null ? ` (mín. ${e.quantidade_minima})` : ''}</span>}</p>
           {emprestimo && (
             <p className={emAtraso(emprestimo.devolucao_prevista) ? 'erro' : 'muted'}>
@@ -104,6 +105,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
       </div>
 
       <Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} />
+      <ReservasEquipamento ctx={ctx} e={e} />
 
       {(kit || anexos.length > 0) && (
         <section className="card" aria-labelledby="h-kit">

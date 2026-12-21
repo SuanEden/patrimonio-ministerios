@@ -15,19 +15,21 @@ function lerPixels(origem: CanvasImageSource, w: number, h: number, canvas: HTML
   return jsQR(ctx.getImageData(0, 0, w, h).data, w, h)?.data ?? null
 }
 
-export function Escanear({ siglaPadrao, aoLer }: { siglaPadrao: string; aoLer: (codigo: string) => void }) {
+export function Escanear({ siglaPadrao, aoLer, continuo = false, titulo = true }: { siglaPadrao: string; aoLer: (codigo: string) => void; continuo?: boolean; titulo?: boolean }) {
   const [ativa, setAtiva] = useState(false)
   const [aviso, setAviso] = useState('')
   const [texto, setTexto] = useState('')
   const video = useRef<HTMLVideoElement>(null)
   const canvas = useRef<HTMLCanvasElement | null>(null)
   const opcoes = { appUrl: APP_URL, siglaPadrao }
+  const aoLerAtual = useRef(aoLer)
+  useEffect(() => { aoLerAtual.current = aoLer })
 
   function resolver(bruto: string): boolean {
     const codigo = lerEtiqueta(bruto, opcoes)
     if (!codigo) { setAviso('Esse QR não é uma etiqueta deste sistema.'); return false }
     setAviso('')
-    aoLer(codigo)
+    aoLerAtual.current(codigo)
     return true
   }
 
@@ -46,7 +48,11 @@ export function Escanear({ siglaPadrao, aoLer }: { siglaPadrao: string; aoLer: (
       if (v.readyState >= 2 && v.videoWidth) {
         const nativos = detector ? (await detector.detect(v).catch(() => [])).map(r => r.rawValue) : []
         const lido = escolherLeitura(nativos, () => lerPixels(v, v.videoWidth, v.videoHeight, canvas.current!), s => lerEtiqueta(s, opcoes) !== null)
-        if (!parar && lido && resolver(lido)) return
+        if (!parar && lido && resolver(lido)) {
+          if (!continuo) return
+          timer = window.setTimeout(ciclo, 1500)
+          return
+        }
       }
       if (!parar) timer = window.setTimeout(ciclo, 250)
     }
@@ -83,7 +89,7 @@ export function Escanear({ siglaPadrao, aoLer }: { siglaPadrao: string; aoLer: (
 
   return (
     <>
-      <h1>Escanear etiqueta</h1>
+      {titulo && <h1>Escanear etiqueta</h1>}
       <div className="card form-grande">
         {ativa ? (
           <>
