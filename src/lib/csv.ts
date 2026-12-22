@@ -54,10 +54,13 @@ export function baixarArquivo(nome: string, conteudo: string, tipo = 'text/csv;c
 }
 
 // ---------------------------------------------------------------- importação da planilha
-export type CampoImport = 'codigo' | 'nome' | 'categoria' | 'marca' | 'modelo' | 'numero_serie' | 'valor' | 'local' | 'conservacao' | 'quantidade' | 'observacoes'
+export type CampoImport = 'codigo' | 'nome' | 'categoria' | 'marca' | 'modelo' | 'numero_serie' | 'valor' | 'local' | 'conservacao' | 'quantidade' | 'observacoes' | 'link' | 'legado' | 'principal'
 
 const SINONIMOS: Record<CampoImport, string[]> = {
-  codigo: ['codigo', 'cod', 'etiqueta', 'patrimonio', 'tombamento', 'id'],
+  codigo: ['codigo', 'cod', 'etiqueta', 'patrimonio', 'tombamento', 'numero patrimonial', 'n patrimonial', 'numero do patrimonio', 'numero patrimonio'],
+  legado: ['id'],
+  principal: ['id do item principal', 'item principal', 'principal'],
+  link: ['link', 'url'],
   nome: ['nome', 'equipamento', 'item', 'descricao', 'produto'],
   categoria: ['categoria', 'tipo', 'grupo'],
   marca: ['marca', 'fabricante'],
@@ -99,6 +102,9 @@ export interface ItemImportado {
   conservacao: Conservacao
   quantidade: number
   observacoes: string | null
+  link: string | null
+  legadoId: string | null
+  principal: string | null   // ID legado do item principal (kit)
 }
 
 export function converterLinha(
@@ -130,6 +136,8 @@ export function converterLinha(
       linha: numeroLinha, tipo: consumivel ? 'consumivel' : 'patrimonio', codigo, nome, categoria: corta('categoria', 60), marca: corta('marca', 80),
       modelo: corta('modelo', 80), numero_serie: consumivel ? null : corta('numero_serie', 80), valor_centavos: valor, local: corta('local', 80),
       conservacao, quantidade: consumivel ? quantidade : 1, observacoes: corta('observacoes', 2000),
+      link: /^https?:\/\/\S+$/i.test(g('link')) && g('link').length <= 2000 ? g('link') : null,
+      legadoId: corta('legado', 80), principal: corta('principal', 80),
     },
   }
 }

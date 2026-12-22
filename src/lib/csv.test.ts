@@ -89,3 +89,17 @@ describe('orçamento', () => {
     expect(linkWhatsApp('a b&c')).toBe('https://wa.me/?text=a%20b%26c')
   })
 })
+
+describe('planilha da versão 1.x (colunas ID, Número patrimonial, ID do item principal)', () => {
+  const csv = 'ID,Equipamento,Categoria,Quantidade,Número patrimonial,Conservação,Link,Observações,ID do item principal,URL da foto\r\n' +
+    'a1,Projetor Teste,Vídeo,1,MID-0007,Bom,,,,\r\n' +
+    'a2,Cabo do projetor,Cabos,1,,Regular,https://exemplo.com/x,,a1,\r\n' +
+    'a3,Cabo P2,Cabos,4,,Bom,,,,\r\n'
+  it('usa Número patrimonial como etiqueta e ID como identificador antigo', () => {
+    const l = lerCSV(csv); const mapa = mapearColunas(l[0])
+    const itens = l.slice(1).map((r, i) => converterLinha(r, mapa, 'MID', i + 2).item!)
+    expect(itens[0]).toMatchObject({ codigo: 'MID-0007', legadoId: 'a1', principal: null, tipo: 'patrimonio' })
+    expect(itens[1]).toMatchObject({ codigo: null, legadoId: 'a2', principal: 'a1', conservacao: 'regular', link: 'https://exemplo.com/x' })
+    expect(itens[2]).toMatchObject({ tipo: 'consumivel', quantidade: 4, codigo: null })
+  })
+})

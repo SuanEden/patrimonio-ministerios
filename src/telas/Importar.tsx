@@ -56,7 +56,7 @@ export function Importar({ ctx }: { ctx: Contexto }) {
       const lote = analise.novos.slice(i, i + 100).map(n => ({
         ministerio_id: ctx.vinculo.ministerio.id, tipo: n.tipo, codigo: n.codigo, nome: n.nome, categoria: n.categoria, marca: n.marca, modelo: n.modelo,
         numero_serie: n.numero_serie, valor_centavos: n.valor_centavos, local: n.local, conservacao: n.conservacao, quantidade: n.quantidade,
-        observacoes: n.observacoes, legado_id: `planilha-linha-${n.linha}`,
+        observacoes: n.observacoes, link: n.link, legado_id: n.legadoId ? `planilha-${n.legadoId}` : `planilha-linha-${n.linha}`,
       }))
       const { error } = await db.from('equipamentos').insert(lote)
       if (error) {
@@ -66,10 +66,26 @@ export function Importar({ ctx }: { ctx: Contexto }) {
       }
       feitos += lote.length
     }
+    // Kits: liga cada item ao seu item principal (um nível), usando o ID da planilha antiga.
+    const filhos = analise.novos.filter(n => n.principal && n.legadoId)
+    if (filhos.length) {
+      setProgresso('Ligando os kits…')
+      const { data: gravados, error: e2 } = await db.from('equipamentos').select('id, legado_id').eq('ministerio_id', ctx.vinculo.ministerio.id).like('legado_id', 'planilha-%').limit(5000)
+      if (e2) { setProgresso(null); await ctx.recarregar(); return setErro('Os itens foram importados, mas não consegui ligar os kits. Ligue-os manualmente na edição do item.') }
+      const porLegado = new Map((gravados ?? []).map(g => [g.legado_id as string, g.id as string]))
+      let semPai = 0
+      for (const f of filhos) {
+        const filho = porLegado.get(`planilha-${f.legadoId}`), pai = porLegado.get(`planilha-${f.principal}`)
+        if (!filho || !pai || filho === pai) { semPai++; continue }
+        const { error: e3 } = await db.from('equipamentos').update({ anexado_a: pai }).eq('id', filho)
+        if (e3) semPai++
+      }
+      if (semPai) setMsg(`${semPai} itens ficaram sem kit (item principal não encontrado).`)
+    }
     setProgresso(null)
     await ctx.recarregar()
     setLinhas(null)
-    setMsg(`${feitos} itens importados.`)
+    setMsg(m => `${feitos} itens importados.${m ? ' ' + m : ''}`)
   }
 
   if (!ctx.ehAdmin) return <div className="card"><p>Somente administradores importam planilhas.</p></div>
