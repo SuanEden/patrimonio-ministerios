@@ -1,10 +1,29 @@
 import { useState, type FormEvent } from 'react'
+import { erroDoLink, lerAcesso } from '../lib/acesso'
 import { supabase } from '../lib/supabase'
 
 export function Entrar() {
   const [email, setEmail] = useState('')
   const [estado, setEstado] = useState<'livre' | 'enviando' | 'enviado'>('livre')
-  const [erro, setErro] = useState('')
+  const [erro, setErro] = useState(() => erroDoLink(window.location.hash))
+  const [colado, setColado] = useState('')
+  const [conferindo, setConferindo] = useState(false)
+
+  // Para quando o link abre em outro navegador: a pessoa cola aqui e entra neste.
+  async function entrar(valor: string) {
+    if (!supabase) return
+    const acesso = lerAcesso(valor)
+    if (!acesso) return setErro('Cole o link inteiro do e-mail (ou o código de números).')
+    if ('token' in acesso && !email.trim()) return setErro('Para usar o código, preencha também o e-mail.')
+    setErro('')
+    setConferindo(true)
+    const { error } = await supabase.auth.verifyOtp(
+      'token' in acesso ? { email: email.trim(), token: acesso.token, type: 'email' } : { token_hash: acesso.token_hash, type: 'email' })
+    if (error) {
+      setErro('Esse link venceu ou já foi usado. Peça um novo e não toque nele: só copie.')
+      setConferindo(false)
+    }
+  }
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
@@ -17,7 +36,9 @@ export function Entrar() {
       options: { emailRedirectTo: window.location.href.split('#')[0], shouldCreateUser: false },
     })
     if (error) {
-      setErro('Não foi possível enviar o link. Confira o e-mail ou peça um convite ao líder do ministério.')
+      setErro(error.status === 429
+        ? 'Muitos pedidos seguidos. Espere cerca de uma hora, ou use o último link que chegou.'
+        : 'Não foi possível enviar o link. Confira o e-mail ou peça um convite ao líder do ministério.')
       setEstado('livre')
     } else setEstado('enviado')
   }
@@ -34,10 +55,22 @@ export function Entrar() {
         </label>
         {erro && <p className="erro" role="alert">{erro}</p>}
         {estado === 'enviado' ? (
-          <p className="ok" role="status">Link enviado. Abra seu e-mail neste aparelho.</p>
+          <p className="ok" role="status">Link enviado. No celular: segure o dedo no link do e-mail, toque em “Copiar link” e cole abaixo.</p>
         ) : (
           <button className="btn" disabled={estado === 'enviando'}>{estado === 'enviando' ? 'Enviando…' : 'Receber link de acesso'}</button>
         )}
+        <details open={estado === 'enviado'}>
+          <summary>Já tenho o link ou código do e-mail</summary>
+          <label>
+            Cole aqui
+            <input value={colado} autoComplete="one-time-code" autoCapitalize="off" spellCheck={false}
+              onChange={e => setColado(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void entrar(colado) } }} />
+          </label>
+          <button type="button" className="btn btn-sec" disabled={conferindo || !colado.trim()} onClick={() => void entrar(colado)}>
+            {conferindo ? 'Entrando…' : 'Entrar com o link'}
+          </button>
+        </details>
       </form>
     </main>
   )

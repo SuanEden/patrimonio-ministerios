@@ -186,3 +186,6 @@ dialog::backdrop { background: rgba(12, 12, 28, .5); }
 .barras i { grid-column: 1 / -1; height: 8px; border-radius: 8px; background: var(--primary-soft); overflow: hidden; }
 .barras b { display: block; height: 100%; border-radius: 8px; background: var(--accent); transform-origin: left; animation: cresce .7s ease; }
 @media print { .topo-acoes { display: none; } }
+.form details summary { min-height: var(--control); display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--primary); }
+.form details > * + * { margin-top: 10px; }
+.form details .btn { width: 100%; }
