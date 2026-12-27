@@ -2,9 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Início com o valor em destaque e um anel do patrimônio',
-  'Estoque agrupado por lugar',
-  'Tela do item mais clara',
+  'Orçamentos separados em pastas',
+  'Mensagem do WhatsApp com pastas e links',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

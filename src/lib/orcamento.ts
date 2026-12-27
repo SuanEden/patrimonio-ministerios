@@ -11,6 +11,8 @@ export interface ItemOrcamento {
   prioridade: 'alta' | 'media' | 'baixa'
   link: string | null
   comprado: boolean
+  grupo?: string | null
+  ordem?: number
 }
 
 export interface Orcamento {
@@ -41,13 +43,34 @@ const ORDEM = { alta: 0, media: 1, baixa: 2 } as const
 export const ordenarItens = (itens: ItemOrcamento[]) =>
   [...itens].sort((a, b) => Number(a.comprado) - Number(b.comprado) || ORDEM[a.prioridade] - ORDEM[b.prioridade] || a.descricao.localeCompare(b.descricao))
 
+/** Pastas na ordem em que foram montadas; itens sem pasta ficam no fim. */
+export function emGrupos(itens: ItemOrcamento[]): { grupo: string; itens: ItemOrcamento[]; total: number }[] {
+  const m = new Map<string, ItemOrcamento[]>()
+  for (const i of [...itens].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))) {
+    const k = i.grupo ?? ''
+    const g = m.get(k)
+    if (g) g.push(i); else m.set(k, [i])
+  }
+  return [...m].sort((a, b) => Number(!a[0]) - Number(!b[0]))
+    .map(([grupo, lista]) => ({ grupo, itens: ordenarItens(lista), total: totais(lista).total }))
+}
+
 export function textoWhatsApp(o: Orcamento, itens: ItemOrcamento[], ministerio: string): string {
   const t = totais(itens)
-  const linhas = [`*${o.nome}* · ${ministerio}`, o.data_projeto ? `Data: ${o.data_projeto.split('-').reverse().join('/')}` : '', `Situação: ${STATUS_ORCAMENTO[o.status]}`, '']
-  for (const i of ordenarItens(itens)) {
-    linhas.push(`${i.comprado ? '✅' : '▫️'} ${i.quantidade}× ${i.descricao}${i.origem === 'estoque' ? ' (do estoque)' : ` — ${moeda(subtotal(i))}`}`)
+  const linhas = [`*🛒 ${o.nome}* · ${ministerio}`, o.data_projeto ? `Data: ${o.data_projeto.split('-').reverse().join('/')}` : '',
+    `*${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · Total previsto: ${moeda(t.total)}*`, '━━━━━━━━━━━━━━']
+  const grupos = emGrupos(itens)
+  for (const g of grupos) {
+    linhas.push('')
+    if (g.grupo) linhas.push(`*📁 ${g.grupo}*`)
+    else if (grupos.length > 1) linhas.push('*📁 Sem pasta*')
+    for (const i of g.itens) {
+      const qtd = i.quantidade > 1 ? `${i.quantidade}× ` : ''
+      linhas.push(`${i.comprado ? '✅' : '•'} ${qtd}${i.descricao}${i.origem === 'estoque' ? ' (do estoque)' : ` — ${moeda(subtotal(i))}`}`)
+      if (i.link && !i.comprado) linhas.push(i.link)
+    }
   }
-  linhas.push('', `*Total a gastar:* ${moeda(t.total)}`, `Já comprado: ${moeda(t.pago)} · Falta: ${moeda(t.faltaComprar)}`)
+  linhas.push('', `Já comprado: ${moeda(t.pago)} · *Falta: ${moeda(t.faltaComprar)}*`, '_Preços estimados, sem frete._')
   return linhas.filter((l, k, a) => !(l === '' && a[k - 1] === '')).join('\n')
 }
 

@@ -81,7 +81,7 @@ describe('orçamento', () => {
   it('dado orçamento, quando monta o WhatsApp, então traz itens, total e link codificado', () => {
     const o: Orcamento = { id: 'o', nome: 'Natal', data_projeto: '2026-12-24', responsavel_id: null, status: 'aprovado', observacoes: null }
     const t = textoWhatsApp(o, itens, 'Mídia')
-    expect(t).toContain('*Natal* · Mídia')
+    expect(t).toContain('*🛒 Natal* · Mídia')
     expect(t).toContain('Data: 24/12/2026')
     expect(t).toContain('2× Microfone')
     expect(t).toContain('(do estoque)')

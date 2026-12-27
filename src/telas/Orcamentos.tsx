@@ -3,7 +3,7 @@ import type { Contexto } from '../lib/contexto'
 import { carregarDocumentosOrcamento, cliente, enviarDocumento, excluirDocumento, urlAssinada } from '../lib/dados'
 import { CATEGORIA_DOC, dataBR, lerValor, moeda, tamanhoLegivel } from '../lib/formato'
 import {
-  linkWhatsApp, ordenarItens, ORIGEM, PRIORIDADE, STATUS_ORCAMENTO, subtotal, textoWhatsApp, totais,
+  emGrupos, linkWhatsApp, ORIGEM, PRIORIDADE, STATUS_ORCAMENTO, subtotal, textoWhatsApp, totais,
   type ItemOrcamento, type Orcamento,
 } from '../lib/orcamento'
 import type { Documento } from '../lib/tipos'
@@ -11,7 +11,7 @@ import { Seletor } from './Seletor'
 import { avisar, confirmar } from '../lib/interacao'
 import { CampoData } from './Data'
 
-const COLUNAS_ITEM = 'id, orcamento_id, origem, equipamento_id, descricao, quantidade, valor_unit_centavos, prioridade, link, comprado'
+const COLUNAS_ITEM = 'id, orcamento_id, origem, equipamento_id, descricao, quantidade, valor_unit_centavos, prioridade, link, comprado, grupo, ordem'
 
 export function Orcamentos({ ctx }: { ctx: Contexto }) {
   const [orcs, setOrcs] = useState<Orcamento[] | null>(null)
@@ -78,7 +78,7 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
   const [erro, setErro] = useState('')
   const [equipe, setEquipe] = useState<{ membro_id: string; funcao: string | null }[]>([])
   const [docs, setDocs] = useState<Documento[]>([])
-  const [novo, setNovo] = useState({ origem: 'compra' as ItemOrcamento['origem'], equipamento: '', descricao: '', qtd: '1', valor: '', prioridade: 'media' as ItemOrcamento['prioridade'], link: '' })
+  const [novo, setNovo] = useState({ origem: 'compra' as ItemOrcamento['origem'], equipamento: '', descricao: '', qtd: '1', valor: '', prioridade: 'media' as ItemOrcamento['prioridade'], link: '', grupo: '' })
   const [membroNovo, setMembroNovo] = useState('')
   const [funcaoNova, setFuncaoNova] = useState('')
   const t = totais(itens)
@@ -122,6 +122,7 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
     await op(() => c().from('orcamento_itens').insert({
       orcamento_id: o.id, ministerio_id: ctx.vinculo.ministerio.id, origem: novo.origem, equipamento_id, descricao, quantidade: qtd,
       valor_unit_centavos: valor ?? 0, prioridade: novo.prioridade, link: novo.link || null,
+      grupo: novo.grupo.trim() || null, ordem: 1 + Math.max(0, ...itens.map(i => i.ordem ?? 0)),
     }))
     setNovo({ ...novo, equipamento: '', descricao: '', qtd: '1', valor: '', link: '' })
   }
@@ -141,7 +142,9 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
     await recarregar(); voltar()
   }
 
-  const ordenados = useMemo(() => ordenarItens(itens), [itens])
+  const grupos = useMemo(() => emGrupos(itens), [itens])
+  const ordenados = grupos.flatMap(g => g.itens)
+  const pastas = grupos.map(g => g.grupo).filter(Boolean)
   const membrosLivres = ctx.membros.filter(m => m.ativo && !equipe.some(e => e.membro_id === m.id))
   const nomeMembro = (id: string) => ctx.membros.find(m => m.id === id)?.nome ?? 'Membro'
   const editar = ctx.podeEditar
@@ -180,7 +183,9 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
         <section className="card" aria-labelledby="h-itens">
           <h2 id="h-itens">Itens ({itens.length})</h2>
           {itens.length === 0 && <p className="muted">Nenhum item ainda.</p>}
-          <ul className="lista">{ordenados.map(i => (
+          {grupos.map(g => <div key={g.grupo} className="grupo-local">
+          {(g.grupo || grupos.length > 1) && <h2><span>{g.grupo || 'Sem pasta'}</span><span className="valor">{moeda(g.total)}</span></h2>}
+          <ul className="lista">{g.itens.map(i => (
             <li key={i.id} className="doc">
               <label className="marcar">
                 {i.origem !== 'estoque' && <input type="checkbox" disabled={!editar} checked={i.comprado} aria-label={`Comprado: ${i.descricao}`} onChange={e => void op(() => c().from('orcamento_itens').update({ comprado: e.target.checked }).eq('id', i.id))} />}
@@ -190,6 +195,7 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
               </label>
               {editar && <button className="btn btn-sec" aria-label={`Remover ${i.descricao}`} onClick={() => void op(() => c().from('orcamento_itens').delete().eq('id', i.id))}>Remover</button>}
             </li>))}</ul>
+          </div>)}
           {editar && (
             <form className="envio" onSubmit={adicionar}>
               <h3>Adicionar item</h3>
@@ -200,6 +206,8 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
                   <label>Equipamento<Seletor value={novo.equipamento} onChange={e => setNovo({ ...novo, equipamento: e.target.value })}>
                     <option value="">Escolha…</option>{ctx.equipamentos.filter(e => e.situacao !== 'baixado').map(e => <option key={e.id} value={e.id}>{e.codigo ? `${e.codigo} · ` : ''}{e.nome}</option>)}</Seletor></label>
                 ) : <label>Descrição<input maxLength={160} value={novo.descricao} onChange={e => setNovo({ ...novo, descricao: e.target.value })} /></label>}
+                <label>Pasta (opcional)<input maxLength={60} list="pastas" placeholder="Periféricos, Pilhas…" value={novo.grupo} onChange={e => setNovo({ ...novo, grupo: e.target.value })} /></label>
+                <datalist id="pastas">{pastas.map(p => <option key={p} value={p} />)}</datalist>
                 <label>Quantidade<input inputMode="numeric" value={novo.qtd} onChange={e => setNovo({ ...novo, qtd: e.target.value })} /></label>
                 <label>Valor unitário (R$)<input inputMode="decimal" placeholder={novo.origem === 'estoque' ? 'usa o valor do estoque' : '0,00'} value={novo.valor} onChange={e => setNovo({ ...novo, valor: e.target.value })} /></label>
                 {novo.origem !== 'estoque' && <label>Prioridade<Seletor value={novo.prioridade} onChange={e => setNovo({ ...novo, prioridade: e.target.value as ItemOrcamento['prioridade'] })}>
@@ -243,7 +251,7 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
         <p>{ctx.vinculo.ministerio.nome}{o.data_projeto ? ` · ${dataBR(o.data_projeto)}` : ''} · {STATUS_ORCAMENTO[o.status]}</p>
         <table>
           <thead><tr><th>Item</th><th>Origem</th><th>Qtd</th><th>Unitário</th><th>Subtotal</th><th>Comprado</th></tr></thead>
-          <tbody>{ordenados.map(i => <tr key={i.id}><td>{i.descricao}</td><td>{ORIGEM[i.origem]}</td><td>{i.quantidade}</td><td>{moeda(i.valor_unit_centavos)}</td><td>{moeda(subtotal(i))}</td><td>{i.origem === 'estoque' ? '—' : i.comprado ? 'Sim' : 'Não'}</td></tr>)}</tbody>
+          <tbody>{ordenados.map(i => <tr key={i.id}><td>{i.grupo ? `${i.grupo}: ` : ''}{i.descricao}</td><td>{ORIGEM[i.origem]}</td><td>{i.quantidade}</td><td>{moeda(i.valor_unit_centavos)}</td><td>{moeda(subtotal(i))}</td><td>{i.origem === 'estoque' ? '—' : i.comprado ? 'Sim' : 'Não'}</td></tr>)}</tbody>
         </table>
         <p><strong>Total a gastar: {moeda(t.total)}</strong> · Já comprado: {moeda(t.pago)} · Falta: {moeda(t.faltaComprar)} · Do estoque: {moeda(t.estoque)}</p>
         {equipe.length > 0 && <p>Equipe: {equipe.map(e => `${nomeMembro(e.membro_id)}${e.funcao ? ` (${e.funcao})` : ''}`).join(', ')}</p>}
