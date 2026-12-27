@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { estoqueBaixo, moeda } from '../lib/formato'
 import type { Equipamento } from '../lib/tipos'
+import { recentes } from '../lib/efeitos'
 import { SeloGarantia, SeloSituacao } from './Selos'
 
 type Coluna = 'nome' | 'codigo' | 'categoria' | 'local' | 'valor_centavos'
@@ -26,7 +27,7 @@ export function Tabela({ itens, aoAbrir }: { itens: Equipamento[]; aoAbrir: (id:
           <th>Situação</th>
         </tr></thead>
         <tbody>{ordenados.map(e => (
-          <tr key={e.id} onClick={() => aoAbrir(e.id)}>
+          <tr key={e.id} className={recentes.has(e.id) ? 'novo' : undefined} onClick={() => aoAbrir(e.id)}>
             <td><button onClick={ev => { ev.stopPropagation(); aoAbrir(e.id) }}>{e.nome}</button>{e.marca && <span className="muted">{e.marca}</span>}</td>
             <td>{e.codigo ?? `${e.quantidade} un.`}</td>
             <td>{e.categoria ?? '—'}</td>

@@ -17,6 +17,7 @@ const CAMINHOS = {
   consumivel: 'M5 8h14l-1 13H6zM8 8V5h8v3',
   documento: 'M6 3h9l4 4v14H6zM15 3v4h4',
   imagem: 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8.5h.01',
+  completar: 'M4 5h10M4 10h7M4 15h6M13 17l3 3 5-6',
   abrir: 'M6 9l6 6 6-6',
   olho: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',
   olho_fechado: 'M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a18 18 0 01-3 3.8M6.5 6.6C3.6 8.5 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.6 4.9-1.4',

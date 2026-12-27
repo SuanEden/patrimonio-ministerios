@@ -3,6 +3,9 @@ import type { Contexto, Vista } from '../lib/contexto'
 import { combinaBusca, estadoGarantia, estoqueBaixo, moeda, SITUACAO } from '../lib/formato'
 import { Icone } from '../lib/icones'
 import { useComputador } from '../lib/movimento'
+import { corDe } from '../lib/cores'
+import { recentes } from '../lib/efeitos'
+import { Marca } from './Marca'
 import { Deslizar } from './Deslizar'
 import { Tabela } from './Tabela'
 import { Detalhe } from './Detalhe'
@@ -69,6 +72,7 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
           </Seletor>
         </div>
         <div className="chips" role="group" aria-label="Atalhos">
+          <Marca />
           {([['todos', 'Todos'], ['garantia', 'Garantia vencendo'], ['baixo', 'Estoque baixo']] as const).map(([k, r]) => (
             <button key={k} className="chip" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{r}</button>
           ))}
@@ -84,8 +88,8 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
             <Deslizar
               direita={ctx.podeEditar ? { rotulo: 'Editar', fazer: () => setVista({ t: 'form', id: e.id }) } : undefined}
               esquerda={ctx.podeEditar ? { rotulo: 'Movimentar', fazer: () => { setVista({ t: 'detalhe', id: e.id }); setTimeout(() => document.getElementById('h-mov')?.scrollIntoView({ behavior: 'smooth' }), 400) } } : undefined}>
-            <button className="linha" onClick={() => setVista({ t: 'detalhe', id: e.id })}>
-              <span className="icone-caixa"><Icone nome={e.tipo === 'patrimonio' ? 'estoque' : 'consumivel'} /></span>
+            <button className={recentes.has(e.id) ? 'linha novo' : 'linha'} onClick={() => setVista({ t: 'detalhe', id: e.id })}>
+              <span className="icone-cat" style={{ ['--cat' as string]: corDe(e.categoria) }}><Icone nome={e.tipo === 'patrimonio' ? 'estoque' : 'consumivel'} /></span>
               <span className="linha-corpo">
                 <strong>{e.nome}</strong>
                 <span className="muted">

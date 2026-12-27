@@ -59,3 +59,10 @@ const assinar = (avisar: () => void) => {
 }
 /** Tela de computador (menu lateral), acompanhando o redimensionamento. */
 export const useComputador = () => useSyncExternalStore(assinar, () => window.matchMedia(COMPUTADOR).matches)
+
+export function alternarLetra() {
+  const grande = document.documentElement.dataset.letra !== 'grande'
+  if (grande) document.documentElement.dataset.letra = 'grande'
+  else delete document.documentElement.dataset.letra
+  localStorage.setItem('letra', grande ? 'grande' : '')
+}

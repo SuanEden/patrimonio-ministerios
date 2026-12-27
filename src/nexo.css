@@ -152,7 +152,7 @@ dialog::backdrop { background: rgba(12, 12, 28, .5); }
   .indicadores button:hover { border-color: var(--primary); transform: translateY(-2px); }
   .indicadores strong { display: block; font: 800 26px Manrope, sans-serif; color: var(--text-strong); }
   .indicadores .muted { font-size: 13px; }
-  .painel-extra { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }
+  .painel-extra { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
 
   .filtros { grid-template-columns: minmax(220px, 1.2fr) minmax(0, 2fr); align-items: center; padding: 14px; }
   .filtros .chips { grid-column: 1 / -1; }
@@ -181,10 +181,6 @@ dialog::backdrop { background: rgba(12, 12, 28, .5); }
   .card .grade .seletor, .lateral .seletor, .filtros .seletor { max-width: none; }
   .titulo-estoque > .btn { display: none; }
 }
-.barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.barras li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 14px; font-weight: 600; }
-.barras i { grid-column: 1 / -1; height: 8px; border-radius: 8px; background: var(--primary-soft); overflow: hidden; }
-.barras b { display: block; height: 100%; border-radius: 8px; background: var(--accent); transform-origin: left; animation: cresce .7s ease; }
 @media print { .topo-acoes { display: none; } }
 .form details summary { min-height: var(--control); display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--primary); }
 .form details > * + * { margin-top: 10px; }
@@ -210,15 +206,8 @@ dialog::backdrop { background: rgba(12, 12, 28, .5); }
 /* abertura de entrada */
 .entrada { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 8px; background: linear-gradient(135deg, #1b1745, #4b3fa8); color: #fff; transition: opacity .4s ease; }
 .entrada.saindo { opacity: 0; pointer-events: none; }
-.entrada .blocos { display: flex; gap: 8px; align-items: end; height: 76px; }
-.entrada .blocos i { width: 26px; border-radius: 7px; animation: cai .5s cubic-bezier(.2, 1.4, .4, 1) both; }
-.entrada .blocos i:nth-child(1) { height: 44px; background: #7ee0c0; }
-.entrada .blocos i:nth-child(2) { height: 72px; background: #ffd27a; animation-delay: .15s; }
-.entrada .blocos i:nth-child(3) { height: 56px; background: #ff9aae; animation-delay: .3s; }
-.entrada img { width: 56px; height: 56px; margin-top: 14px; animation: surge .5s .55s cubic-bezier(.2, 1.4, .4, 1) both; }
-.entrada strong { font: 800 28px Manrope, sans-serif; animation: entra .4s .7s both; }
-.entrada small { color: #dcd8ff; animation: entra .4s .85s both; }
-@keyframes cai { from { opacity: 0; transform: translateY(-60px); } }
+.entrada strong { font: 800 28px Manrope, sans-serif; }
+.entrada small { color: #dcd8ff; }
 
 /* entrada pelo lado escolhido e deslizar item */
 .tela[data-dir='frente'] { animation-name: da-direita; }

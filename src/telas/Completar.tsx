@@ -5,6 +5,7 @@ import { cliente, enviarFoto } from '../lib/dados'
 import { marcarDigitado } from '../lib/guarda'
 import { Icone } from '../lib/icones'
 import { comprimirFoto } from '../lib/imagem'
+import { comemorar } from '../lib/efeitos'
 import { avisar } from '../lib/interacao'
 
 /** Preencher valor, local e foto de vários itens sem abrir um por um. */
@@ -44,6 +45,7 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
     }
     await ctx.recarregar()
     setOcupado('')
+    if (feitos) comemorar()
     if (feitos) avisar(feitos === 1 ? '1 item salvo' : `${feitos} itens salvos`)
   }
 
@@ -102,7 +104,7 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
                 </div>
               </li>
             ))}</ul>
-            {mexidos.length > 0 && <button className="btn salvar-fixo" disabled={!!ocupado}>{ocupado === 'salvar' ? 'Salvando…' : `Salvar ${mexidos.length} ${mexidos.length === 1 ? 'item' : 'itens'}`}</button>}
+            {mexidos.length > 0 && <button className="btn salvar-fixo" disabled={!!ocupado} aria-busy={ocupado === 'salvar'}>{ocupado === 'salvar' ? 'Salvando…' : `Salvar ${mexidos.length} ${mexidos.length === 1 ? 'item' : 'itens'}`}</button>}
           </form>
         </>
       )}

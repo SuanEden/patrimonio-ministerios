@@ -3,7 +3,9 @@ import { APP_URL } from '../lib/app'
 import { Icone, type NomeIcone } from '../lib/icones'
 import { podeSair, temDigitado } from '../lib/guarda'
 import { useInstalar } from '../lib/instalar'
-import { escolherCor, trocarTema } from '../lib/movimento'
+import { notarNovos } from '../lib/efeitos'
+import { Marca } from './Marca'
+import { alternarLetra, escolherCor, trocarTema } from '../lib/movimento'
 import type { Contexto, Vista } from '../lib/contexto'
 import { carregarEmprestimos, carregarEquipamentos, carregarMembros, carregarReservas } from '../lib/dados'
 import { lerEtiqueta } from '../lib/etiqueta'
@@ -86,6 +88,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         carregarEquipamentos(m), carregarMembros(m), carregarEmprestimos(m).catch(() => []), carregarReservas(m).catch(() => []),
       ])
       const pacote = { equipamentos, membros, emprestimos, reservas }
+      notarNovos(m, equipamentos.map(e => e.id))
       aplicar(pacote); salvarCopia(m, pacote); setOfflineDesde(null); setErro('')
     } catch (e) {
       const copia = lerCopia<Pacote>(m)
@@ -170,6 +173,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
   return (
     <div className="shell">
       <nav className="lateral" aria-label="Navegação principal">
+        <Marca />
         <strong className="marca"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />Patrimônio</strong>
         {vinculos.length > 1 ? (
           <Seletor aria-label="Ministério" value={atual.ministerio.id} onChange={e => { setAtual(vinculos.find(v => v.ministerio.id === e.target.value)!); setCarregado(false); setVista({ t: 'lista' }) }}>
@@ -238,6 +242,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
               <li className="card"><p className="muted">Cor de destaque</p><div className="cores">
                 <button className="chip" onClick={() => escolherCor('indigo')}>Índigo</button>
                 <button className="chip" onClick={() => escolherCor('verde')}>Verde NEXO</button>
+                <button className="chip" onClick={alternarLetra}>Letra grande</button>
               </div></li>
               {instalar && <li><button className="linha" onClick={instalar}><span className="icone-caixa"><Icone nome="importar" /></span><strong>Instalar o app neste aparelho</strong></button></li>}
               <li className="rodape-info">{offline ? 'Sem conexão: mostrando a cópia do aparelho' : 'Salvo na nuvem'} · versão {__VERSAO__}</li>
@@ -248,6 +253,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         </div>
       </main>
       <nav className="barra no-print" aria-label="Navegação principal">
+        <Marca />
         {ROTAS.filter(r => r.barra).map(r => (
           <button key={r.id} className={r.id === 'escanear' ? 'fab' : undefined} aria-label={r.rotulo}
             aria-current={rota === r.id ? 'page' : undefined} onClick={() => ir(r.id)}>

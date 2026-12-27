@@ -179,7 +179,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
       {foto && <img className="previa" src={foto.url} alt="Prévia da foto escolhida" />}
       {erro && <p className="erro" role="alert">{erro}</p>}
       <div className="acoes">
-        <button className="btn" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button>
+        <button className="btn" disabled={salvando || !c.nome.trim()} aria-busy={salvando}>{!c.nome.trim() ? 'Falta preencher o nome' : salvando ? 'Salvando…' : 'Salvar'}</button>
         <button type="button" className="btn btn-sec" disabled={salvando} onClick={() => setVista(editando ? { t: 'detalhe', id: editando.id } : { t: 'lista' })}>Cancelar</button>
       </div>
     </form>

@@ -2,10 +2,13 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './nexo.css'
+import './movimento.css'
+import './lib/efeitos'
 import App from './App'
 import { tocarAbertura } from './lib/abertura'
 import { avisar } from './lib/interacao'
 
+if (localStorage.getItem('letra') === 'grande') document.documentElement.dataset.letra = 'grande'
 tocarAbertura()
 const vista = localStorage.getItem('versao')
 if (vista && vista !== __VERSAO__) avisar(`Atualizado para a versão ${__VERSAO__}`)

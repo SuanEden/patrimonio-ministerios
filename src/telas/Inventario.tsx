@@ -6,6 +6,7 @@ import { dataHoraBR } from '../lib/formato'
 import type { Inventario as Inv } from '../lib/tipos'
 import { Escanear } from './Escanear'
 import { Seletor } from './Seletor'
+import { comemorar } from '../lib/efeitos'
 import { avisar, confirmar } from '../lib/interacao'
 
 export function Inventarios({ ctx }: { ctx: Contexto }) {
@@ -100,6 +101,7 @@ function Conferencia({ ctx, inv, voltar }: { ctx: Contexto; inv: Inv; voltar: ()
     const { error } = await cliente().from('inventarios').update({ status: 'concluido' }).eq('id', inv.id)
     if (error) return setErro('Não foi possível concluir.')
     avisar('Inventário concluído')
+    comemorar()
     voltar()
   }
 

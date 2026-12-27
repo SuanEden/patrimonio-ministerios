@@ -5,6 +5,7 @@ import { CONSERVACAO } from '../lib/formato'
 import { comprimirFoto } from '../lib/imagem'
 import type { Conservacao, Equipamento, TipoMovimentacao } from '../lib/tipos'
 import { Seletor } from './Seletor'
+import { comemorar } from '../lib/efeitos'
 import { avisar } from '../lib/interacao'
 import { CampoData } from './Data'
 
@@ -68,6 +69,7 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
       await ctx.recarregar()
       setAcao(null)
       avisar('Registrado')
+      comemorar()
       aoRegistrar()
     } catch (x) {
       const m = (x as Error).message
@@ -120,7 +122,7 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
           <label>Observação (opcional)<input maxLength={200} value={motivo} onChange={ev => setMotivo(ev.target.value)} /></label>
           {erro && <p className="erro" role="alert">{erro}</p>}
           <div className="acoes">
-            <button className="btn" disabled={ocupado}>{ocupado ? 'Registrando…' : 'Confirmar'}</button>
+            <button className="btn" disabled={ocupado} aria-busy={ocupado}>{ocupado ? 'Registrando…' : 'Confirmar'}</button>
             <button type="button" className="btn btn-sec" disabled={ocupado} onClick={() => setAcao(null)}>Cancelar</button>
           </div>
         </form>

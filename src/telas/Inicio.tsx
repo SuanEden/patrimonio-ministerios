@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Anel } from './Anel'
 import { Painel } from './Painel'
 import type { Contexto, Vista } from '../lib/contexto'
 import { dataBR, emAtraso, estadoGarantia, estadoManutencao, estoqueBaixo, moeda } from '../lib/formato'
@@ -102,7 +103,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         )}
       </section>
       </div>
-      {computador && todos.length > 0 && <Painel ctx={ctx} abrir={abrir} />}
+      {todos.length > 0 && <div className={computador ? 'painel' : undefined}><Anel itens={todos} />{computador && <Painel ctx={ctx} abrir={abrir} />}</div>}
       {todos.length === 0 && ctx.podeEditar && <div className="card"><p>Comece cadastrando seu primeiro equipamento.</p>
         <button className="btn" onClick={() => abrir({ t: 'form' })}>Cadastrar equipamento</button></div>}
     </>
