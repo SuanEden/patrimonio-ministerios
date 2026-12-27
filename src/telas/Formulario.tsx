@@ -1,7 +1,8 @@
 import { useState, type FormEvent, useEffect, useRef } from 'react'
 import { CATEGORIAS } from '../lib/completar'
 import type { Contexto, Vista } from '../lib/contexto'
-import { caminhoFoto, cliente, enviarFoto } from '../lib/dados'
+import { caminhoFoto, cliente, enviarDocumento, enviarFoto, validarDocumento } from '../lib/dados'
+import { exigePatrimonio, sugerirNomes } from '../lib/equipamentos'
 import { centavosParaTexto, CONSERVACAO, lerValor } from '../lib/formato'
 import { comprimirFoto } from '../lib/imagem'
 import type { Conservacao, Equipamento } from '../lib/tipos'
@@ -15,6 +16,7 @@ type Campos = {
   numero_serie: string; conservacao: Conservacao; local: string; anexado_a: string; quantidade: string
   quantidade_minima: string; valor: string; link: string; observacoes: string; data_compra: string; garantia_ate: string
   manutencao_cada_dias: string; ultima_manutencao: string; emprestavel: boolean
+  origem: '' | 'comprado' | 'doado'; doador: string; limpeza_cada_dias: string; ultima_limpeza: string
 }
 
 function iniciais(e: Equipamento | undefined, codigo: string, anexarA: string): Campos {
@@ -25,6 +27,7 @@ function iniciais(e: Equipamento | undefined, codigo: string, anexarA: string): 
     quantidade_minima: e?.quantidade_minima == null ? '' : String(e.quantidade_minima), valor: centavosParaTexto(e?.valor_centavos ?? null),
     link: e?.link ?? '', observacoes: e?.observacoes ?? '', data_compra: e?.data_compra ?? '', garantia_ate: e?.garantia_ate ?? '',
     manutencao_cada_dias: e?.manutencao_cada_dias == null ? '' : String(e.manutencao_cada_dias), ultima_manutencao: e?.ultima_manutencao ?? '', emprestavel: e?.emprestavel ?? false,
+    origem: e?.origem ?? '', doador: e?.doador ?? '', limpeza_cada_dias: e?.limpeza_cada_dias == null ? '' : String(e.limpeza_cada_dias), ultima_limpeza: e?.ultima_limpeza ?? '',
   }
 }
 
@@ -39,10 +42,13 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
   const [c, setC] = useState<Campos>(() => iniciais(editando, vista.codigo ?? '', vista.anexarA ?? ''))
   const [foto, setFoto] = useState<{ blob: Blob; url: string } | null>(null)
   const [erro, setErro] = useState('')
+  const [termoDoacao, setTermoDoacao] = useState<File | null>(null)
   const [salvando, setSalvando] = useState(false)
   const set = <K extends keyof Campos>(k: K, v: Campos[K]) => { marcarDigitado(true); setC(x => ({ ...x, [k]: v })) }
   useEffect(() => () => marcarDigitado(false), [])
-  const patrimonio = c.tipo === 'patrimonio'
+  // Item novo a partir do limite é patrimônio. Quem já existe não é bloqueado, só aparece como pendente.
+  const obrigatorio = !vista.id && exigePatrimonio(lerValor(c.valor))
+  const patrimonio = obrigatorio || c.tipo === 'patrimonio'
   const temAnexos = !!editando && ctx.equipamentos.some(e => e.anexado_a === editando.id)
   const principais = ctx.equipamentos.filter(e => !e.anexado_a && e.id !== editando?.id)
 
@@ -91,6 +97,10 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     const min = c.quantidade_minima.trim() === '' ? null : Number(c.quantidade_minima)
     if (min !== null && (!Number.isInteger(min) || min < 0)) return setErro('Quantidade mínima inválida.')
     if (c.garantia_ate && c.data_compra && c.garantia_ate < c.data_compra) return setErro('A garantia não pode terminar antes da data da compra.')
+    if (obrigatorio && !c.codigo.trim()) return setErro('A partir de R$ 100 o item precisa de etiqueta.')
+    if (obrigatorio && !foto) return setErro('A partir de R$ 100 o item precisa de foto.')
+    const limpeza = c.limpeza_cada_dias.trim() === '' ? null : Number(c.limpeza_cada_dias)
+    if (limpeza !== null && (!Number.isInteger(limpeza) || limpeza < 1 || limpeza > 3650)) return setErro('Intervalo de limpeza inválido (1 a 3650 dias).')
     const rev = c.manutencao_cada_dias.trim() === '' ? null : Number(c.manutencao_cada_dias)
     if (rev !== null && (!Number.isInteger(rev) || rev < 1 || rev > 3650)) return setErro('Intervalo de revisão inválido (1 a 3650 dias).')
     if (c.link && !/^https?:\/\/\S+$/i.test(c.link)) return setErro('O link precisa começar com http:// ou https://.')
@@ -98,13 +108,15 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     const id = editando?.id ?? crypto.randomUUID()
     const m = ctx.vinculo.ministerio
     const linha = {
-      tipo: c.tipo, codigo: patrimonio ? vazio(c.codigo.toUpperCase()) : null, nome: c.nome.trim(), categoria: vazio(c.categoria),
+      tipo: patrimonio ? 'patrimonio' as const : 'consumivel' as const, codigo: patrimonio ? vazio(c.codigo.toUpperCase()) : null, nome: c.nome.trim(), categoria: vazio(c.categoria),
       marca: vazio(c.marca), modelo: vazio(c.modelo), numero_serie: vazio(c.numero_serie), conservacao: c.conservacao,
       local: vazio(c.local), anexado_a: c.anexado_a || null, quantidade: qtd, quantidade_minima: patrimonio ? null : min,
       valor_centavos: valor, link: vazio(c.link), observacoes: vazio(c.observacoes),
       data_compra: c.data_compra || null, garantia_ate: c.garantia_ate || null,
       manutencao_cada_dias: patrimonio ? rev : null, ultima_manutencao: patrimonio ? c.ultima_manutencao || null : null,
       emprestavel: patrimonio && !c.anexado_a ? c.emprestavel : false,
+      origem: c.origem || null, doador: c.origem === 'doado' ? vazio(c.doador) : null,
+      limpeza_cada_dias: patrimonio ? limpeza : null, ultima_limpeza: patrimonio ? c.ultima_limpeza || null : null,
     }
     setSalvando(true)
     const db = cliente()
@@ -130,9 +142,14 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
           : t.includes('equipamentos_codigo_check') ? 'Etiqueta inválida. Use o formato MID-0001.'
           : 'Não foi possível salvar. Confira os campos e tente de novo.')
     }
+    let termoFalhou = false
+    if (c.origem === 'doado' && termoDoacao) {
+      try { await enviarDocumento(m.id, id, termoDoacao, 'termo_doacao') } catch { termoFalhou = true }
+    }
     await ctx.recarregar()
     setSalvando(false)
-    avisar('Salvo')
+    avisar(termoFalhou ? 'Item salvo. O termo não foi enviado: anexe em Documentos.' : 'Salvo')
+    setTermoDoacao(null)
     marcarDigitado(false)
     if (!outro.current) return setVista({ t: 'detalhe', id })
     // Próximo item: mantém tipo, categoria e local.
@@ -149,11 +166,12 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
       <h1>{editando ? 'Editar equipamento' : 'Novo equipamento'}</h1>
       <div className="grade">
         <label>Tipo
-          <Seletor value={c.tipo} disabled={!!editando} onChange={e => set('tipo', e.target.value as Campos['tipo'])}>
+          <Seletor value={patrimonio ? 'patrimonio' : 'consumivel'} disabled={!!editando || obrigatorio} onChange={e => set('tipo', e.target.value as Campos['tipo'])}>
             <option value="patrimonio">Patrimônio (com etiqueta)</option><option value="consumivel">Consumível (quantidade)</option>
           </Seletor>
         </label>
-        <label>Nome<input data-nome autoFocus={!vista.id} required maxLength={160} value={c.nome} onChange={e => set('nome', e.target.value)} /></label>
+        <label>Nome<input data-nome autoFocus={!vista.id} required maxLength={160} value={c.nome} onChange={e => set('nome', e.target.value)} />
+          {!editando && <Sugestoes opcoes={sugerirNomes(ctx.equipamentos.map(e => e.nome), c.nome)} atual={c.nome} escolher={v => set('nome', v)} />}</label>
         {patrimonio && (
           <label>Etiqueta
             <span className="com-botao">
@@ -174,13 +192,28 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
           <Sugestoes opcoes={usados('local', [])} atual={c.local} escolher={v => set('local', v)} /></label>
         <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
       </div>
-      <label>Foto
+      {obrigatorio && <p className="aviso-regra" role="status"><strong>A partir de R$ 100 é patrimônio.</strong> Precisa de etiqueta e foto.</p>}
+      <label>{obrigatorio ? 'Foto (obrigatória)' : 'Foto'}
         <input type="file" accept="image/*" onChange={e => void escolherFoto(e.target.files?.[0])} />
         <small className="muted">A foto é reduzida automaticamente. {editando?.foto_path && !foto ? 'Escolher outra substitui a atual.' : ''}</small>
       </label>
       {foto && <img className="previa" src={foto.url} alt="Prévia da foto escolhida" />}
+      <div className="campo-origem">
+        <span>Como chegou?</span>
+        <div className="chips" role="group" aria-label="Como chegou">
+          {([['comprado', 'Comprado'], ['doado', 'Doado']] as const).map(([k, r]) => <button type="button" key={k} className="chip" aria-pressed={c.origem === k} onClick={() => set('origem', c.origem === k ? '' : k)}>{r}</button>)}
+        </div>
+      </div>
+      {c.origem === 'doado' && <div className="grade">
+        <label>Quem doou<input maxLength={120} value={c.doador} onChange={e => set('doador', e.target.value)} /></label>
+        <label>Termo de doação (PDF ou foto, até 5 MB)
+          <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => {
+            const a = e.target.files?.[0] ?? null, problema = a && validarDocumento(a)
+            setErro(problema || ''); setTermoDoacao(problema ? null : a)
+          }} /></label>
+      </div>}
       <details className="mais-campos" open={!!editando}>
-        <summary>Mais detalhes (marca, garantia, kit…)</summary>
+        <summary>Mais detalhes (limpeza, marca, garantia, kit…)</summary>
         <div>
       <div className="grade">
         <label>Marca<input maxLength={80} value={c.marca} onChange={e => set('marca', e.target.value)} /></label>
@@ -195,6 +228,8 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
         <label>Garantia válida até<CampoData value={c.garantia_ate} onChange={e => set('garantia_ate', e.target.value)} /></label>
         {patrimonio && <label>Revisão periódica a cada (dias)<input inputMode="numeric" placeholder="ex.: 180" value={c.manutencao_cada_dias} onChange={e => set('manutencao_cada_dias', e.target.value)} /></label>}
         {patrimonio && <label>Última manutenção<CampoData value={c.ultima_manutencao} onChange={e => set('ultima_manutencao', e.target.value)} /></label>}
+        {patrimonio && <label>Limpeza a cada (dias)<input inputMode="numeric" placeholder="ex.: 30" value={c.limpeza_cada_dias} onChange={e => set('limpeza_cada_dias', e.target.value)} /></label>}
+        {patrimonio && <label>Última limpeza<CampoData value={c.ultima_limpeza} onChange={e => set('ultima_limpeza', e.target.value)} /></label>}
         <label>Anexar a um kit
           <Seletor value={c.anexado_a} disabled={temAnexos} onChange={e => set('anexado_a', e.target.value)}>
             <option value="">Não, é um item principal</option>

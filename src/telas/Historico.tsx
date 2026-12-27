@@ -34,7 +34,7 @@ export function Historico({ ctx, e, versao }: { ctx: Contexto; e: Equipamento; v
         <>
           <strong>{TIPO_MOVIMENTACAO[m.tipo]}{e.tipo === 'consumivel' ? ` · ${m.quantidade} un.` : ''}</strong>
           <span className="muted">
-            {membro(m.membro_id) && `Com ${membro(m.membro_id)}. `}registrado por {quem(m.criado_por)}
+            {membro(m.membro_id) && `Com ${membro(m.membro_id)}. `}registrado por {quem(m.criado_por)}{m.local_destino && ` · em ${m.local_destino}`}
             {m.devolucao_prevista && ` · devolução prevista ${dataBR(m.devolucao_prevista.slice(0, 10))}`}
             {m.termo_aceito && ' · termo aceito'}
             {m.conservacao_apos && ` · estado: ${CONSERVACAO[m.conservacao_apos]}`}

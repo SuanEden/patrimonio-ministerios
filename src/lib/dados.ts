@@ -9,7 +9,7 @@ export function cliente(): SupabaseClient {
 }
 
 const COLUNAS =
-  'id, ministerio_id, tipo, codigo, nome, categoria, marca, modelo, numero_serie, conservacao, situacao, local, anexado_a, quantidade, quantidade_minima, valor_centavos, foto_path, link, observacoes, data_compra, garantia_ate, manutencao_cada_dias, ultima_manutencao, emprestavel, criado_em'
+  'id, ministerio_id, tipo, codigo, nome, categoria, marca, modelo, numero_serie, conservacao, situacao, local, anexado_a, quantidade, quantidade_minima, valor_centavos, foto_path, link, observacoes, data_compra, garantia_ate, manutencao_cada_dias, ultima_manutencao, emprestavel, criado_em, origem, doador, limpeza_cada_dias, ultima_limpeza'
 
 export async function carregarEquipamentos(ministerioId: string): Promise<Equipamento[]> {
   const { data, error } = await cliente().from('equipamentos').select(COLUNAS)
@@ -105,14 +105,14 @@ export async function carregarMembros(ministerioId: string): Promise<Membro[]> {
 
 export async function carregarEmprestimos(ministerioId: string): Promise<Emprestimo[]> {
   const { data, error } = await cliente().from('emprestimos_abertos')
-    .select('equipamento_id, membro_id, devolucao_prevista, retirado_em').eq('ministerio_id', ministerioId)
+    .select('equipamento_id, membro_id, devolucao_prevista, retirado_em, local_destino').eq('ministerio_id', ministerioId)
   if (error) throw error
   return data as unknown as Emprestimo[]
 }
 
 export async function carregarMovimentacoes(equipamentoId: string): Promise<Movimentacao[]> {
   const { data, error } = await cliente().from('movimentacoes')
-    .select('id, tipo, quantidade, motivo, membro_id, devolucao_prevista, termo_aceito, foto_path, conservacao_apos, criado_por, criado_em')
+    .select('id, tipo, quantidade, motivo, membro_id, devolucao_prevista, termo_aceito, foto_path, conservacao_apos, criado_por, criado_em, local_destino')
     .eq('equipamento_id', equipamentoId).order('criado_em', { ascending: false }).limit(100)
   if (error) throw error
   return data as unknown as Movimentacao[]
@@ -138,6 +138,7 @@ export interface NovaMovimentacao {
   termoAceito?: boolean
   conservacaoApos?: Conservacao
   foto?: Blob
+  localDestino?: string
 }
 
 export async function registrarMovimentacao(n: NovaMovimentacao): Promise<void> {
@@ -152,6 +153,7 @@ export async function registrarMovimentacao(n: NovaMovimentacao): Promise<void> 
     ministerio_id: n.ministerioId, equipamento_id: n.equipamentoId, tipo: n.tipo, quantidade: n.quantidade ?? 1,
     motivo: n.motivo?.trim() || null, membro_id: n.membroId || null, devolucao_prevista: n.devolucaoPrevista || null,
     termo_aceito: n.termoAceito ?? false, conservacao_apos: n.conservacaoApos ?? null, foto_path: fotoPath,
+    ...(n.localDestino?.trim() ? { local_destino: n.localDestino.trim() } : {}),
   })
   if (error) {
     if (fotoPath) await c.storage.from('fotos').remove([fotoPath])

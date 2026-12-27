@@ -18,7 +18,7 @@ export function acoesDisponiveis(e: Equipamento): Acao[] {
   if (e.situacao === 'disponivel') return [
     { tipo: 'retirada', rotulo: 'Retirar' }, { tipo: 'manutencao', rotulo: 'Enviar p/ manutenção' }, { tipo: 'baixa', rotulo: 'Dar baixa' },
   ]
-  if (e.situacao === 'em_uso') return [{ tipo: 'devolucao', rotulo: 'Devolver' }]
+  if (e.situacao === 'em_uso') return [{ tipo: 'devolucao', rotulo: 'Devolver' }, { tipo: 'repasse', rotulo: 'Repassar' }]
   if (e.situacao === 'manutencao') return [{ tipo: 'retorno_manutencao', rotulo: 'Voltou da manutenção' }, { tipo: 'baixa', rotulo: 'Dar baixa' }]
   return []
 }
@@ -38,15 +38,20 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
   const [motivo, setMotivo] = useState('')
   const [estado, setEstado] = useState<Conservacao | ''>('')
   const [foto, setFoto] = useState<Blob | null>(null)
+  const [local, setLocal] = useState('')
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
   if (!ctx.podeEditar || acoes.length === 0) return null
   const ativos = ctx.membros.filter(m => m.ativo)
+  const emprestimo = ctx.emprestimos.find(x => x.equipamento_id === e.id)
+  const vaiJunto = ctx.equipamentos.filter(x => x.anexado_a === e.id).map(x => x.nome)
+  const locais = [...new Set(ctx.equipamentos.map(x => x.local).filter(Boolean) as string[])]
+  const sai = acao?.tipo === 'retirada' || acao?.tipo === 'repasse'
   const consumivel = e.tipo === 'consumivel'
 
   function escolher(a: Acao) {
-    setAcao(a); setErro(''); setTermo(false); setMotivo(''); setFoto(null); setEstado(''); setQtd('1'); setPrevista('')
+    setAcao(a); setErro(''); setTermo(false); setMotivo(''); setFoto(null); setEstado(''); setQtd('1'); setPrevista(''); setLocal('')
   }
 
   async function escolherFoto(arquivo: File | undefined) {
@@ -61,12 +66,19 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
     const quantidade = consumivel ? Number(qtd) : 1
     if (!Number.isInteger(quantidade) || quantidade < 1) return setErro('Informe uma quantidade válida.')
     if (acao.tipo === 'retirada' && !consumivel && !termo) return setErro('É preciso aceitar o termo de responsabilidade para retirar.')
+    if (!consumivel && (acao.tipo === 'retirada' || acao.tipo === 'repasse')) {
+      if (!foto) return setErro('Tire uma foto do equipamento antes.')
+      if (!membro) return setErro('Escolha a pessoa.')
+    }
     setOcupado(true)
     try {
       await registrarMovimentacao({
         ministerioId: ctx.vinculo.ministerio.id, equipamentoId: e.id, tipo: acao.tipo, quantidade, motivo,
-        membroId: acao.tipo === 'retirada' ? membro : undefined,
-        devolucaoPrevista: acao.tipo === 'retirada' && prevista ? new Date(`${prevista}T23:59:00`).toISOString() : undefined,
+        membroId: acao.tipo === 'retirada' || acao.tipo === 'repasse' ? membro : undefined,
+        localDestino: acao.tipo === 'retirada' || acao.tipo === 'repasse' ? local : undefined,
+        // No repasse a data combinada de devolução continua a mesma.
+        devolucaoPrevista: acao.tipo === 'retirada' && prevista ? new Date(`${prevista}T23:59:00`).toISOString()
+          : acao.tipo === 'repasse' ? emprestimo?.devolucao_prevista ?? undefined : undefined,
         termoAceito: termo, conservacaoApos: estado || undefined, foto: foto ?? undefined,
       })
       await ctx.recarregar()
@@ -93,13 +105,27 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
         <form className="form-grande" onSubmit={enviar}>
           <h3>{acao.rotulo}</h3>
           {consumivel && <label>Quantidade<input inputMode="numeric" required value={qtd} onChange={ev => setQtd(ev.target.value)} /></label>}
-          {acao.tipo === 'retirada' && (
+          {sai && !consumivel && (
+            <label className="foto-obrigatoria">{acao.tipo === 'retirada' ? 'Foto de como está antes de sair (obrigatória)' : 'Foto de como está agora (obrigatória)'}
+              <input type="file" accept="image/*" capture="environment" onChange={ev => void escolherFoto(ev.target.files?.[0])} />
+              {foto && <small className="ok">Foto pronta ✓</small>}
+            </label>
+          )}
+          {sai && (
             <>
-              <label>Quem está retirando
+              <label>{acao.tipo === 'retirada' ? 'Quem vai levar' : 'Passar para'}
                 <Seletor value={membro} onChange={ev => setMembro(ev.target.value)}>
-                  {ativos.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
+                  <option value="">Escolha…</option>
+                  {ativos.filter(m => acao.tipo === 'retirada' || m.id !== emprestimo?.membro_id).map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
                 </Seletor>
               </label>
+              {!consumivel && <label>Onde vai ficar<input maxLength={80} list="locais" placeholder="Templo, sala dos jovens…" value={local} onChange={ev => setLocal(ev.target.value)} /></label>}
+              <datalist id="locais">{locais.map(l => <option key={l} value={l} />)}</datalist>
+              {vaiJunto.length > 0 && <p className="muted">Vai junto: {vaiJunto.join(', ')}</p>}
+            </>
+          )}
+          {acao.tipo === 'retirada' && (
+            <>
               <label>Devolução prevista (opcional)<CampoData value={prevista} onChange={ev => setPrevista(ev.target.value)} /></label>
               <div className="chips" role="group" aria-label="Atalhos de data">
                 {([['Hoje', 0], ['Amanhã', 1], ['Em 1 semana', 7]] as const).map(([r, n]) => (

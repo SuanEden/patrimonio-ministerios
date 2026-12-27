@@ -3,8 +3,9 @@ import { Grupos } from './Grupos'
 import { Painel } from './Painel'
 import { OutrosMinisterios, Pedidos } from './Acessos'
 import type { Contexto, Vista } from '../lib/contexto'
-import { dataBR, emAtraso, estadoGarantia, estadoManutencao, estoqueBaixo, moeda } from '../lib/formato'
+import { dataBR, emAtraso, estadoGarantia, estadoLimpeza, estadoManutencao, estoqueBaixo, moeda } from '../lib/formato'
 import { incompletos } from '../lib/completar'
+import { faltaPatrimoniar } from '../lib/equipamentos'
 import { partesDoValor, valorEmEstoque } from '../lib/totais'
 import { Icone, type NomeIcone } from '../lib/icones'
 import { alternarValores, useComputador, useContador, valoresOcultos } from '../lib/movimento'
@@ -16,6 +17,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
   const todos = ctx.equipamentos
   const faltando = incompletos(todos).length
   const [oculto, setOculto] = useState(valoresOcultos)
+  const pendentes = ctx.podeEditar ? faltaPatrimoniar(todos) : []
   const pat = todos.filter(e => e.tipo === 'patrimonio')
   const conta = (s: string) => pat.filter(e => e.situacao === s).length
   const disponiveis = conta('disponivel'), emUso = conta('em_uso'), manutencao = conta('manutencao')
@@ -44,6 +46,13 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         const atrasada = m.tipo === 'vencida'
         return { chave: `rev-${e.id}`, id: e.id, icone: 'inventario', nome: e.nome, tom: atrasada ? 'perigo' : 'aviso',
           selo: atrasada ? 'Atrasada' : m.dias === 0 ? 'Hoje' : `${m.dias} dias`, texto: `Revisão em ${dataBR(m.proxima)}` }
+      }),
+    ...todos.filter(e => ['vencendo', 'vencida'].includes(estadoLimpeza(e).tipo) && e.situacao !== 'baixado')
+      .sort((a, b) => estadoLimpeza(a).dias! - estadoLimpeza(b).dias!)
+      .map((e): Alerta => {
+        const l = estadoLimpeza(e), atrasada = l.tipo === 'vencida'
+        return { chave: `lim-${e.id}`, id: e.id, icone: 'inventario', nome: e.nome, tom: atrasada ? 'perigo' : 'aviso',
+          selo: atrasada ? 'Atrasada' : l.dias === 0 ? 'Hoje' : `${l.dias} dias`, texto: `Limpeza em ${dataBR(l.proxima)}` }
       }),
     ...todos.filter(estoqueBaixo).map((e): Alerta => ({
       chave: `bx-${e.id}`, id: e.id, icone: 'consumivel', nome: e.nome, tom: 'aviso', selo: `${e.quantidade} un.`, texto: `Estoque baixo (mínimo ${e.quantidade_minima})`,
@@ -82,12 +91,20 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         <button className="acao" onClick={() => ir('inventario')}><Icone nome="inventario" />Inventário</button>
       </div>
       </div>
-      {((ctx.podeEditar && faltando > 0) || alertas.length > 0 || computador) && <section aria-label="Pendências">
+      {((ctx.podeEditar && faltando > 0) || pendentes.length > 0 || alertas.length > 0 || computador) && <section aria-label="Pendências">
         {ctx.podeEditar && faltando > 0 && <button className="card cadastro atalho-completar" onClick={() => ir('completar')}>
           <span><strong>Cadastro: {todos.length - faltando} de {todos.length} completos</strong><em>Completar</em></span>
           <i aria-hidden="true"><b style={{ width: `${Math.max(3, Math.round(((todos.length - faltando) / todos.length) * 100))}%` }} /></i>
           <span className="muted">Falta valor, local, categoria ou foto</span>
         </button>}
+        {pendentes.length > 0 && <details className="card patrimoniar">
+          <summary><strong>{pendentes.length} {pendentes.length === 1 ? 'item falta' : 'itens faltam'} patrimoniar</strong><span className="muted">A partir de R$ 100: etiqueta e foto</span></summary>
+          <ul className="lista">{pendentes.map(e => (
+            <li key={e.id}><button className="linha" onClick={() => abrir({ t: 'detalhe', id: e.id })}>
+              <span className="linha-corpo"><strong>{e.nome}</strong><span className="muted">Falta {[e.tipo !== 'patrimonio' || !e.codigo ? 'etiqueta' : null, !e.foto_path ? 'foto' : null].filter(Boolean).join(' e ')}</span></span>
+              <span className="valor">{moeda(e.valor_centavos)}</span></button></li>
+          ))}</ul>
+        </details>}
         {alertas.length > 0 && <>
           <h2 className="secao-titulo">Precisa de atenção</h2>
           <ul className="lista">{alertas.slice(0, computador ? 20 : 4).map(a => (

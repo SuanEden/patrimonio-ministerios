@@ -7,7 +7,7 @@ export const CONSERVACAO: Record<Conservacao, string> = {
   novo: 'Novo', bom: 'Bom', regular: 'Regular', danificado: 'Danificado', nao_informado: 'Não informado',
 }
 export const CATEGORIA_DOC: Record<string, string> = {
-  nota_fiscal: 'Nota fiscal', manual: 'Manual', garantia: 'Garantia', laudo: 'Laudo', outro: 'Outro',
+  nota_fiscal: 'Nota fiscal', manual: 'Manual', garantia: 'Garantia', laudo: 'Laudo', outro: 'Outro', termo_doacao: 'Termo de doação',
 }
 
 export function moeda(centavos: number | null | undefined): string {
@@ -83,7 +83,7 @@ export function nomeSeguro(bruto: string): string {
 
 export const TIPO_MOVIMENTACAO: Record<string, string> = {
   retirada: 'Retirada', devolucao: 'Devolução', manutencao: 'Enviado para manutenção', retorno_manutencao: 'Voltou da manutenção',
-  entrada: 'Entrada no estoque', saida: 'Saída do estoque', baixa: 'Baixa',
+  entrada: 'Entrada no estoque', saida: 'Saída do estoque', baixa: 'Baixa', repasse: 'Repassado',
 }
 
 export const PAPEL: Record<string, string> = { admin: 'Líder', editor: 'Liderado que edita', leitor: 'Liderado' }
@@ -102,6 +102,11 @@ export function estadoManutencao(e: Pick<Equipamento, 'manutencao_cada_dias' | '
   return { tipo: dias < 0 ? 'vencida' : dias <= aviso ? 'vencendo' : 'ok', dias, proxima: iso }
 }
 
+/** Próxima limpeza = última limpeza (ou cadastro) + intervalo. Avisa 7 dias antes. */
+export function estadoLimpeza(e: Pick<Equipamento, 'limpeza_cada_dias' | 'ultima_limpeza' | 'criado_em'>, hoje: Date = new Date()): EstadoManutencao {
+  return estadoManutencao({ manutencao_cada_dias: e.limpeza_cada_dias ?? null, ultima_manutencao: e.ultima_limpeza ?? null, data_compra: e.criado_em?.slice(0, 10) ?? null }, hoje, 7)
+}
+
 /** Devolução em atraso: data prevista já passou (comparando o dia, no horário local). */
 export function emAtraso(prevista: string | null, agora: Date = new Date()): boolean {
   if (!prevista) return false
@@ -115,13 +120,13 @@ export const ROTULO_CAMPO: Record<string, string> = {
   conservacao: 'Conservação', situacao: 'Situação', local: 'Local', quantidade: 'Quantidade', quantidade_minima: 'Quantidade mínima',
   valor_centavos: 'Valor', link: 'Link', observacoes: 'Observações', data_compra: 'Data da compra', garantia_ate: 'Garantia até',
   manutencao_cada_dias: 'Revisão a cada (dias)', ultima_manutencao: 'Última manutenção', anexado_a: 'Kit', tipo: 'Tipo',
-  foto_path: 'Foto', emprestavel: 'Emprestável', papel: 'Papel', ativo: 'Ativo', email: 'E-mail', telefone: 'Telefone', funcao: 'Função',
+  origem: 'Como chegou', doador: 'Doado por', limpeza_cada_dias: 'Limpeza a cada (dias)', ultima_limpeza: 'Última limpeza', foto_path: 'Foto', emprestavel: 'Emprestável', papel: 'Papel', ativo: 'Ativo', email: 'E-mail', telefone: 'Telefone', funcao: 'Função',
 }
 
 export function valorLegivel(campo: string, v: unknown): string {
   if (v === null || v === undefined || v === '') return '—'
   if (campo === 'valor_centavos') return moeda(Number(v))
-  if (campo === 'data_compra' || campo === 'garantia_ate' || campo === 'ultima_manutencao') return dataBR(String(v))
+  if (campo === 'data_compra' || campo === 'garantia_ate' || campo === 'ultima_manutencao' || campo === 'ultima_limpeza') return dataBR(String(v))
   if (campo === 'situacao') return SITUACAO[v as Situacao] ?? String(v)
   if (campo === 'conservacao') return CONSERVACAO[v as Conservacao] ?? String(v)
   if (campo === 'papel') return PAPEL[String(v)] ?? String(v)

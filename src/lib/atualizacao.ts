@@ -2,8 +2,11 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Orçamentos separados em pastas e importação por CSV',
-  'Mensagem do WhatsApp com pastas e links',
+  'A partir de R$ 100 o item precisa de etiqueta e foto',
+  'Doação com nome de quem doou e termo',
+  'Limpeza com aviso e botão de marcar',
+  'Emprestar pede foto; dá para repassar sem devolver',
+  'Orçamentos com pastas e importação por CSV',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

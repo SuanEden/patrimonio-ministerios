@@ -122,7 +122,7 @@ describe('movimentações', () => {
       const kit = (await um<{ id: string }>(`insert into equipamentos (ministerio_id, nome) values ($1, 'Kit') returning id`, [midia]))!.id
       await db.query(`insert into equipamentos (ministerio_id, nome, anexado_a) values ($1, 'Lente', $2)`, [midia, kit])
       const membro = (await um<{ id: string }>(`select id from membros where user_id = $1`, [LUCAS]))!.id
-      await db.query(`insert into movimentacoes (ministerio_id, equipamento_id, tipo, membro_id, termo_aceito) values ($1, $2, 'retirada', $3, true)`, [midia, kit, membro])
+      await db.query(`insert into movimentacoes (ministerio_id, equipamento_id, tipo, membro_id, termo_aceito, foto_path) values ($1, $2, 'retirada', $3, true, $4)`, [midia, kit, membro, `${midia}/mov/a.jpg`])
       let s = await db.query<{ situacao: string }>('select situacao from equipamentos order by nome')
       expect(s.rows.map(r => r.situacao)).toEqual(['em_uso', 'em_uso'])
       await expect(db.query(`insert into movimentacoes (ministerio_id, equipamento_id, tipo) values ($1, $2, 'retirada')`, [midia, kit])).rejects.toThrow(/disponível/)

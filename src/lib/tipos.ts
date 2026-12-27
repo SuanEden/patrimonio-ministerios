@@ -43,13 +43,17 @@ export interface Equipamento {
   ultima_manutencao: string | null
   emprestavel: boolean
   criado_em?: string
+  origem?: 'comprado' | 'doado' | null
+  doador?: string | null
+  limpeza_cada_dias?: number | null
+  ultima_limpeza?: string | null
 }
 
 export interface Documento {
   id: string
   equipamento_id: string
   nome: string
-  categoria: 'nota_fiscal' | 'manual' | 'garantia' | 'laudo' | 'outro'
+  categoria: 'nota_fiscal' | 'manual' | 'garantia' | 'laudo' | 'outro' | 'termo_doacao'
   path: string
   mime: string
   tamanho: number
@@ -67,7 +71,7 @@ export interface Membro {
   ativo: boolean
 }
 
-export type TipoMovimentacao = 'retirada' | 'devolucao' | 'manutencao' | 'retorno_manutencao' | 'entrada' | 'saida' | 'baixa'
+export type TipoMovimentacao = 'retirada' | 'devolucao' | 'manutencao' | 'retorno_manutencao' | 'entrada' | 'saida' | 'baixa' | 'repasse'
 
 export interface Movimentacao {
   id: string
@@ -81,6 +85,7 @@ export interface Movimentacao {
   conservacao_apos: Conservacao | null
   criado_por: string | null
   criado_em: string
+  local_destino?: string | null
 }
 
 export interface Emprestimo {
@@ -88,6 +93,7 @@ export interface Emprestimo {
   membro_id: string | null
   devolucao_prevista: string | null
   retirado_em: string
+  local_destino?: string | null
 }
 
 export interface Alteracao {

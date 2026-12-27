@@ -17,7 +17,7 @@ async function id(sql: string, p: unknown[] = []) {
   return (await db.query<{ id: string }>(sql, p)).rows[0].id
 }
 const mov = (tipo: string, extra: Record<string, unknown> = {}, equip = camera, ministerio = midia) => {
-  const c = { termo_aceito: false, conservacao_apos: null, foto_path: null, membro_id: null, devolucao_prevista: null, ...extra }
+  const c = { termo_aceito: false, conservacao_apos: null, foto_path: tipo === 'retirada' ? `${ministerio}/mov/antes.jpg` : null, membro_id: null, devolucao_prevista: null, ...extra }
   return db.query(
     `insert into movimentacoes (ministerio_id, equipamento_id, tipo, termo_aceito, conservacao_apos, foto_path, membro_id, devolucao_prevista)
      values ($1, $2, $3, $4, $5, $6, $7, $8)`,

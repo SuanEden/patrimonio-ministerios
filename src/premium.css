@@ -59,3 +59,11 @@
 .panorama .situacoes button.f-ok b { color: var(--success); font-size: 14px; }
 /* No computador os indicadores do topo já mostram esses dois números. */
 @media (min-width: 761px) { .panorama .situacoes button.f-uso, .panorama .situacoes button.f-man { display: none; } }
+
+/* Etapa 2: regra do patrimônio, doação e limpeza */
+.aviso-regra { background: color-mix(in srgb, #f5a524 16%, transparent); border-radius: 14px; padding: 12px 14px; margin: 0; }
+.campo-origem { display: grid; gap: 6px; }
+.limpeza progress { width: 100%; height: 8px; accent-color: #5146a8; }
+.limpeza-vencida progress, .limpeza-vencendo progress { accent-color: #b7740f; }
+.patrimoniar summary { cursor: pointer; display: grid; gap: 2px; min-height: 44px; align-content: center; }
+.patrimoniar[open] summary { margin-bottom: 8px; }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { carregarDocumentos, cliente, enviarDocumento, excluirDocumento, limparArquivos, urlAssinada } from '../lib/dados'
-import { CATEGORIA_DOC, CONSERVACAO, dataBR, emAtraso, estadoManutencao, moeda, tamanhoLegivel } from '../lib/formato'
+import { CATEGORIA_DOC, CONSERVACAO, dataBR, emAtraso, estadoLimpeza, estadoManutencao, moeda, tamanhoLegivel } from '../lib/formato'
 import type { Documento, Equipamento } from '../lib/tipos'
 import { Historico } from './Historico'
 import { Movimentar } from './Movimentar'
@@ -74,7 +74,17 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
     } catch { setErro('Não foi possível excluir. Só administradores podem excluir.') }
   }
 
+  async function limpou() {
+    const { error } = await cliente().from('equipamentos').update({ ultima_limpeza: new Date().toLocaleDateString('en-CA') }).eq('id', e.id)
+    if (error) return setErro('Não foi possível registrar a limpeza.')
+    await ctx.recarregar()
+    setVersao(v => v + 1)
+    avisar('Limpeza registrada')
+  }
+  const limpeza = estadoLimpeza(e)
+
   const linhas: [string, string][] = [
+    ...(e.origem === 'doado' ? [['Doado por', e.doador ?? 'não informado'] as [string, string]] : e.origem === 'comprado' ? [['Como chegou', 'Comprado'] as [string, string]] : []),
     ['Marca', e.marca ?? '—'], ['Modelo', e.modelo ?? '—'],
     ...(e.tipo === 'patrimonio' ? [['Número de série', e.numero_serie ?? '—'] as [string, string]] : []),
     ['Compra', dataBR(e.data_compra)],
@@ -103,7 +113,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           </div>
           {emprestimo && (
             <p className={emAtraso(emprestimo.devolucao_prevista) ? 'erro' : 'com-quem'}>
-              Com {quemTem ?? 'alguém'} desde {new Date(emprestimo.retirado_em).toLocaleDateString('pt-BR')}
+              Com {quemTem ?? 'alguém'}{emprestimo.local_destino ? ` em ${emprestimo.local_destino}` : ''} desde {new Date(emprestimo.retirado_em).toLocaleDateString('pt-BR')}
               {emprestimo.devolucao_prevista && ` · devolução prevista ${dataBR(emprestimo.devolucao_prevista.slice(0, 10))}${emAtraso(emprestimo.devolucao_prevista) ? ' (em atraso)' : ''}`}
             </p>
           )}
@@ -111,6 +121,15 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
       </div>
 
       <Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} />
+      {e.limpeza_cada_dias && e.situacao !== 'baixado' && (
+        <section className={`card limpeza limpeza-${limpeza.tipo}`} aria-labelledby="h-limpeza">
+          <h2 id="h-limpeza">Limpeza</h2>
+          <p><strong>{limpeza.dias == null ? '—' : limpeza.dias < 0 ? `Atrasada há ${-limpeza.dias} ${limpeza.dias === -1 ? 'dia' : 'dias'}` : limpeza.dias === 0 ? 'É hoje' : `Em ${limpeza.dias} ${limpeza.dias === 1 ? 'dia' : 'dias'}`}</strong></p>
+          <progress max={e.limpeza_cada_dias} value={Math.min(e.limpeza_cada_dias, Math.max(0, e.limpeza_cada_dias - (limpeza.dias ?? 0)))} aria-label="Tempo até a próxima limpeza" />
+          <p className="muted">A cada {e.limpeza_cada_dias} dias · última: {e.ultima_limpeza ? dataBR(e.ultima_limpeza) : 'nunca marcada'}</p>
+          {ctx.podeEditar && <button className="btn btn-sec" onClick={() => void limpou()}>Marquei a limpeza</button>}
+        </section>
+      )}
       <div className="card">
         <div>
           {linhas.some(([, v]) => v !== '—') && <dl className="dados">{linhas.filter(([, v]) => v !== '—').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
