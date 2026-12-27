@@ -8,6 +8,8 @@ import { Movimentar } from './Movimentar'
 import { ReservasEquipamento } from './Reservas'
 import { SeloGarantia, SeloManutencao, SeloSituacao } from './Selos'
 import { Icone } from '../lib/icones'
+import { Seletor } from './Seletor'
+import { avisar, confirmar } from '../lib/interacao'
 
 export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void }) {
   const [foto, setFoto] = useState<string | null>(null)
@@ -53,17 +55,18 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
   }
 
   async function removerDoc(d: Documento) {
-    if (!window.confirm(`Excluir o documento "${d.nome}"?`)) return
-    try { await excluirDocumento(d); await carregarDocs(); setVersao(v => v + 1) } catch { setErro('Não foi possível excluir o documento.') }
+    if (!await confirmar(`Excluir o documento "${d.nome}"?`, 'Excluir', true)) return
+    try { await excluirDocumento(d); await carregarDocs(); setVersao(v => v + 1); avisar('Documento excluído') } catch { setErro('Não foi possível excluir o documento.') }
   }
 
   async function excluir() {
-    if (!window.confirm(`Excluir "${e.nome}" definitivamente? Fotos, documentos e histórico dele também serão apagados.`)) return
+    if (!await confirmar(`Excluir "${e.nome}" definitivamente? Fotos, documentos e histórico dele também serão apagados.`, 'Excluir', true)) return
     try {
       await limparArquivos(e)
       const { error } = await cliente().from('equipamentos').delete().eq('id', e.id)
       if (error) throw error
       await ctx.recarregar()
+      avisar('Equipamento excluído')
       setVista({ t: 'lista' })
     } catch { setErro('Não foi possível excluir. Só administradores podem excluir.') }
   }
@@ -94,7 +97,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
               {emprestimo.devolucao_prevista && ` · devolução prevista ${dataBR(emprestimo.devolucao_prevista.slice(0, 10))}${emAtraso(emprestimo.devolucao_prevista) ? ' (em atraso)' : ''}`}
             </p>
           )}
-          <dl className="dados">{linhas.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <dl className="dados">{linhas.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={k === 'Valor' ? 'valor' : undefined}>{v}</dd></div>)}</dl>
           {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
           {e.observacoes && <p>{e.observacoes}</p>}
           <div className="acoes">
@@ -133,9 +136,9 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
         {ctx.podeEditar && (
           <div className="envio">
             <label>Tipo do documento
-              <select value={categoria} onChange={ev => setCategoria(ev.target.value as Documento['categoria'])}>
+              <Seletor value={categoria} onChange={ev => setCategoria(ev.target.value as Documento['categoria'])}>
                 {Object.entries(CATEGORIA_DOC).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
+              </Seletor>
             </label>
             <label>Anexar arquivo (PDF ou imagem, até 5 MB)
               <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" disabled={enviando}

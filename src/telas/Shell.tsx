@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { APP_URL } from '../lib/app'
 import { Icone, type NomeIcone } from '../lib/icones'
-import { trocarTema } from '../lib/movimento'
+import { escolherCor, trocarTema } from '../lib/movimento'
 import type { Contexto, Vista } from '../lib/contexto'
 import { carregarEmprestimos, carregarEquipamentos, carregarMembros, carregarReservas } from '../lib/dados'
 import { lerEtiqueta } from '../lib/etiqueta'
@@ -11,6 +11,7 @@ import { BuscaGlobal } from './BuscaGlobal'
 import { Estoque } from './Estoque'
 import { Inicio } from './Inicio'
 import { Membros } from './Membros'
+import { Seletor } from './Seletor'
 
 const Escanear = lazy(() => import('./Escanear').then(m => ({ default: m.Escanear })))
 const Etiquetas = lazy(() => import('./Etiquetas').then(m => ({ default: m.Etiquetas })))
@@ -118,9 +119,9 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
       <nav className="lateral" aria-label="Navegação principal">
         <strong className="marca">Patrimônio</strong>
         {vinculos.length > 1 ? (
-          <select aria-label="Ministério" value={atual.ministerio.id} onChange={e => { setAtual(vinculos.find(v => v.ministerio.id === e.target.value)!); setCarregado(false); setVista({ t: 'lista' }) }}>
+          <Seletor aria-label="Ministério" value={atual.ministerio.id} onChange={e => { setAtual(vinculos.find(v => v.ministerio.id === e.target.value)!); setCarregado(false); setVista({ t: 'lista' }) }}>
             {vinculos.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
-          </select>
+          </Seletor>
         ) : <span className="muted">{atual.ministerio.nome}</span>}
         {ROTAS.filter(r => r.id !== 'mais').map(r => (
           <button key={r.id} aria-current={rota === r.id ? 'page' : undefined} onClick={() => ir(r.id)}>
@@ -164,6 +165,10 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
               {ROTAS.filter(r => !noBarra.includes(r.id)).map(r => <li key={r.id}><button className="linha" onClick={() => ir(r.id)}><span className="icone-caixa"><Icone nome={r.id as NomeIcone} /></span><strong>{r.rotulo}</strong></button></li>)}
               {ctx.ehAdmin && <li><button className="linha" onClick={() => ir('importar')}><span className="icone-caixa"><Icone nome="importar" /></span><strong>Importar planilha</strong></button></li>}
               <li><button className="linha" onClick={ev => trocarTema({ x: ev.clientX, y: ev.clientY })}><span className="icone-caixa"><Icone nome="tema" /></span><strong>Alternar tema claro/escuro</strong></button></li>
+              <li className="card"><p className="muted">Cor de destaque</p><div className="cores">
+                <button className="chip" onClick={() => escolherCor('indigo')}>Índigo</button>
+                <button className="chip" onClick={() => escolherCor('verde')}>Verde NEXO</button>
+              </div></li>
               <li><button className="linha" onClick={() => void sair()}><span className="icone-caixa"><Icone nome="sair" /></span><strong>Sair</strong></button></li>
             </ul>
           </>

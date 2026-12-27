@@ -3,6 +3,7 @@ import QRCode from 'qrcode'
 import { APP_URL } from '../lib/app'
 import type { Contexto } from '../lib/contexto'
 import { linkDaEtiqueta } from '../lib/etiqueta'
+import { Seletor } from './Seletor'
 
 export function Etiquetas({ ctx }: { ctx: Contexto }) {
   const itens = useMemo(() => ctx.equipamentos.filter(e => e.codigo).sort((a, b) => a.codigo!.localeCompare(b.codigo!)), [ctx.equipamentos])
@@ -30,9 +31,9 @@ export function Etiquetas({ ctx }: { ctx: Contexto }) {
           <div className="acoes">
             <button className="btn btn-sec" onClick={() => setMarcados(new Set(itens.map(i => i.id)))} disabled={!itens.length}>Marcar todos</button>
             <button className="btn btn-sec" onClick={() => setMarcados(new Set())} disabled={!marcados.size}>Limpar</button>
-            <select aria-label="Tamanho da etiqueta" value={tamanho} onChange={e => setTamanho(e.target.value as 'p' | 'm')}>
+            <Seletor aria-label="Tamanho da etiqueta" value={tamanho} onChange={e => setTamanho(e.target.value as 'p' | 'm')}>
               <option value="m">Etiqueta média (4 cm)</option><option value="p">Etiqueta pequena (3 cm)</option>
-            </select>
+            </Seletor>
             <button className="btn" disabled={!escolhidos.length} onClick={() => window.print()}>Imprimir {escolhidos.length || ''}</button>
           </div>
           {itens.length === 0 && <p>Nenhum equipamento com etiqueta ainda.</p>}

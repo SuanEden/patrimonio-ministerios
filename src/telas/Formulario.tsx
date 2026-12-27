@@ -4,6 +4,8 @@ import { caminhoFoto, cliente, enviarFoto } from '../lib/dados'
 import { centavosParaTexto, CONSERVACAO, lerValor } from '../lib/formato'
 import { comprimirFoto } from '../lib/imagem'
 import type { Conservacao, Equipamento } from '../lib/tipos'
+import { Seletor } from './Seletor'
+import { avisar } from '../lib/interacao'
 
 type Campos = {
   tipo: 'patrimonio' | 'consumivel'; codigo: string; nome: string; categoria: string; marca: string; modelo: string
@@ -108,6 +110,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     }
     await ctx.recarregar()
     setSalvando(false)
+    avisar('Salvo')
     setVista({ t: 'detalhe', id })
   }
 
@@ -116,9 +119,9 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
       <h1>{editando ? 'Editar equipamento' : 'Novo equipamento'}</h1>
       <div className="grade">
         <label>Tipo
-          <select value={c.tipo} disabled={!!editando} onChange={e => set('tipo', e.target.value as Campos['tipo'])}>
+          <Seletor value={c.tipo} disabled={!!editando} onChange={e => set('tipo', e.target.value as Campos['tipo'])}>
             <option value="patrimonio">Patrimônio (com etiqueta)</option><option value="consumivel">Consumível (quantidade)</option>
-          </select>
+          </Seletor>
         </label>
         <label>Nome<input required maxLength={160} value={c.nome} onChange={e => set('nome', e.target.value)} /></label>
         {patrimonio && (
@@ -140,9 +143,9 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
         <label>Modelo<input maxLength={80} value={c.modelo} onChange={e => set('modelo', e.target.value)} /></label>
         {patrimonio && <label>Número de série<input maxLength={80} value={c.numero_serie} onChange={e => set('numero_serie', e.target.value)} /></label>}
         <label>Estado de conservação
-          <select value={c.conservacao} onChange={e => set('conservacao', e.target.value as Conservacao)}>
+          <Seletor value={c.conservacao} onChange={e => set('conservacao', e.target.value as Conservacao)}>
             {Object.entries(CONSERVACAO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
+          </Seletor>
         </label>
         <label>Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} /></label>
         <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
@@ -151,10 +154,10 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
         {patrimonio && <label>Revisão periódica a cada (dias)<input inputMode="numeric" placeholder="ex.: 180" value={c.manutencao_cada_dias} onChange={e => set('manutencao_cada_dias', e.target.value)} /></label>}
         {patrimonio && <label>Última manutenção<input type="date" value={c.ultima_manutencao} onChange={e => set('ultima_manutencao', e.target.value)} /></label>}
         <label>Anexar a um kit
-          <select value={c.anexado_a} disabled={temAnexos} onChange={e => set('anexado_a', e.target.value)}>
+          <Seletor value={c.anexado_a} disabled={temAnexos} onChange={e => set('anexado_a', e.target.value)}>
             <option value="">Não, é um item principal</option>
             {principais.map(p => <option key={p.id} value={p.id}>{p.codigo ? `${p.codigo} · ` : ''}{p.nome}</option>)}
-          </select>
+          </Seletor>
           {temAnexos && <small className="muted">Este item já é um kit, então não pode ser anexado a outro.</small>}
         </label>
         <label>Link (loja ou manual)<input type="url" maxLength={300} value={c.link} placeholder="https://" onChange={e => set('link', e.target.value)} /></label>

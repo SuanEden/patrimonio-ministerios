@@ -3,6 +3,7 @@ import type { Contexto } from '../lib/contexto'
 import { baixarArquivo, paraCSV } from '../lib/csv'
 import { CONSERVACAO, dataBR, estadoGarantia, estadoManutencao, moeda, SITUACAO, TIPO_MOVIMENTACAO } from '../lib/formato'
 import { carregarMovimentacoesPeriodo, resumoPor } from '../lib/relatorios'
+import { Seletor } from './Seletor'
 
 const hoje = () => new Date().toISOString().slice(0, 10)
 
@@ -51,7 +52,7 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
 
   const Tabela = ({ titulo, linhas }: { titulo: string; linhas: { nome: string; itens: number; valor: number }[] }) => (
     <table className="tabela"><caption>{titulo}</caption><thead><tr><th>Nome</th><th>Itens</th><th>Valor</th></tr></thead>
-      <tbody>{linhas.map(l => <tr key={l.nome}><td>{l.nome}</td><td>{l.itens}</td><td>{moeda(l.valor)}</td></tr>)}</tbody></table>
+      <tbody>{linhas.map(l => <tr key={l.nome}><td>{l.nome}</td><td>{l.itens}</td><td className="valor">{moeda(l.valor)}</td></tr>)}</tbody></table>
   )
 
   return (
@@ -67,7 +68,7 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
           </div>
           <div className="acoes">
             <label className="com-botao">Movimentações dos últimos
-              <select value={dias} onChange={e => setDias(e.target.value)}><option value="30">30 dias</option><option value="90">90 dias</option><option value="365">1 ano</option></select></label>
+              <Seletor value={dias} onChange={e => setDias(e.target.value)}><option value="30">30 dias</option><option value="90">90 dias</option><option value="365">1 ano</option></Seletor></label>
             <button className="btn btn-sec" disabled={ocupado} onClick={() => void movimentacoes()}>{ocupado ? 'Gerando…' : 'Baixar movimentações'}</button>
           </div>
         </div>
@@ -75,7 +76,7 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
       </div>
       <article className="resumo-relatorio">
         <h2>Resumo do patrimônio · {ctx.vinculo.ministerio.nome} · {dataBR(hoje())}</h2>
-        <p><strong>{ctx.equipamentos.length}</strong> itens cadastrados · valor total <strong>{moeda(total)}</strong></p>
+        <p><strong>{ctx.equipamentos.length}</strong> itens cadastrados · valor total <strong className="valor">{moeda(total)}</strong></p>
         <Tabela titulo="Por categoria" linhas={porCategoria} />
         <Tabela titulo="Por local" linhas={porLocal} />
       </article>

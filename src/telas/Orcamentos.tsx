@@ -7,6 +7,8 @@ import {
   type ItemOrcamento, type Orcamento,
 } from '../lib/orcamento'
 import type { Documento } from '../lib/tipos'
+import { Seletor } from './Seletor'
+import { avisar, confirmar } from '../lib/interacao'
 
 const COLUNAS_ITEM = 'id, orcamento_id, origem, equipamento_id, descricao, quantidade, valor_unit_centavos, prioridade, link, comprado'
 
@@ -61,7 +63,7 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
         const t = totais(itens.filter(i => i.orcamento_id === o.id))
         return <li key={o.id}><button className="linha" onClick={() => setAberto(o.id)}>
           <span className="linha-corpo"><strong>{o.nome}</strong>
-            <span className="muted">{o.data_projeto ? dataBR(o.data_projeto) + ' · ' : ''}{STATUS_ORCAMENTO[o.status]} · a gastar {moeda(t.total)}</span></span></button></li>
+            <span className="muted">{o.data_projeto ? dataBR(o.data_projeto) + ' · ' : ''}{STATUS_ORCAMENTO[o.status]} · a gastar <span className="valor">{moeda(t.total)}</span></span></span></button></li>
       })}</ul>
     </>
   )
@@ -131,9 +133,10 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
   async function abrirDoc(d: Documento) { const u = await urlAssinada('documentos', d.path, 300); if (u) window.open(u, '_blank', 'noopener') }
 
   async function excluir() {
-    if (!window.confirm(`Excluir o orçamento "${o.nome}" e seus itens?`)) return
+    if (!await confirmar(`Excluir o orçamento "${o.nome}" e seus itens?`, 'Excluir', true)) return
     const { error } = await c().from('orcamentos').delete().eq('id', o.id)
     if (error) return falha('Só administradores podem excluir.')
+    avisar('Orçamento excluído')
     await recarregar(); voltar()
   }
 
@@ -149,10 +152,10 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
         <button className="btn btn-sec" onClick={voltar}>← Orçamentos</button>
         <h1>{o.nome}</h1>
         <div className="resumo">
-          <div className="card"><p className="muted">A gastar</p><strong className="numero">{moeda(t.total)}</strong></div>
-          <div className="card"><p className="muted">Já comprado</p><strong className="numero">{moeda(t.pago)}</strong></div>
-          <div className="card"><p className="muted">Falta comprar</p><strong className="numero">{moeda(t.faltaComprar)}</strong></div>
-          <div className="card"><p className="muted">Do estoque</p><strong className="numero">{moeda(t.estoque)}</strong></div>
+          <div className="card"><p className="muted">A gastar</p><strong className="numero valor">{moeda(t.total)}</strong></div>
+          <div className="card"><p className="muted">Já comprado</p><strong className="numero valor">{moeda(t.pago)}</strong></div>
+          <div className="card"><p className="muted">Falta comprar</p><strong className="numero valor">{moeda(t.faltaComprar)}</strong></div>
+          <div className="card"><p className="muted">Do estoque</p><strong className="numero valor">{moeda(t.estoque)}</strong></div>
         </div>
         <div className="acoes">
           <button className="btn" onClick={() => window.print()}>Imprimir / salvar PDF</button>
@@ -166,8 +169,8 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
           <div className="grade">
             <label>Nome<input required disabled={!editar} minLength={2} maxLength={120} value={nome} onChange={e => setNome(e.target.value)} /></label>
             <label>Data<input type="date" disabled={!editar} value={data} onChange={e => setData(e.target.value)} /></label>
-            <label>Situação<select disabled={!editar} value={status} onChange={e => setStatus(e.target.value as Orcamento['status'])}>
-              {Object.entries(STATUS_ORCAMENTO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+            <label>Situação<Seletor disabled={!editar} value={status} onChange={e => setStatus(e.target.value as Orcamento['status'])}>
+              {Object.entries(STATUS_ORCAMENTO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seletor></label>
           </div>
           <label>Observações<textarea rows={2} maxLength={2000} disabled={!editar} value={obs} onChange={e => setObs(e.target.value)} /></label>
           {editar && <div className="acoes"><button className="btn">Salvar dados</button></div>}
@@ -190,16 +193,16 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
             <form className="envio" onSubmit={adicionar}>
               <h3>Adicionar item</h3>
               <div className="grade">
-                <label>Origem<select value={novo.origem} onChange={e => setNovo({ ...novo, origem: e.target.value as ItemOrcamento['origem'] })}>
-                  {Object.entries(ORIGEM).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+                <label>Origem<Seletor value={novo.origem} onChange={e => setNovo({ ...novo, origem: e.target.value as ItemOrcamento['origem'] })}>
+                  {Object.entries(ORIGEM).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seletor></label>
                 {novo.origem === 'estoque' ? (
-                  <label>Equipamento<select value={novo.equipamento} onChange={e => setNovo({ ...novo, equipamento: e.target.value })}>
-                    <option value="">Escolha…</option>{ctx.equipamentos.filter(e => e.situacao !== 'baixado').map(e => <option key={e.id} value={e.id}>{e.codigo ? `${e.codigo} · ` : ''}{e.nome}</option>)}</select></label>
+                  <label>Equipamento<Seletor value={novo.equipamento} onChange={e => setNovo({ ...novo, equipamento: e.target.value })}>
+                    <option value="">Escolha…</option>{ctx.equipamentos.filter(e => e.situacao !== 'baixado').map(e => <option key={e.id} value={e.id}>{e.codigo ? `${e.codigo} · ` : ''}{e.nome}</option>)}</Seletor></label>
                 ) : <label>Descrição<input maxLength={160} value={novo.descricao} onChange={e => setNovo({ ...novo, descricao: e.target.value })} /></label>}
                 <label>Quantidade<input inputMode="numeric" value={novo.qtd} onChange={e => setNovo({ ...novo, qtd: e.target.value })} /></label>
                 <label>Valor unitário (R$)<input inputMode="decimal" placeholder={novo.origem === 'estoque' ? 'usa o valor do estoque' : '0,00'} value={novo.valor} onChange={e => setNovo({ ...novo, valor: e.target.value })} /></label>
-                {novo.origem !== 'estoque' && <label>Prioridade<select value={novo.prioridade} onChange={e => setNovo({ ...novo, prioridade: e.target.value as ItemOrcamento['prioridade'] })}>
-                  {Object.entries(PRIORIDADE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
+                {novo.origem !== 'estoque' && <label>Prioridade<Seletor value={novo.prioridade} onChange={e => setNovo({ ...novo, prioridade: e.target.value as ItemOrcamento['prioridade'] })}>
+                  {Object.entries(PRIORIDADE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seletor></label>}
                 {novo.origem !== 'estoque' && <label>Link (loja)<input type="url" maxLength={300} placeholder="https://" value={novo.link} onChange={e => setNovo({ ...novo, link: e.target.value })} /></label>}
               </div>
               <div className="acoes"><button className="btn">Adicionar</button></div>
@@ -215,7 +218,7 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
               {editar && <button className="btn btn-sec" aria-label={`Tirar ${nomeMembro(e.membro_id)} da equipe`} onClick={() => void op(() => c().from('orcamento_membros').delete().eq('orcamento_id', o.id).eq('membro_id', e.membro_id), carregarExtras)}>Tirar</button>}</li>))}</ul>
           {editar && membrosLivres.length > 0 && (
             <div className="com-botao">
-              <select aria-label="Membro" value={membroNovo} onChange={e => setMembroNovo(e.target.value)}><option value="">Escolha o membro…</option>{membrosLivres.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</select>
+              <Seletor aria-label="Membro" value={membroNovo} onChange={e => setMembroNovo(e.target.value)}><option value="">Escolha o membro…</option>{membrosLivres.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</Seletor>
               <input aria-label="Função na equipe" placeholder="Função" maxLength={60} value={funcaoNova} onChange={e => setFuncaoNova(e.target.value)} />
               <button className="btn btn-sec" disabled={!membroNovo} onClick={() => void op(() => c().from('orcamento_membros').insert({ orcamento_id: o.id, membro_id: membroNovo, ministerio_id: ctx.vinculo.ministerio.id, funcao: funcaoNova.trim() || null }), carregarExtras).then(() => { setMembroNovo(''); setFuncaoNova('') })}>Escalar</button>
             </div>

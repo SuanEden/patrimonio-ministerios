@@ -79,3 +79,46 @@ input, select, textarea { transition: border-color .2s ease, box-shadow .2s ease
 .so-leitor { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .linha-vazia { display: flex; gap: 12px; align-items: center; }
 .linha-vazia p { margin: 0; }
+
+/* seletor, janelas e avisos */
+.seletor { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: var(--control); padding: 0 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.seletor span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seletor:disabled { opacity: .6; cursor: default; }
+dialog.folha-opcoes, dialog.janela { border: 0; background: var(--surface); color: var(--text); box-shadow: 0 16px 40px rgba(0, 0, 0, .3); }
+dialog::backdrop { background: rgba(12, 12, 28, .5); }
+.folha-opcoes { padding: 0; width: min(420px, 100%); max-width: 100%; max-height: 70svh; border-radius: 18px; animation: entra .24s cubic-bezier(.2, .8, .2, 1); }
+.folha-opcoes ul { list-style: none; margin: 0; padding: 8px; }
+.folha-opcoes button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.folha-opcoes button[aria-pressed='true'] { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.janela { width: min(360px, calc(100% - 32px)); border-radius: 20px; padding: 22px; animation: surge .2s ease; }
+.janela p { margin: 0 0 18px; }
+.janela div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 760px) { .folha-opcoes { margin: auto auto 0; width: 100%; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); } }
+.avisos { position: fixed; z-index: 50; left: 16px; right: 16px; bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+.avisos p { margin: 0; padding: 12px 18px; border-radius: 14px; background: #17182f; color: #fff; font-weight: 600; box-shadow: 0 12px 32px rgba(0, 0, 0, .3); animation: entra .25s ease; }
+
+/* valores escondidos */
+:root[data-valores='ocultos'] .valor { filter: blur(8px); user-select: none; }
+.olho { background: none; border: 0; color: inherit; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 12px; }
+.heroi-topo { display: flex; justify-content: space-between; align-items: center; margin: -10px -10px -6px 0; }
+
+/* cor de destaque: verde-limão do NEXO */
+:root[data-cor='verde'] { --primary: #3f6b00; --primary-hover: #2f5000; --primary-soft: #eaf6d5; --accent: #5f9800; --focus: #5f9800; --heroi: linear-gradient(135deg, #1d2b0a 0%, #3f6b00 100%); }
+:root[data-cor='verde'][data-tema='escuro'] { --bg: #0e0e10; --surface: #151518; --border: #2c2c33; --sidebar: #151518; --primary: #a6ff00; --primary-hover: #94e600; --primary-soft: #232329; --accent: #a6ff00; --focus: #a6ff00; --heroi: #1b1b1f; }
+:root[data-cor='verde'][data-tema='escuro'] :is(.btn:not(.btn-sec, .btn-perigo), .avatar, .barra .fab) { color: #0e0e10; }
+:root[data-cor='verde'][data-tema='escuro'] .barra, :root[data-cor='verde'][data-tema='escuro'] .avisos p { background: #151518; }
+.cores { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* computador */
+@media (min-width: 761px) {
+  .conteudo { max-width: 1180px; width: 100%; }
+  .lateral button { transition: background-color .18s ease, transform .12s ease; }
+  .lateral button:hover { background: rgba(255, 255, 255, .08); }
+  .lateral button[aria-current='page'] { box-shadow: inset 3px 0 0 var(--accent); }
+  .lateral .seletor { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .2); }
+  .painel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .linha:hover, .card button.linha:hover { border-color: var(--primary); }
+}
+.painel > div > * + * { margin-top: 14px; }
+.painel > * + * { margin-top: 14px; }
+@media (min-width: 761px) { .painel > * + * { margin-top: 0; } }

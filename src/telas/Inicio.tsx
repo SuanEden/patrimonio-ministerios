@@ -1,12 +1,14 @@
+import { useState } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { dataBR, emAtraso, estadoGarantia, estadoManutencao, estoqueBaixo, moeda } from '../lib/formato'
 import { Icone, type NomeIcone } from '../lib/icones'
-import { useContador } from '../lib/movimento'
+import { alternarValores, useContador, valoresOcultos } from '../lib/movimento'
 
 interface Alerta { chave: string; id: string; icone: NomeIcone; nome: string; texto: string; selo: string; tom: 'perigo' | 'aviso' }
 
 export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'escanear' | 'estoque' | 'orcamentos') => void }) {
   const todos = ctx.equipamentos
+  const [oculto, setOculto] = useState(valoresOcultos)
   const pat = todos.filter(e => e.tipo === 'patrimonio')
   const conta = (s: string) => pat.filter(e => e.situacao === s).length
   const disponiveis = conta('disponivel'), emUso = conta('em_uso'), manutencao = conta('manutencao')
@@ -45,9 +47,14 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
   return (
     <>
       <h1 className="so-leitor">Início</h1>
+      <div className="painel">
+      <div>
       <section className="heroi" aria-label="Resumo do patrimônio">
-        <p>Valor do patrimônio</p>
-        <strong aria-hidden="true">{moeda(valorAnimado)}</strong><span className="so-leitor">{moeda(valor)}</span>
+        <div className="heroi-topo">
+          <p>Valor do patrimônio</p>
+          <button className="olho" aria-label={oculto ? 'Mostrar valores' : 'Esconder valores'} aria-pressed={oculto} onClick={() => setOculto(alternarValores())}><Icone nome={oculto ? 'olho_fechado' : 'olho'} /></button>
+        </div>
+        <strong className="valor" aria-hidden="true">{moeda(valorAnimado)}</strong><span className="so-leitor">{oculto ? 'Valor escondido' : moeda(valor)}</span>
         <p>{itensAnimados} {todos.length === 1 ? 'item cadastrado' : 'itens cadastrados'}</p>
         {pat.length > 0 && (
           <div className="faixa" aria-hidden="true">
@@ -67,6 +74,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
           : <button className="acao" onClick={() => ir('estoque')}><Icone nome="estoque" />Estoque</button>}
         <button className="acao" onClick={() => ir('orcamentos')}><Icone nome="orcamentos" />Orçamento</button>
       </div>
+      </div>
       <section aria-labelledby="h-atencao">
         <h2 id="h-atencao" className="secao-titulo">Precisa de atenção</h2>
         {alertas.length === 0 ? (
@@ -80,6 +88,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
           ))}</ul>
         )}
       </section>
+      </div>
       {todos.length === 0 && ctx.podeEditar && <div className="card"><p>Comece cadastrando seu primeiro equipamento.</p>
         <button className="btn" onClick={() => abrir({ t: 'form' })}>Cadastrar equipamento</button></div>}
     </>

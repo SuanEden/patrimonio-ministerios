@@ -4,6 +4,8 @@ import { registrarMovimentacao } from '../lib/dados'
 import { CONSERVACAO } from '../lib/formato'
 import { comprimirFoto } from '../lib/imagem'
 import type { Conservacao, Equipamento, TipoMovimentacao } from '../lib/tipos'
+import { Seletor } from './Seletor'
+import { avisar } from '../lib/interacao'
 
 interface Acao { tipo: TipoMovimentacao; rotulo: string }
 
@@ -64,6 +66,7 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
       })
       await ctx.recarregar()
       setAcao(null)
+      avisar('Registrado')
       aoRegistrar()
     } catch (x) {
       const m = (x as Error).message
@@ -87,9 +90,9 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
           {acao.tipo === 'retirada' && (
             <>
               <label>Quem está retirando
-                <select value={membro} onChange={ev => setMembro(ev.target.value)}>
+                <Seletor value={membro} onChange={ev => setMembro(ev.target.value)}>
                   {ativos.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
-                </select>
+                </Seletor>
               </label>
               <label>Devolução prevista (opcional)<input type="date" value={prevista} onChange={ev => setPrevista(ev.target.value)} /></label>
               {!consumivel && (
@@ -102,10 +105,10 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
           )}
           {comEstado && (
             <label>Estado do equipamento agora
-              <select value={estado} onChange={ev => setEstado(ev.target.value as Conservacao | '')}>
+              <Seletor value={estado} onChange={ev => setEstado(ev.target.value as Conservacao | '')}>
                 <option value="">Sem mudança ({CONSERVACAO[e.conservacao]})</option>
                 {Object.entries(CONSERVACAO).filter(([k]) => k !== 'nao_informado').map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
+              </Seletor>
             </label>
           )}
           {comFoto && (

@@ -33,3 +33,20 @@ export function trocarTema(origem?: { x: number; y: number }) {
   raiz.style.setProperty('--tema-y', `${origem?.y ?? innerHeight / 2}px`)
   document.startViewTransition(aplicar)
 }
+
+export const valoresOcultos = () => document.documentElement.dataset.valores === 'ocultos'
+
+/** Olhinho: desfoca os valores na tela deste aparelho. Devolve o novo estado. */
+export function alternarValores(): boolean {
+  const ocultar = !valoresOcultos()
+  if (ocultar) document.documentElement.dataset.valores = 'ocultos'
+  else delete document.documentElement.dataset.valores
+  localStorage.setItem('valores', ocultar ? 'ocultos' : '')
+  return ocultar
+}
+
+export function escolherCor(cor: 'indigo' | 'verde') {
+  if (cor === 'verde') document.documentElement.dataset.cor = 'verde'
+  else delete document.documentElement.dataset.cor
+  localStorage.setItem('cor', cor)
+}

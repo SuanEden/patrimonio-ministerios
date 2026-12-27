@@ -3,6 +3,7 @@ import type { Contexto } from '../lib/contexto'
 import { cliente } from '../lib/dados'
 import { PAPEL } from '../lib/formato'
 import type { Membro, Papel } from '../lib/tipos'
+import { Seletor } from './Seletor'
 
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
@@ -68,9 +69,9 @@ export function Membros({ ctx }: { ctx: Contexto }) {
             </div>
             {ctx.ehAdmin && (
               <div className="acoes">
-                <select aria-label={`Papel de ${m.nome}`} value={m.papel} onChange={e => void mudar(m, { papel: e.target.value as Papel })}>
+                <Seletor aria-label={`Papel de ${m.nome}`} value={m.papel} onChange={e => void mudar(m, { papel: e.target.value as Papel })}>
                   {Object.entries(PAPEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
+                </Seletor>
                 <button className="btn btn-sec" onClick={() => void mudar(m, { ativo: !m.ativo })}>{m.ativo ? 'Desativar' : 'Reativar'}</button>
               </div>
             )}
@@ -86,9 +87,9 @@ export function Membros({ ctx }: { ctx: Contexto }) {
             <label>Função<input maxLength={60} placeholder="Câmera, áudio, projeção…" value={funcao} onChange={e => setFuncao(e.target.value)} /></label>
             <label>Telefone<input maxLength={30} inputMode="tel" value={telefone} onChange={e => setTelefone(e.target.value)} /></label>
             <label>Papel
-              <select value={papel} onChange={e => setPapel(e.target.value as Papel)}>
+              <Seletor value={papel} onChange={e => setPapel(e.target.value as Papel)}>
                 {Object.entries(PAPEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
+              </Seletor>
             </label>
           </div>
           <p className="muted">Administrador: tudo, inclusive membros. Editor: cadastra, movimenta e orça. Leitor: consulta e escaneia.</p>

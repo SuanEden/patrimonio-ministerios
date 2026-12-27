@@ -5,6 +5,8 @@ import { cliente } from '../lib/dados'
 import { dataHoraBR } from '../lib/formato'
 import type { Inventario as Inv } from '../lib/tipos'
 import { Escanear } from './Escanear'
+import { Seletor } from './Seletor'
+import { avisar, confirmar } from '../lib/interacao'
 
 export function Inventarios({ ctx }: { ctx: Contexto }) {
   const [lista, setLista] = useState<Inv[] | null>(null)
@@ -46,7 +48,7 @@ export function Inventarios({ ctx }: { ctx: Contexto }) {
           <div className="grade">
             <label>Nome<input required minLength={2} maxLength={120} placeholder="Fim de ano 2026" value={nome} onChange={e => setNome(e.target.value)} /></label>
             <label>Só deste local (opcional)
-              <select value={local} onChange={e => setLocal(e.target.value)}><option value="">Todos os locais</option>{locais.map(l => <option key={l}>{l}</option>)}</select>
+              <Seletor value={local} onChange={e => setLocal(e.target.value)}><option value="">Todos os locais</option>{locais.map(l => <option key={l}>{l}</option>)}</Seletor>
             </label>
           </div>
           <div className="acoes"><button className="btn">Iniciar</button></div>
@@ -94,9 +96,10 @@ function Conferencia({ ctx, inv, voltar }: { ctx: Contexto; inv: Inv; voltar: ()
 
   async function concluir() {
     const faltam = esperados.filter(e => !conferidos.has(e.id)).length
-    if (!window.confirm(faltam ? `Ainda faltam ${faltam} itens. Concluir mesmo assim? Depois não dá para mudar.` : 'Concluir o inventário?')) return
+    if (!await confirmar(faltam ? `Ainda faltam ${faltam} itens. Concluir mesmo assim? Depois não dá para mudar.` : 'Concluir o inventário?', 'Concluir')) return
     const { error } = await cliente().from('inventarios').update({ status: 'concluido' }).eq('id', inv.id)
     if (error) return setErro('Não foi possível concluir.')
+    avisar('Inventário concluído')
     voltar()
   }
 

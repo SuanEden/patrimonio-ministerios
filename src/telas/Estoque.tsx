@@ -5,6 +5,7 @@ import { Icone } from '../lib/icones'
 import { Detalhe } from './Detalhe'
 import { Formulario } from './Formulario'
 import { SeloGarantia, SeloSituacao } from './Selos'
+import { Seletor } from './Seletor'
 
 export function Estoque({ ctx, vista, setVista }: { ctx: Contexto; vista: Vista; setVista: (v: Vista) => void }) {
   if (vista.t === 'detalhe') {
@@ -49,19 +50,19 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
       <div className="filtros card">
         <input type="search" aria-label="Buscar no estoque" placeholder="Buscar por nome, etiqueta, marca, série…" value={q} onChange={e => setQ(e.target.value)} />
         <div className="grade-filtros">
-          <select aria-label="Tipo" value={tipo} onChange={e => setTipo(e.target.value)}>
+          <Seletor aria-label="Tipo" value={tipo} onChange={e => setTipo(e.target.value)}>
             <option value="">Tipo</option><option value="patrimonio">Patrimônio</option><option value="consumivel">Consumível</option>
-          </select>
-          <select aria-label="Situação" value={situacao} onChange={e => setSituacao(e.target.value)}>
+          </Seletor>
+          <Seletor aria-label="Situação" value={situacao} onChange={e => setSituacao(e.target.value)}>
             <option value="">Situação</option>
             {Object.entries(SITUACAO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-          <select aria-label="Categoria" value={categoria} onChange={e => setCategoria(e.target.value)}>
+          </Seletor>
+          <Seletor aria-label="Categoria" value={categoria} onChange={e => setCategoria(e.target.value)}>
             <option value="">Categoria</option>{categorias.map(c => <option key={c}>{c}</option>)}
-          </select>
-          <select aria-label="Local" value={local} onChange={e => setLocal(e.target.value)}>
+          </Seletor>
+          <Seletor aria-label="Local" value={local} onChange={e => setLocal(e.target.value)}>
             <option value="">Local</option>{locais.map(c => <option key={c}>{c}</option>)}
-          </select>
+          </Seletor>
         </div>
         <div className="chips" role="group" aria-label="Atalhos">
           {([['todos', 'Todos'], ['garantia', 'Garantia vencendo'], ['baixo', 'Estoque baixo']] as const).map(([k, r]) => (
@@ -70,7 +71,7 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
           {filtrando && <button className="chip" onClick={() => { setQ(''); setTipo(''); setSituacao(''); setCategoria(''); setLocal(''); setFiltro('todos') }}>Limpar filtros</button>}
         </div>
       </div>
-      <p className="muted" role="status">{lista.length} {lista.length === 1 ? 'item' : 'itens'}{lista.length > 0 && ` · valor ${moeda(total)}`}</p>
+      <p className="muted" role="status">{lista.length} {lista.length === 1 ? 'item' : 'itens'}{lista.length > 0 && <span> · valor <span className="valor">{moeda(total)}</span></span>}</p>
       {todos.length === 0 && <div className="card"><p>Nenhum equipamento cadastrado ainda.</p>{ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>Cadastrar o primeiro</button>}</div>}
       {todos.length > 0 && lista.length === 0 && <div className="card"><p>Nada encontrado com esses filtros.</p></div>}
       <ul className="lista">

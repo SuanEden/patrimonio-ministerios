@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import type { Contexto } from '../lib/contexto'
 import { converterLinha, lerCSV, mapearColunas, type CampoImport, type ItemImportado } from '../lib/csv'
 import { cliente } from '../lib/dados'
+import { Seletor } from './Seletor'
+import { confirmar } from '../lib/interacao'
 
 const CAMPOS: [CampoImport, string][] = [
   ['codigo', 'Etiqueta (MID-0001)'], ['nome', 'Nome'], ['categoria', 'Categoria'], ['marca', 'Marca'], ['modelo', 'Modelo'],
@@ -47,7 +49,7 @@ export function Importar({ ctx }: { ctx: Contexto }) {
 
   async function importar() {
     if (!analise?.novos.length) return
-    if (!window.confirm(`Importar ${analise.novos.length} itens para ${ctx.vinculo.ministerio.nome}? Os códigos já existentes são ignorados.`)) return
+    if (!await confirmar(`Importar ${analise.novos.length} itens para ${ctx.vinculo.ministerio.nome}? Os códigos já existentes são ignorados.`, 'Importar')) return
     setErro(''); setMsg('')
     const db = cliente()
     let feitos = 0
@@ -105,10 +107,10 @@ export function Importar({ ctx }: { ctx: Contexto }) {
             <h2 id="h-map">Colunas de {arquivo}</h2>
             <div className="grade">{CAMPOS.map(([campo, rotulo]) => (
               <label key={campo}>{rotulo}
-                <select value={mapa[campo] ?? ''} onChange={e => setMapa(m => { const n = { ...m }; if (e.target.value === '') delete n[campo]; else n[campo] = Number(e.target.value); return n })}>
+                <Seletor value={mapa[campo] ?? ''} onChange={e => setMapa(m => { const n = { ...m }; if (e.target.value === '') delete n[campo]; else n[campo] = Number(e.target.value); return n })}>
                   <option value="">— não importar —</option>
                   {linhas[0].map((h, i) => <option key={i} value={i}>{h || `Coluna ${i + 1}`}</option>)}
-                </select></label>))}</div>
+                </Seletor></label>))}</div>
             {mapa.nome === undefined && <p className="erro" role="alert">Escolha a coluna do nome.</p>}
           </section>
           <section className="card" aria-labelledby="h-prev">
