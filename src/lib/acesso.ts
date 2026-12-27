@@ -19,3 +19,11 @@ export function lerAcesso(texto: string): Acesso {
 export function erroDoLink(hash: string): string {
   return /(^#|&)error(_code)?=/.test(hash) ? 'Esse link venceu ou já foi usado. Peça um novo.' : ''
 }
+
+/** Explica por que o envio do link falhou; o código ajuda no suporte. */
+export function erroDoEnvio(e: { status?: number; code?: string; message?: string }): string {
+  if (e.status === 429) return 'Muitos pedidos seguidos. Espere cerca de uma hora, ou use o último link que chegou.'
+  if (e.code === 'otp_disabled' || /signups not allowed/i.test(e.message ?? '')) return 'Esse e-mail não tem acesso. Confira se digitou igual ao cadastrado.'
+  if (!e.status) return 'Sem resposta do servidor. Confira a internet e tente de novo.'
+  return `Não foi possível enviar o link (erro ${e.status}${e.code ? `, ${e.code}` : ''}). Tente mais tarde.`
+}

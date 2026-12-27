@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { erroDoLink, lerAcesso } from '../lib/acesso'
+import { erroDoEnvio, erroDoLink, lerAcesso } from '../lib/acesso'
 import { supabase } from '../lib/supabase'
 
 export function Entrar() {
@@ -36,9 +36,7 @@ export function Entrar() {
       options: { emailRedirectTo: window.location.href.split('#')[0], shouldCreateUser: false },
     })
     if (error) {
-      setErro(error.status === 429
-        ? 'Muitos pedidos seguidos. Espere cerca de uma hora, ou use o último link que chegou.'
-        : 'Não foi possível enviar o link. Confira o e-mail ou peça um convite ao líder do ministério.')
+      setErro(erroDoEnvio(error))
       setEstado('livre')
     } else setEstado('enviado')
   }

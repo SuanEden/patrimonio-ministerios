@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { erroDoLink, lerAcesso } from './acesso'
+import { erroDoEnvio, erroDoLink, lerAcesso } from './acesso'
 
 const link = 'https://exemplo.supabase.co/auth/v1/verify?token=abc123_-DEF&type=magiclink&redirect_to=https://exemplo.test/'
 
@@ -14,6 +14,12 @@ describe('acesso colado do e-mail', () => {
   it('recusa outra coisa', () => {
     expect(lerAcesso('https://exemplo.test/')).toBeNull()
     expect(lerAcesso('100%')).toBeNull()
+  })
+  it('explica por que o envio falhou', () => {
+    expect(erroDoEnvio({ status: 422, code: 'otp_disabled' })).toContain('não tem acesso')
+    expect(erroDoEnvio({ status: 429 })).toContain('Espere')
+    expect(erroDoEnvio({ status: 0 })).toContain('Sem resposta')
+    expect(erroDoEnvio({ status: 500, code: 'unexpected_failure' })).toContain('erro 500, unexpected_failure')
   })
   it('explica link vencido', () => {
     expect(erroDoLink('#error=access_denied&error_code=otp_expired')).toContain('venceu')
