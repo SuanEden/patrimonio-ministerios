@@ -7,6 +7,7 @@ import { Historico } from './Historico'
 import { Movimentar } from './Movimentar'
 import { ReservasEquipamento } from './Reservas'
 import { SeloGarantia, SeloManutencao, SeloSituacao } from './Selos'
+import { Icone } from '../lib/icones'
 
 export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void }) {
   const [foto, setFoto] = useState<string | null>(null)
@@ -81,7 +82,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
     <>
       <button className="btn btn-sec" onClick={() => setVista({ t: 'lista' })}>← Estoque</button>
       <div className="card detalhe">
-        {foto ? <img className="foto" src={foto} alt={`Foto de ${e.nome}`} /> : <div className="foto foto-vazia" aria-hidden="true">{e.tipo === 'patrimonio' ? '▦' : '▤'}</div>}
+        {foto ? <img className="foto" src={foto} alt={`Foto de ${e.nome}`} /> : <div className="foto foto-vazia" aria-hidden="true"><Icone nome={e.tipo === 'patrimonio' ? 'estoque' : 'consumivel'} /></div>}
         <div>
           <p className="muted">{e.codigo ?? 'Consumível'}</p>
           <h1>{e.nome}</h1>
@@ -124,7 +125,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
         {docs && docs.length > 0 && <ul className="lista">{docs.map(d => (
           <li key={d.id} className="doc">
             <button className="linha" onClick={() => void abrirDoc(d)}>
-              <span className="linha-icone" aria-hidden="true">{d.mime === 'application/pdf' ? '📄' : '🖼'}</span>
+              <span className="icone-caixa"><Icone nome={d.mime === 'application/pdf' ? 'documento' : 'imagem'} /></span>
               <span className="linha-corpo"><strong>{d.nome}</strong><span className="muted">{CATEGORIA_DOC[d.categoria]} · {tamanhoLegivel(d.tamanho)} · {new Date(d.criado_em).toLocaleDateString('pt-BR')}</span></span>
             </button>
             {ctx.podeEditar && <button className="btn btn-sec" aria-label={`Excluir ${d.nome}`} onClick={() => void removerDoc(d)}>Excluir</button>}

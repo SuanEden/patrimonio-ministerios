@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { APP_URL } from '../lib/app'
+import { Icone, type NomeIcone } from '../lib/icones'
+import { trocarTema } from '../lib/movimento'
 import type { Contexto, Vista } from '../lib/contexto'
 import { carregarEmprestimos, carregarEquipamentos, carregarMembros, carregarReservas } from '../lib/dados'
 import { lerEtiqueta } from '../lib/etiqueta'
@@ -21,18 +23,18 @@ const AgendaTela = lazy(() => import('./Reservas').then(m => ({ default: m.Agend
 
 type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'mais'
 
-const ROTAS: { id: Rota; rotulo: string; icone: string; barra: boolean }[] = [
-  { id: 'inicio', rotulo: 'Início', icone: '⌂', barra: true },
-  { id: 'estoque', rotulo: 'Estoque', icone: '▦', barra: true },
-  { id: 'escanear', rotulo: 'Escanear', icone: '⌗', barra: true },
-  { id: 'orcamentos', rotulo: 'Orçamentos', icone: '🧾', barra: true },
-  { id: 'etiquetas', rotulo: 'Etiquetas QR', icone: '▣', barra: false },
-  { id: 'inventario', rotulo: 'Inventário', icone: '☑', barra: false },
-  { id: 'agenda', rotulo: 'Reservas', icone: '◷', barra: false },
-  { id: 'emprestimos', rotulo: 'Empréstimos', icone: '⇄', barra: false },
-  { id: 'relatorios', rotulo: 'Relatórios', icone: '▤', barra: false },
-  { id: 'membros', rotulo: 'Membros', icone: '☺', barra: false },
-  { id: 'mais', rotulo: 'Mais', icone: '☰', barra: true },
+const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
+  { id: 'inicio', rotulo: 'Início', barra: true },
+  { id: 'estoque', rotulo: 'Estoque', barra: true },
+  { id: 'escanear', rotulo: 'Escanear', barra: true },
+  { id: 'orcamentos', rotulo: 'Orçamentos', barra: true },
+  { id: 'etiquetas', rotulo: 'Etiquetas QR', barra: false },
+  { id: 'inventario', rotulo: 'Inventário', barra: false },
+  { id: 'agenda', rotulo: 'Reservas', barra: false },
+  { id: 'emprestimos', rotulo: 'Empréstimos', barra: false },
+  { id: 'relatorios', rotulo: 'Relatórios', barra: false },
+  { id: 'membros', rotulo: 'Membros', barra: false },
+  { id: 'mais', rotulo: 'Mais', barra: true },
 ]
 
 interface Pacote { equipamentos: Equipamento[]; membros: Membro[]; emprestimos: Emprestimo[]; reservas: Reserva[] }
@@ -109,13 +111,6 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
     abrirCodigo(codigo)
   }, [carregado, abrirCodigo])
 
-  function trocarTema() {
-    const escuro = document.documentElement.dataset.tema === 'escuro'
-    if (escuro) delete document.documentElement.dataset.tema
-    else document.documentElement.dataset.tema = 'escuro'
-    localStorage.setItem('tema', escuro ? 'claro' : 'escuro')
-  }
-
   const titulo = ROTAS.find(r => r.id === rota)?.rotulo ?? ''
   const noBarra = ['inicio', 'estoque', 'escanear', 'orcamentos', 'mais']
   return (
@@ -129,22 +124,26 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         ) : <span className="muted">{atual.ministerio.nome}</span>}
         {ROTAS.filter(r => r.id !== 'mais').map(r => (
           <button key={r.id} aria-current={rota === r.id ? 'page' : undefined} onClick={() => ir(r.id)}>
-            <span aria-hidden="true">{r.icone}</span>{r.rotulo}
+            <Icone nome={r.id as NomeIcone} tamanho={20} />{r.rotulo}
           </button>
         ))}
-        <button aria-current={rota === 'mais' ? 'page' : undefined} onClick={() => ir('mais')}><span aria-hidden="true">☰</span>Mais</button>
+        <button aria-current={rota === 'mais' ? 'page' : undefined} onClick={() => ir('mais')}><Icone nome="mais" tamanho={20} />Mais</button>
         <button onClick={() => void sair()}>Sair</button>
       </nav>
       <main className="conteudo">
         <div className="topo no-print">
-          <p className="muted">{atual.ministerio.nome} · {{ admin: 'administrador', editor: 'editor', leitor: 'leitor' }[atual.papel]}</p>
+          <div className="cabeca">
+            <div><small>Ministério · {{ admin: 'administrador', editor: 'editor', leitor: 'leitor' }[atual.papel]}</small><strong>{atual.ministerio.nome}</strong></div>
+            <span className="avatar" aria-hidden="true">{(membros.find(m => m.id === atual.membroId)?.nome ?? atual.ministerio.nome).charAt(0).toUpperCase()}</span>
+          </div>
           <BuscaGlobal itens={equipamentos} aoEscolher={id => abrir({ t: 'detalhe', id })} />
         </div>
         {offline && <p className="aviso no-print" role="status">Sem conexão: mostrando a cópia de {new Date(offlineDesde!).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}. Só consulta; para alterar, volte a ficar online.</p>}
         {erro && <p className="erro" role="alert">{erro} <button className="link" onClick={() => void recarregar()}>Tentar de novo</button></p>}
         {aviso && <p className="erro" role="alert">{aviso}</p>}
-        {!carregado && !erro && <p className="muted" role="status">Carregando estoque…</p>}
-        {rota === 'inicio' && <Inicio ctx={ctx} abrir={abrir} />}
+        {!carregado && !erro && <div className="esqueleto" role="status"><span className="so-leitor">Carregando estoque…</span><i /><i /><i /></div>}
+        <div className="tela" key={rota === 'estoque' ? `estoque-${vista.t}` : rota}>
+        {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} />}
         {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={setVista} />}
         {rota === 'membros' && <Membros ctx={ctx} />}
         <Suspense fallback={<p className="muted" role="status">Carregando…</p>}>
@@ -161,20 +160,21 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         {rota === 'mais' && (
           <>
             <h1>Mais</h1>
-            <div className="card form-grande">
-              {ROTAS.filter(r => !noBarra.includes(r.id)).map(r => <button key={r.id} className="btn btn-sec" onClick={() => ir(r.id)}>{r.rotulo}</button>)}
-              {ctx.ehAdmin && <button className="btn btn-sec" onClick={() => ir('importar')}>Importar planilha</button>}
-              <button className="btn btn-sec" onClick={trocarTema}>Alternar tema claro/escuro</button>
-              <button className="btn btn-sec" onClick={() => void sair()}>Sair</button>
-            </div>
+            <ul className="lista">
+              {ROTAS.filter(r => !noBarra.includes(r.id)).map(r => <li key={r.id}><button className="linha" onClick={() => ir(r.id)}><span className="icone-caixa"><Icone nome={r.id as NomeIcone} /></span><strong>{r.rotulo}</strong></button></li>)}
+              {ctx.ehAdmin && <li><button className="linha" onClick={() => ir('importar')}><span className="icone-caixa"><Icone nome="importar" /></span><strong>Importar planilha</strong></button></li>}
+              <li><button className="linha" onClick={ev => trocarTema({ x: ev.clientX, y: ev.clientY })}><span className="icone-caixa"><Icone nome="tema" /></span><strong>Alternar tema claro/escuro</strong></button></li>
+              <li><button className="linha" onClick={() => void sair()}><span className="icone-caixa"><Icone nome="sair" /></span><strong>Sair</strong></button></li>
+            </ul>
           </>
         )}
+        </div>
       </main>
       <nav className="barra no-print" aria-label="Navegação principal">
         {ROTAS.filter(r => r.barra).map(r => (
           <button key={r.id} className={r.id === 'escanear' ? 'fab' : undefined} aria-label={r.rotulo}
             aria-current={rota === r.id ? 'page' : undefined} onClick={() => ir(r.id)}>
-            <span className="icone" aria-hidden="true">{r.icone}</span>{r.id !== 'escanear' && r.rotulo}
+            <Icone nome={r.id as NomeIcone} tamanho={r.id === 'escanear' ? 28 : 22} />{r.id !== 'escanear' && r.rotulo}
           </button>
         ))}
       </nav>

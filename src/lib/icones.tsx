@@ -1,0 +1,32 @@
+const CAMINHOS = {
+  inicio: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  estoque: 'M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9',
+  escanear: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v3M20 20h-3',
+  orcamentos: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
+  mais: 'M4 7h16M4 12h16M4 17h16',
+  etiquetas: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01',
+  inventario: 'M9 4h6v3H9zM9 5.5H6V21h12V5.5h-3M9 14l2 2 4-4',
+  agenda: 'M4 5.5h16V21H4zM4 10h16M8 3v5M16 3v5',
+  emprestimos: 'M4 8h14l-4-4M20 16H6l4 4',
+  relatorios: 'M4 20h16M7 20v-7M12 20V5M17 20v-10',
+  membros: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 010 6.5M18 15c2 .7 3.2 2.4 3.5 5',
+  importar: 'M12 3v11M8 10l4 4 4-4M4 17v3h16v-3',
+  tema: 'M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z',
+  sair: 'M14 4H5v16h9M10 12h10M17 8l4 4-4 4',
+  mais_item: 'M12 5v14M5 12h14',
+  consumivel: 'M5 8h14l-1 13H6zM8 8V5h8v3',
+  documento: 'M6 3h9l4 4v14H6zM15 3v4h4',
+  imagem: 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8.5h.01',
+  certo: 'M5 12.5l4.5 4.5L19 7.5',
+} as const
+
+export type NomeIcone = keyof typeof CAMINHOS
+
+export function Icone({ nome, tamanho = 22 }: { nome: NomeIcone; tamanho?: number }) {
+  return (
+    <svg className="svg" width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d={CAMINHOS[nome]} />
+    </svg>
+  )
+}

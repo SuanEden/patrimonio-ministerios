@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { lerCopia, salvarCopia } from './lib/offline'
 import type { Vinculo, Papel, Ministerio } from './lib/tipos'
+import { Abertura } from './telas/Abertura'
 import { Entrar } from './telas/Entrar'
 import { CriarMinisterio } from './telas/CriarMinisterio'
 import { Shell } from './telas/Shell'
@@ -51,10 +52,10 @@ export default function App() {
     return <main className="centro"><div className="card form"><h1>Configuração pendente</h1>
       <p className="muted">Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY (veja .env.example).</p></div></main>
   }
-  if (sessao === undefined) return <main className="centro"><p className="muted" role="status">Carregando…</p></main>
+  if (sessao === undefined) return <Abertura texto="Carregando…" />
   if (!sessao) return <Entrar />
   if (erro) return <main className="centro"><div className="card form"><p className="erro" role="alert">{erro}</p><button className="btn" onClick={carregar}>Tentar de novo</button></div></main>
-  if (!vinculos) return <main className="centro"><p className="muted" role="status">Carregando ministérios…</p></main>
+  if (!vinculos) return <Abertura texto="Carregando ministérios…" />
   if (vinculos.length === 0) return <CriarMinisterio aoCriar={carregar} />
   return <Shell vinculos={vinculos} />
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { combinaBusca, estadoGarantia, estoqueBaixo, moeda, SITUACAO } from '../lib/formato'
+import { Icone } from '../lib/icones'
 import { Detalhe } from './Detalhe'
 import { Formulario } from './Formulario'
 import { SeloGarantia, SeloSituacao } from './Selos'
@@ -76,7 +77,7 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
         {lista.map(e => (
           <li key={e.id}>
             <button className="linha" onClick={() => setVista({ t: 'detalhe', id: e.id })}>
-              <span className="linha-icone" aria-hidden="true">{e.tipo === 'patrimonio' ? '▦' : '▤'}</span>
+              <span className="icone-caixa"><Icone nome={e.tipo === 'patrimonio' ? 'estoque' : 'consumivel'} /></span>
               <span className="linha-corpo">
                 <strong>{e.nome}</strong>
                 <span className="muted">
