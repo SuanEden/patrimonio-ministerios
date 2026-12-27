@@ -9,7 +9,7 @@ import { alternarValores, useComputador, useContador, valoresOcultos } from '../
 
 interface Alerta { chave: string; id: string; icone: NomeIcone; nome: string; texto: string; selo: string; tom: 'perigo' | 'aviso' }
 
-export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'escanear' | 'estoque' | 'orcamentos' | 'completar') => void }) {
+export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'estoque' | 'emprestimos' | 'inventario' | 'completar') => void }) {
   const computador = useComputador()
   const todos = ctx.equipamentos
   const faltando = incompletos(todos).length
@@ -73,30 +73,31 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         </div>
       </section>
       <div className="acoes-rapidas">
-        <button className="acao" onClick={() => ir('escanear')}><Icone nome="escanear" />Escanear</button>
         {ctx.podeEditar
           ? <button className="acao" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" />Cadastrar</button>
           : <button className="acao" onClick={() => ir('estoque')}><Icone nome="estoque" />Estoque</button>}
-        <button className="acao" onClick={() => ir('orcamentos')}><Icone nome="orcamentos" />Orçamento</button>
+        <button className="acao" onClick={() => ir('emprestimos')}><Icone nome="emprestimos" />Empréstimos</button>
+        <button className="acao" onClick={() => ir('inventario')}><Icone nome="inventario" />Inventário</button>
       </div>
       </div>
-      <section aria-labelledby="h-atencao">
-        {ctx.podeEditar && faltando > 0 && <button className="linha atalho-completar" onClick={() => ir('completar')}>
-          <span className="icone-caixa"><Icone nome="inventario" /></span>
-          <span className="linha-corpo"><strong>Completar cadastro</strong><span className="muted">{faltando} {faltando === 1 ? 'item sem' : 'itens sem'} valor, local, categoria ou foto</span></span>
+      {((ctx.podeEditar && faltando > 0) || alertas.length > 0 || computador) && <section aria-label="Pendências">
+        {ctx.podeEditar && faltando > 0 && <button className="card cadastro atalho-completar" onClick={() => ir('completar')}>
+          <span><strong>Cadastro: {todos.length - faltando} de {todos.length} completos</strong><em>Completar</em></span>
+          <i aria-hidden="true"><b style={{ width: `${Math.max(3, Math.round(((todos.length - faltando) / todos.length) * 100))}%` }} /></i>
+          <span className="muted">Falta valor, local, categoria ou foto</span>
         </button>}
-        <h2 id="h-atencao" className="secao-titulo">Precisa de atenção</h2>
-        {alertas.length === 0 ? (
-          <div className="card linha-vazia"><span className="icone-caixa"><Icone nome="certo" /></span><p className="muted">Tudo em dia: nada atrasado, vencendo ou em falta.</p></div>
-        ) : (
-          <ul className="lista">{alertas.map(a => (
+        {alertas.length > 0 && <>
+          <h2 className="secao-titulo">Precisa de atenção</h2>
+          <ul className="lista">{alertas.slice(0, computador ? 20 : 4).map(a => (
             <li key={a.chave}><button className="linha" onClick={() => abrir({ t: 'detalhe', id: a.id })}>
               <span className="icone-caixa"><Icone nome={a.icone} /></span>
               <span className="linha-corpo"><strong>{a.nome}</strong><span className="muted">{a.texto}</span></span>
               <span className={`selo selo-${a.tom}`}>{a.selo}</span></button></li>
           ))}</ul>
-        )}
-      </section>
+          {!computador && alertas.length > 4 && <button className="link" onClick={() => ir('estoque')}>Mais {alertas.length - 4} no Estoque</button>}
+        </>}
+        {computador && alertas.length === 0 && <div className="card linha-vazia"><span className="icone-caixa"><Icone nome="certo" /></span><p className="muted">Tudo em dia: nada atrasado, vencendo ou em falta.</p></div>}
+      </section>}
       </div>
       {todos.length > 0 && <><Grupos itens={todos} abrir={abrir} completar={ctx.podeEditar ? () => ir('completar') : undefined} />{computador && <Painel ctx={ctx} abrir={abrir} />}</>}
       {todos.length === 0 && ctx.podeEditar && <div className="card"><p>Comece cadastrando seu primeiro equipamento.</p>

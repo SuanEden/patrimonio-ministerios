@@ -1,5 +1,5 @@
 // Abre o app sem internet. Só guarda arquivos do próprio app; nunca dados do Supabase.
-const V = 'patrimonio-v1'
+const V = 'patrimonio-v2'
 const RAIZ = new URL('./', self.registration.scope).href
 
 self.addEventListener('install', () => self.skipWaiting())

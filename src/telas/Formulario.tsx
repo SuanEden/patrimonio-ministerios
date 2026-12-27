@@ -145,7 +145,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
   }
 
   return (
-    <form className="card form-grande" onSubmit={salvar}>
+    <form className="card form-grande" onSubmit={salvar} onInvalidCapture={ev => { const d = (ev.target as HTMLElement).closest('details'); if (d) d.open = true }}>
       <h1>{editando ? 'Editar equipamento' : 'Novo equipamento'}</h1>
       <div className="grade">
         <label>Tipo
@@ -170,6 +170,19 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
         )}
         <label>Categoria<input maxLength={60} value={c.categoria} placeholder="Áudio, Vídeo, Cabos…" onChange={e => set('categoria', e.target.value)} />
           <Sugestoes opcoes={usados('categoria', CATEGORIAS)} atual={c.categoria} escolher={v => set('categoria', v)} /></label>
+        <label>Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} />
+          <Sugestoes opcoes={usados('local', [])} atual={c.local} escolher={v => set('local', v)} /></label>
+        <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
+      </div>
+      <label>Foto
+        <input type="file" accept="image/*" onChange={e => void escolherFoto(e.target.files?.[0])} />
+        <small className="muted">A foto é reduzida automaticamente. {editando?.foto_path && !foto ? 'Escolher outra substitui a atual.' : ''}</small>
+      </label>
+      {foto && <img className="previa" src={foto.url} alt="Prévia da foto escolhida" />}
+      <details className="mais-campos" open={!!editando}>
+        <summary>Mais detalhes (marca, garantia, kit…)</summary>
+        <div>
+      <div className="grade">
         <label>Marca<input maxLength={80} value={c.marca} onChange={e => set('marca', e.target.value)} /></label>
         <label>Modelo<input maxLength={80} value={c.modelo} onChange={e => set('modelo', e.target.value)} /></label>
         {patrimonio && <label>Número de série<input maxLength={80} value={c.numero_serie} onChange={e => set('numero_serie', e.target.value)} /></label>}
@@ -178,9 +191,6 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
             {Object.entries(CONSERVACAO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Seletor>
         </label>
-        <label>Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} />
-          <Sugestoes opcoes={usados('local', [])} atual={c.local} escolher={v => set('local', v)} /></label>
-        <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
         <label>Data da compra<CampoData value={c.data_compra} onChange={e => set('data_compra', e.target.value)} /></label>
         <label>Garantia válida até<CampoData value={c.garantia_ate} onChange={e => set('garantia_ate', e.target.value)} /></label>
         {patrimonio && <label>Revisão periódica a cada (dias)<input inputMode="numeric" placeholder="ex.: 180" value={c.manutencao_cada_dias} onChange={e => set('manutencao_cada_dias', e.target.value)} /></label>}
@@ -199,13 +209,10 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
           <span>Pode ser emprestado a outros ministérios (eles veem só nome, etiqueta e categoria)</span></label>
       )}
       <label>Observações<textarea rows={3} maxLength={2000} value={c.observacoes} onChange={e => set('observacoes', e.target.value)} /></label>
-      <label>Foto
-        <input type="file" accept="image/*" onChange={e => void escolherFoto(e.target.files?.[0])} />
-        <small className="muted">A foto é reduzida automaticamente. {editando?.foto_path && !foto ? 'Escolher outra substitui a atual.' : ''}</small>
-      </label>
-      {foto && <img className="previa" src={foto.url} alt="Prévia da foto escolhida" />}
+        </div>
+      </details>
       {erro && <p className="erro" role="alert">{erro}</p>}
-      <div className="acoes">
+      <div className="acoes fixar-acoes">
         <button className="btn" disabled={salvando || !c.nome.trim()} aria-busy={salvando} onClick={() => { outro.current = false }}>{!c.nome.trim() ? 'Falta preencher o nome' : salvando ? 'Salvando…' : 'Salvar'}</button>
         {!editando && <button className="btn btn-sec" disabled={salvando || !c.nome.trim()} onClick={() => { outro.current = true }}>Salvar e cadastrar outro</button>}
         <button type="button" className="btn btn-sec" disabled={salvando} onClick={() => setVista(editando ? { t: 'detalhe', id: editando.id } : { t: 'lista' })}>Cancelar</button>

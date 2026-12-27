@@ -201,7 +201,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         </div>
       </nav>
 
-      <main className="conteudo">
+      <main className="conteudo" data-rota={rota}>
         <div className="topo no-print">
           <div className="cabeca">
             <div><small>Ministério · {PAPEL[atual.papel]}</small><strong>{atual.ministerio.nome}</strong></div>
@@ -236,18 +236,24 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         {rota === 'mais' && (
           <>
             <h1>Mais</h1>
+            {GRUPOS.map(g => ({ ...g, rotas: [...g.rotas.filter(id => !noBarra.includes(id)), ...(g.titulo === 'Organização' && ctx.ehAdmin ? ['importar' as const] : [])] })).map(g => (
+              <section key={g.titulo} aria-label={g.titulo}>
+                <h2 className="secao-titulo menu-grupo">{g.titulo}</h2>
+                <ul className="menu-blocos">{g.rotas.map(id => <li key={id}><button className="linha" onClick={() => ir(id)}>
+                  <span className="icone-caixa"><Icone nome={id as NomeIcone} /></span><strong>{id === 'importar' ? 'Importar planilha' : ROTAS.find(r => r.id === id)!.rotulo}</strong></button></li>)}</ul>
+              </section>
+            ))}
+            <h2 className="secao-titulo menu-grupo">Aparência</h2>
+            <div className="card"><div className="cores">
+              <button className="chip" onClick={ev => trocarTema({ x: ev.clientX, y: ev.clientY })}>Claro / escuro</button>
+              <button className="chip" onClick={() => escolherCor('indigo')}>Índigo</button>
+              <button className="chip" onClick={() => escolherCor('verde')}>Verde NEXO</button>
+              <button className="chip" onClick={alternarLetra}>Letra grande</button>
+            </div></div>
             <ul className="lista">
-              {ROTAS.filter(r => !noBarra.includes(r.id)).map(r => <li key={r.id}><button className="linha" onClick={() => ir(r.id)}><span className="icone-caixa"><Icone nome={r.id as NomeIcone} /></span><strong>{r.rotulo}</strong></button></li>)}
-              {ctx.ehAdmin && <li><button className="linha" onClick={() => ir('importar')}><span className="icone-caixa"><Icone nome="importar" /></span><strong>Importar planilha</strong></button></li>}
-              <li><button className="linha" onClick={ev => trocarTema({ x: ev.clientX, y: ev.clientY })}><span className="icone-caixa"><Icone nome="tema" /></span><strong>Alternar tema claro/escuro</strong></button></li>
-              <li className="card"><p className="muted">Cor de destaque</p><div className="cores">
-                <button className="chip" onClick={() => escolherCor('indigo')}>Índigo</button>
-                <button className="chip" onClick={() => escolherCor('verde')}>Verde NEXO</button>
-                <button className="chip" onClick={alternarLetra}>Letra grande</button>
-              </div></li>
               {instalar && <li><button className="linha" onClick={instalar}><span className="icone-caixa"><Icone nome="importar" /></span><strong>Instalar o app neste aparelho</strong></button></li>}
-              <li className="rodape-info">{offline ? 'Sem conexão: mostrando a cópia do aparelho' : 'Salvo na nuvem'} · versão {__VERSAO__}</li>
               <li><button className="linha" onClick={() => void sair()}><span className="icone-caixa"><Icone nome="sair" /></span><strong>Sair</strong></button></li>
+              <li className="rodape-info">{offline ? 'Sem conexão: mostrando a cópia do aparelho' : 'Salvo na nuvem'} · versão {__VERSAO__}</li>
             </ul>
           </>
         )}

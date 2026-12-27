@@ -33,6 +33,8 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
   const [categoria, setCategoria] = useState(inicial.categoria ?? '')
   const [local, setLocal] = useState(inicial.local ?? '')
   const [filtro, setFiltro] = useState<Filtro>('todos')
+  const ativos = [tipo, situacao, categoria, local].filter(Boolean).length
+  const [aberto, setAberto] = useState(false)
 
   const todos = ctx.equipamentos
   const categorias = useMemo(() => [...new Set(todos.map(e => e.categoria).filter(Boolean) as string[])].sort(), [todos])
@@ -52,11 +54,14 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
     <>
       <div className="titulo-linha titulo-estoque">
         <h1>Estoque</h1>
-        {ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>+ Novo equipamento</button>}
+        {ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>+ Novo<span className="so-computador"> equipamento</span></button>}
       </div>
       <div className="filtros card">
-        <input type="search" aria-label="Buscar no estoque" placeholder="Buscar por nome, etiqueta, marca, série…" value={q} onChange={e => setQ(e.target.value)} />
-        <div className="grade-filtros">
+        <div className="filtros-linha">
+          <input type="search" aria-label="Buscar no estoque" placeholder="Buscar nome ou etiqueta" value={q} onChange={e => setQ(e.target.value)} />
+          {!computador && <button className="btn btn-sec" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>Filtros{ativos > 0 ? ` (${ativos})` : ''}</button>}
+        </div>
+        {(computador || aberto) && <div className="grade-filtros">
           <Seletor aria-label="Tipo" value={tipo} onChange={e => setTipo(e.target.value)}>
             <option value="">Tipo</option><option value="patrimonio">Patrimônio</option><option value="consumivel">Consumível</option>
           </Seletor>
@@ -70,8 +75,8 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
           <Seletor aria-label="Local" value={local} onChange={e => setLocal(e.target.value)}>
             <option value="">Local</option><option value="-">Sem local</option>{locais.map(c => <option key={c}>{c}</option>)}
           </Seletor>
-        </div>
-        <div className="chips" role="group" aria-label="Atalhos">
+        </div>}
+        <div className="chips atalhos" role="group" aria-label="Atalhos">
           <Marca />
           {([['todos', 'Todos'], ['garantia', 'Garantia vencendo'], ['baixo', 'Estoque baixo']] as const).map(([k, r]) => (
             <button key={k} className="chip" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{r}</button>
@@ -96,7 +101,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
                   {e.codigo ?? `${e.quantidade} un.`}{e.marca ? ` · ${e.marca}` : ''}{e.local ? ` · ${e.local}` : ''}
                   {e.anexado_a && nomes.get(e.anexado_a) ? ` · no kit ${nomes.get(e.anexado_a)!.nome}` : ''}
                 </span>
-                <span className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} />{estoqueBaixo(e) && <span className="selo selo-aviso">Estoque baixo</span>}</span>
+                <span className="selos">{e.situacao !== 'disponivel' && <SeloSituacao e={e} />}<SeloGarantia e={e} />{estoqueBaixo(e) && <span className="selo selo-aviso">Estoque baixo</span>}</span>
               </span>
             </button>
             </Deslizar>

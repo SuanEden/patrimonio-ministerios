@@ -5,6 +5,7 @@ import { CATEGORIA_DOC, CONSERVACAO, dataBR, emAtraso, estadoManutencao, moeda, 
 import type { Documento, Equipamento } from '../lib/tipos'
 import { Historico } from './Historico'
 import { Movimentar } from './Movimentar'
+import { Recolher } from './Recolher'
 import { ReservasEquipamento } from './Reservas'
 import { SeloGarantia, SeloManutencao, SeloSituacao } from './Selos'
 import { Icone } from '../lib/icones'
@@ -103,18 +104,17 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
       <Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} />
       <div className="card">
         <div>
-          <dl className="dados">{linhas.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={k === 'Valor' ? 'valor' : undefined}>{v}</dd></div>)}</dl>
+          <dl className="dados">{linhas.filter(([, v]) => v !== '—' && v !== CONSERVACAO.nao_informado).map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={k === 'Valor' ? 'valor' : undefined}>{v}</dd></div>)}</dl>
           {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
           {e.observacoes && <p>{e.observacoes}</p>}
           <div className="acoes">
             {ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>}
             {ctx.podeEditar && e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Anexar item</button>}
-            {ctx.ehAdmin && <button className="btn btn-perigo" onClick={excluir}>Excluir</button>}
           </div>
         </div>
       </div>
 
-      <ReservasEquipamento ctx={ctx} e={e} />
+      <Recolher titulo="Reservar" icone="agenda"><ReservasEquipamento ctx={ctx} e={e} /></Recolher>
 
       {(kit || anexos.length > 0) && (
         <section className="card" aria-labelledby="h-kit">
@@ -126,6 +126,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
         </section>
       )}
 
+      <Recolher titulo={docs?.length ? `Documentos (${docs.length})` : 'Documentos'} icone="documento">
       <section className="card" aria-labelledby="h-docs">
         <h2 id="h-docs">Documentos</h2>
         {docs === null && <p className="muted" role="status">Carregando…</p>}
@@ -153,7 +154,9 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           </div>
         )}
       </section>
-      <Historico ctx={ctx} e={e} versao={versao} />
+      </Recolher>
+      <Recolher titulo="Histórico" icone="inventario"><Historico ctx={ctx} e={e} versao={versao} /></Recolher>
+      {ctx.ehAdmin && <button className="excluir-item" onClick={excluir}>Excluir este item</button>}
       {erro && <p className="erro" role="alert">{erro}</p>}
     </>
   )

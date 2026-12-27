@@ -2,9 +2,9 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'A câmera abre direto no leitor de QR',
-  'Categorias e locais em blocos: é só tocar',
-  'Cadastro mais rápido, com etiqueta já preenchida',
+  'Logo novo e telas mais organizadas',
+  'Estoque com uma busca só e filtros num botão',
+  'Cadastro pede primeiro o essencial',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
