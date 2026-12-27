@@ -80,9 +80,9 @@ Telas e organização serão refeitas, mantendo o que já funciona. **Os dados c
 
 Em cada etapa: mostro as telas, você aprova, eu construo e testo, e só publico quando você mandar.
 
-## 10. Decisões (com a minha sugestão)
+## 10. Decisões (aprovadas em 27/12/2026)
 
-| # | Pergunta | Sugestão |
+| # | Pergunta | Decisão |
 |---|---|---|
 | 1 | Como é o e-mail oficial? | Um por ministério, que entra como líder e cadastra os liderados. O pastor usa o dele |
 | 2 | Como entrar? | E-mail e senha (só e-mails já cadastrados) |
