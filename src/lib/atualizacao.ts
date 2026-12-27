@@ -2,9 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Cargos: pastor, líder e liderado',
-  'Entrada com e-mail e senha',
-  'Menu organizado em pastas',
+  'Botões do tema escuro voltaram a aparecer',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

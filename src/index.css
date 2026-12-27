@@ -21,7 +21,7 @@ button, input, select, textarea { font: inherit; }
 input, select, textarea { font-size: 16px; min-height: var(--control); border: 1px solid var(--border); border-radius: 12px; padding: 0 14px; background: var(--surface); color: var(--text); width: 100%; }
 :focus-visible { outline: none; box-shadow: var(--focus); }
 .btn { min-height: var(--control); border: 0; border-radius: 12px; padding: 0 18px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; }
-:root[data-tema='escuro'] .btn { color: #111225; }
+:root[data-tema='escuro'] .btn:not(.btn-sec) { color: #111225; }
 .btn:hover { background: var(--primary-hover); }
 .btn:disabled { opacity: .6; cursor: progress; }
 .btn-sec { background: var(--surface); color: var(--primary); border: 1px solid var(--border); }
