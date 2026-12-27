@@ -3,7 +3,13 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './nexo.css'
 import App from './App'
+import { tocarAbertura } from './lib/abertura'
+import { avisar } from './lib/interacao'
 
+tocarAbertura()
+const vista = localStorage.getItem('versao')
+if (vista && vista !== __VERSAO__) avisar(`Atualizado para a versão ${__VERSAO__}`)
+localStorage.setItem('versao', __VERSAO__)
 if (localStorage.getItem('valores') === 'ocultos') document.documentElement.dataset.valores = 'ocultos'
 if (localStorage.getItem('cor') === 'verde') document.documentElement.dataset.cor = 'verde'
 if (localStorage.getItem('tema') === 'escuro') document.documentElement.dataset.tema = 'escuro'

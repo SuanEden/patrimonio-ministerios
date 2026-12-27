@@ -9,6 +9,7 @@ import {
 import type { Documento } from '../lib/tipos'
 import { Seletor } from './Seletor'
 import { avisar, confirmar } from '../lib/interacao'
+import { CampoData } from './Data'
 
 const COLUNAS_ITEM = 'id, orcamento_id, origem, equipamento_id, descricao, quantidade, valor_unit_centavos, prioridade, link, comprado'
 
@@ -53,7 +54,7 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
           <h2>Novo orçamento</h2>
           <div className="grade">
             <label>Projeto ou evento<input required minLength={2} maxLength={120} placeholder="Cantata de Natal" value={nome} onChange={e => setNome(e.target.value)} /></label>
-            <label>Data do evento (opcional)<input type="date" value={data} onChange={e => setData(e.target.value)} /></label>
+            <label>Data do evento (opcional)<CampoData value={data} onChange={e => setData(e.target.value)} /></label>
           </div>
           <div className="acoes"><button className="btn">Criar</button></div>
         </form>
@@ -168,7 +169,7 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
           <h2>Dados</h2>
           <div className="grade">
             <label>Nome<input required disabled={!editar} minLength={2} maxLength={120} value={nome} onChange={e => setNome(e.target.value)} /></label>
-            <label>Data<input type="date" disabled={!editar} value={data} onChange={e => setData(e.target.value)} /></label>
+            <label>Data<CampoData disabled={!editar} value={data} onChange={e => setData(e.target.value)} /></label>
             <label>Situação<Seletor disabled={!editar} value={status} onChange={e => setStatus(e.target.value as Orcamento['status'])}>
               {Object.entries(STATUS_ORCAMENTO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seletor></label>
           </div>

@@ -4,6 +4,7 @@ import { cliente } from '../lib/dados'
 import { dataHoraBR } from '../lib/formato'
 import type { Equipamento, Reserva } from '../lib/tipos'
 import { avisar, confirmar } from '../lib/interacao'
+import { CampoData } from './Data'
 
 function traduzir(m: string): string {
   if (/já está reservado|depois do início|no máximo 60|etiqueta/.test(m)) return m
@@ -58,8 +59,8 @@ export function ReservasEquipamento({ ctx, e }: { ctx: Contexto; e: Equipamento 
         <form className="envio" onSubmit={reservar}>
           <label>Evento ou motivo<input required minLength={2} maxLength={120} placeholder="Culto de domingo, Ensaio…" value={titulo} onChange={ev => setTitulo(ev.target.value)} /></label>
           <div className="grade">
-            <label>Início<input type="datetime-local" required value={inicio} onChange={ev => setInicio(ev.target.value)} /></label>
-            <label>Fim<input type="datetime-local" required value={fim} onChange={ev => setFim(ev.target.value)} /></label>
+            <label>Início<CampoData hora required value={inicio} onChange={ev => setInicio(ev.target.value)} /></label>
+            <label>Fim<CampoData hora required value={fim} onChange={ev => setFim(ev.target.value)} /></label>
           </div>
           {erro && <p className="erro" role="alert">{erro}</p>}
           <div className="acoes"><button className="btn" disabled={ocupado}>{ocupado ? 'Reservando…' : 'Reservar'}</button></div>

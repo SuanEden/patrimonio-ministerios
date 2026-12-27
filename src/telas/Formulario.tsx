@@ -1,11 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, useEffect } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { caminhoFoto, cliente, enviarFoto } from '../lib/dados'
 import { centavosParaTexto, CONSERVACAO, lerValor } from '../lib/formato'
 import { comprimirFoto } from '../lib/imagem'
 import type { Conservacao, Equipamento } from '../lib/tipos'
 import { Seletor } from './Seletor'
+import { marcarDigitado } from '../lib/guarda'
 import { avisar } from '../lib/interacao'
+import { CampoData } from './Data'
 
 type Campos = {
   tipo: 'patrimonio' | 'consumivel'; codigo: string; nome: string; categoria: string; marca: string; modelo: string
@@ -33,7 +35,8 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
   const [foto, setFoto] = useState<{ blob: Blob; url: string } | null>(null)
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
-  const set = <K extends keyof Campos>(k: K, v: Campos[K]) => setC(x => ({ ...x, [k]: v }))
+  const set = <K extends keyof Campos>(k: K, v: Campos[K]) => { marcarDigitado(true); setC(x => ({ ...x, [k]: v })) }
+  useEffect(() => () => marcarDigitado(false), [])
   const patrimonio = c.tipo === 'patrimonio'
   const temAnexos = !!editando && ctx.equipamentos.some(e => e.anexado_a === editando.id)
   const principais = ctx.equipamentos.filter(e => !e.anexado_a && e.id !== editando?.id)
@@ -54,6 +57,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
       const blob = await comprimirFoto(arquivo)
       if (foto) URL.revokeObjectURL(foto.url)
       setFoto({ blob, url: URL.createObjectURL(blob) })
+      marcarDigitado(true)
     } catch (e) {
       setErro((e as Error).message)
     }
@@ -111,6 +115,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     await ctx.recarregar()
     setSalvando(false)
     avisar('Salvo')
+    marcarDigitado(false)
     setVista({ t: 'detalhe', id })
   }
 
@@ -149,10 +154,10 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
         </label>
         <label>Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} /></label>
         <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
-        <label>Data da compra<input type="date" value={c.data_compra} onChange={e => set('data_compra', e.target.value)} /></label>
-        <label>Garantia válida até<input type="date" value={c.garantia_ate} onChange={e => set('garantia_ate', e.target.value)} /></label>
+        <label>Data da compra<CampoData value={c.data_compra} onChange={e => set('data_compra', e.target.value)} /></label>
+        <label>Garantia válida até<CampoData value={c.garantia_ate} onChange={e => set('garantia_ate', e.target.value)} /></label>
         {patrimonio && <label>Revisão periódica a cada (dias)<input inputMode="numeric" placeholder="ex.: 180" value={c.manutencao_cada_dias} onChange={e => set('manutencao_cada_dias', e.target.value)} /></label>}
-        {patrimonio && <label>Última manutenção<input type="date" value={c.ultima_manutencao} onChange={e => set('ultima_manutencao', e.target.value)} /></label>}
+        {patrimonio && <label>Última manutenção<CampoData value={c.ultima_manutencao} onChange={e => set('ultima_manutencao', e.target.value)} /></label>}
         <label>Anexar a um kit
           <Seletor value={c.anexado_a} disabled={temAnexos} onChange={e => set('anexado_a', e.target.value)}>
             <option value="">Não, é um item principal</option>

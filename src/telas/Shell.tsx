@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { APP_URL } from '../lib/app'
 import { Icone, type NomeIcone } from '../lib/icones'
+import { podeSair, temDigitado } from '../lib/guarda'
 import { escolherCor, trocarTema } from '../lib/movimento'
 import type { Contexto, Vista } from '../lib/contexto'
 import { carregarEmprestimos, carregarEquipamentos, carregarMembros, carregarReservas } from '../lib/dados'
@@ -44,6 +45,9 @@ const GRUPOS: { titulo: string; rotas: Rota[] }[] = [
   { titulo: 'Organização', rotas: ['orcamentos', 'inventario', 'etiquetas'] },
   { titulo: 'Gestão', rotas: ['relatorios', 'membros'] },
 ]
+
+const ORDEM: Rota[] = ['inicio', 'estoque', 'escanear', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'membros', 'importar', 'mais']
+const nivel = (r: Rota, v: Vista) => ORDEM.indexOf(r) * 10 + (r !== 'estoque' || v.t === 'lista' ? 0 : v.t === 'detalhe' ? 1 : 2)
 
 interface Pacote { equipamentos: Equipamento[]; membros: Membro[]; emprestimos: Emprestimo[]; reservas: Reserva[] }
 
@@ -99,8 +103,44 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
     vinculo: atual, equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar, ehAdmin: atual.papel === 'admin' && !offline,
   }), [atual, equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar])
 
-  const ir = useCallback((r: Rota) => { setRota(r); setAviso(''); if (r === 'estoque') setVista({ t: 'lista' }) }, [])
-  const abrir = useCallback((v: Vista) => { setRota('estoque'); setVista(v); setAviso('') }, [])
+  const [dir, setDir] = useState<'frente' | 'volta'>('frente')
+  const posicao = useRef({ rota, vista })
+  const peloVoltar = useRef(false)
+
+  const mostrar = useCallback((r: Rota, v: Vista) => {
+    setDir(nivel(r, v) >= nivel(posicao.current.rota, posicao.current.vista) ? 'frente' : 'volta')
+    setRota(r); setVista(v); setAviso('')
+  }, [])
+  const navegar = useCallback((r: Rota, v: Vista) => { void podeSair().then(sim => { if (sim) mostrar(r, v) }) }, [mostrar])
+  const ir = useCallback((r: Rota) => navegar(r, r === 'estoque' ? { t: 'lista' } : posicao.current.vista), [navegar])
+  const abrir = useCallback((v: Vista) => navegar('estoque', v), [navegar])
+
+  // Histórico do navegador: o "voltar" do Android volta uma tela em vez de sair do app.
+  useEffect(() => {
+    const antes = posicao.current
+    posicao.current = { rota, vista }
+    const veioDoVoltar = peloVoltar.current
+    peloVoltar.current = false
+    if (!history.state?.p) return history.replaceState({ p: { rota, vista } }, '')
+    if (veioDoVoltar || JSON.stringify(antes) === JSON.stringify({ rota, vista })) return
+    const saiuDoFormulario = antes.rota === 'estoque' && antes.vista.t === 'form'
+    history[saiuDoFormulario ? 'replaceState' : 'pushState']({ p: { rota, vista } }, '')
+  }, [rota, vista])
+  useEffect(() => {
+    const voltar = (e: PopStateEvent) => {
+      const p = e.state?.p as { rota: Rota; vista: Vista } | undefined
+      if (!p) return
+      const tinha = temDigitado()
+      void podeSair().then(sim => {
+        if (!sim) return history.pushState({ p: posicao.current }, '')
+        peloVoltar.current = true
+        mostrar(p.rota, p.vista)
+        if (tinha) history.replaceState({ p }, '')
+      })
+    }
+    addEventListener('popstate', voltar)
+    return () => removeEventListener('popstate', voltar)
+  }, [mostrar])
 
   const abrirCodigo = useCallback((codigo: string) => {
     const e = equipamentos.find(x => x.codigo === codigo)
@@ -168,9 +208,9 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         {erro && <p className="erro" role="alert">{erro} <button className="link" onClick={() => void recarregar()}>Tentar de novo</button></p>}
         {aviso && <p className="erro" role="alert">{aviso}</p>}
         {!carregado && !erro && <div className="esqueleto" role="status"><span className="so-leitor">Carregando estoque…</span><i /><i /><i /></div>}
-        <div className="tela" key={rota === 'estoque' ? `estoque-${vista.t}` : rota}>
+        <div className="tela" data-dir={dir} key={rota === 'estoque' ? `estoque-${vista.t}` : rota}>
         {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} />}
-        {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={setVista} />}
+        {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} />}
         {rota === 'membros' && <Membros ctx={ctx} />}
         <Suspense fallback={<p className="muted" role="status">Carregando…</p>}>
           {rota === 'escanear' && <Escanear siglaPadrao={atual.ministerio.sigla} aoLer={abrirCodigo} />}
@@ -194,6 +234,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
                 <button className="chip" onClick={() => escolherCor('indigo')}>Índigo</button>
                 <button className="chip" onClick={() => escolherCor('verde')}>Verde NEXO</button>
               </div></li>
+              <li className="rodape-info">{offline ? 'Sem conexão: mostrando a cópia do aparelho' : 'Salvo na nuvem'} · versão {__VERSAO__}</li>
               <li><button className="linha" onClick={() => void sair()}><span className="icone-caixa"><Icone nome="sair" /></span><strong>Sair</strong></button></li>
             </ul>
           </>

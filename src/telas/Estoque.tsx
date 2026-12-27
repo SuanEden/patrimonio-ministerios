@@ -3,6 +3,7 @@ import type { Contexto, Vista } from '../lib/contexto'
 import { combinaBusca, estadoGarantia, estoqueBaixo, moeda, SITUACAO } from '../lib/formato'
 import { Icone } from '../lib/icones'
 import { useComputador } from '../lib/movimento'
+import { Deslizar } from './Deslizar'
 import { Tabela } from './Tabela'
 import { Detalhe } from './Detalhe'
 import { Formulario } from './Formulario'
@@ -80,6 +81,9 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
       {computador ? lista.length > 0 && <Tabela itens={lista} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : <ul className="lista">
         {lista.map(e => (
           <li key={e.id}>
+            <Deslizar
+              direita={ctx.podeEditar ? { rotulo: 'Editar', fazer: () => setVista({ t: 'form', id: e.id }) } : undefined}
+              esquerda={ctx.podeEditar ? { rotulo: 'Movimentar', fazer: () => { setVista({ t: 'detalhe', id: e.id }); setTimeout(() => document.getElementById('h-mov')?.scrollIntoView({ behavior: 'smooth' }), 400) } } : undefined}>
             <button className="linha" onClick={() => setVista({ t: 'detalhe', id: e.id })}>
               <span className="icone-caixa"><Icone nome={e.tipo === 'patrimonio' ? 'estoque' : 'consumivel'} /></span>
               <span className="linha-corpo">
@@ -91,6 +95,7 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
                 <span className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} />{estoqueBaixo(e) && <span className="selo selo-aviso">Estoque baixo</span>}</span>
               </span>
             </button>
+            </Deslizar>
           </li>
         ))}
       </ul>}

@@ -3,6 +3,7 @@ import type { Contexto } from '../lib/contexto'
 import { cliente } from '../lib/dados'
 import { dataBR } from '../lib/formato'
 import type { ItemCatalogo, PedidoEmprestimo } from '../lib/tipos'
+import { CampoData } from './Data'
 
 const STATUS: Record<PedidoEmprestimo['status'], string> = { pendente: 'Aguardando resposta', aprovado: 'Emprestado', recusado: 'Recusado', devolvido: 'Devolvido', cancelado: 'Cancelado' }
 const traduz = (m: string) => /não está disponível|Sem permissão|não permitida|aberto/.test(m) ? (m.includes('aberto') ? 'Já existe um pedido em aberto para este equipamento.' : m) : 'Não foi possível concluir. Tente de novo.'
@@ -81,7 +82,7 @@ export function Emprestimos({ ctx }: { ctx: Contexto }) {
         <section className="card form-grande" aria-labelledby="h-cat">
           <h2 id="h-cat">Disponíveis em outros ministérios</h2>
           <div className="grade">
-            <label>Devolver até (opcional)<input type="date" value={prevista} onChange={e => setPrevista(e.target.value)} /></label>
+            <label>Devolver até (opcional)<CampoData value={prevista} onChange={e => setPrevista(e.target.value)} /></label>
             <label>Mensagem (opcional)<input maxLength={300} placeholder="Para o ensaio de sábado" value={mensagem} onChange={e => setMensagem(e.target.value)} /></label>
           </div>
           {catalogo.length === 0 && <p className="muted">Nenhum equipamento liberado por outros ministérios no momento. Só aparece quando você participa de mais de um ministério ou outro ministério compartilha com o seu.</p>}

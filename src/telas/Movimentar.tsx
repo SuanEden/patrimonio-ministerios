@@ -6,6 +6,7 @@ import { comprimirFoto } from '../lib/imagem'
 import type { Conservacao, Equipamento, TipoMovimentacao } from '../lib/tipos'
 import { Seletor } from './Seletor'
 import { avisar } from '../lib/interacao'
+import { CampoData } from './Data'
 
 interface Acao { tipo: TipoMovimentacao; rotulo: string }
 
@@ -94,7 +95,7 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
                   {ativos.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
                 </Seletor>
               </label>
-              <label>Devolução prevista (opcional)<input type="date" value={prevista} onChange={ev => setPrevista(ev.target.value)} /></label>
+              <label>Devolução prevista (opcional)<CampoData value={prevista} onChange={ev => setPrevista(ev.target.value)} /></label>
               {!consumivel && (
                 <label className="marcar">
                   <input type="checkbox" checked={termo} onChange={ev => setTermo(ev.target.checked)} />
