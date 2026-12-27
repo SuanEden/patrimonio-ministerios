@@ -16,7 +16,9 @@ import { Estoque } from './Estoque'
 import { Inicio } from './Inicio'
 import { Membros } from './Membros'
 import { Seletor } from './Seletor'
+import { Senha } from './Senha'
 
+const Ministerios = lazy(() => import('./Ministerios').then(m => ({ default: m.Ministerios })))
 const Escanear = lazy(() => import('./Escanear').then(m => ({ default: m.Escanear })))
 const Etiquetas = lazy(() => import('./Etiquetas').then(m => ({ default: m.Etiquetas })))
 const Inventarios = lazy(() => import('./Inventario').then(m => ({ default: m.Inventarios })))
@@ -27,34 +29,36 @@ const Completar = lazy(() => import('./Completar').then(m => ({ default: m.Compl
 const Importar = lazy(() => import('./Importar').then(m => ({ default: m.Importar })))
 const AgendaTela = lazy(() => import('./Reservas').then(m => ({ default: m.Agenda })))
 
-type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'completar' | 'mais'
+type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'completar' | 'ministerios' | 'mais'
 
 const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'inicio', rotulo: 'Início', barra: true },
   { id: 'estoque', rotulo: 'Estoque', barra: true },
   { id: 'escanear', rotulo: 'Escanear', barra: true },
-  { id: 'orcamentos', rotulo: 'Orçamentos', barra: true },
+  { id: 'membros', rotulo: 'Pessoas', barra: true },
+  { id: 'ministerios', rotulo: 'Ministérios', barra: false },
+  { id: 'orcamentos', rotulo: 'Orçamentos', barra: false },
   { id: 'etiquetas', rotulo: 'Etiquetas QR', barra: false },
   { id: 'inventario', rotulo: 'Inventário', barra: false },
   { id: 'agenda', rotulo: 'Reservas', barra: false },
   { id: 'emprestimos', rotulo: 'Empréstimos', barra: false },
   { id: 'relatorios', rotulo: 'Relatórios', barra: false },
-  { id: 'membros', rotulo: 'Membros', barra: false },
   { id: 'completar', rotulo: 'Completar cadastro', barra: false },
   { id: 'importar', rotulo: 'Importar planilha', barra: false },
   { id: 'mais', rotulo: 'Mais', barra: true },
 ]
 
-const PAPEL = { admin: 'administrador', editor: 'editor', leitor: 'leitor' }
+const PAPEL = { admin: 'Líder', editor: 'Liderado que edita', leitor: 'Liderado' }
 /** O que se usa todo dia fica solto; o resto, em pastas. O "Mais" do celular usa as mesmas pastas. */
 const PRINCIPAIS: Rota[] = ['inicio', 'estoque', 'escanear']
 const PASTAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
-  { titulo: 'Movimentação', icone: 'emprestimos', rotas: ['emprestimos', 'agenda'] },
-  { titulo: 'Organização', icone: 'completar', rotas: ['completar', 'inventario', 'etiquetas', 'importar'] },
-  { titulo: 'Gestão', icone: 'relatorios', rotas: ['orcamentos', 'relatorios', 'membros'] },
+  { titulo: 'Equipamentos', icone: 'estoque', rotas: ['emprestimos', 'agenda', 'inventario', 'etiquetas', 'completar', 'importar'] },
+  { titulo: 'Pessoas', icone: 'membros', rotas: ['membros', 'ministerios'] },
+  { titulo: 'Dinheiro', icone: 'orcamentos', rotas: ['orcamentos'] },
+  { titulo: 'Análises', icone: 'relatorios', rotas: ['relatorios'] },
 ]
 
-const ORDEM: Rota[] = ['inicio', 'estoque', 'escanear', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'membros', 'importar', 'completar', 'mais']
+const ORDEM: Rota[] = ['ministerios', 'inicio', 'estoque', 'escanear', 'membros', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'importar', 'completar', 'mais']
 const nivel = (r: Rota, v: Vista) => ORDEM.indexOf(r) * 10 + (r !== 'estoque' || v.t === 'lista' ? 0 : v.t === 'detalhe' ? 1 : 2)
 
 interface Pacote { equipamentos: Equipamento[]; membros: Membro[]; emprestimos: Emprestimo[]; reservas: Reserva[] }
@@ -64,10 +68,12 @@ function codigoDoLink(sigla: string): string | null {
   return lerEtiqueta(window.location.href, { appUrl: APP_URL, siglaPadrao: sigla })
 }
 
-export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
-  const [rota, setRota] = useState<Rota>('inicio')
+export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () => Promise<void> }) {
+  const pastor = !!vinculos[0].pastor
+  const [rota, setRota] = useState<Rota>(() => (pastor && !new URLSearchParams(window.location.search).size ? 'ministerios' : 'inicio'))
   const [vista, setVista] = useState<Vista>({ t: 'lista' })
-  const [atual, setAtual] = useState(vinculos[0])
+  const [atualId, setAtualId] = useState(vinculos[0].ministerio.id)
+  const atual = vinculos.find(v => v.ministerio.id === atualId) ?? vinculos[0]
   const [equipamentos, setEquipamentos] = useState<Equipamento[]>([])
   const [membros, setMembros] = useState<Membro[]>([])
   const [emprestimos, setEmprestimos] = useState<Emprestimo[]>([])
@@ -171,12 +177,14 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
     abrirCodigo(codigo)
   }, [carregado, abrirCodigo])
 
+  const trocar = (id: string) => { if (id !== atual.ministerio.id) { setAtualId(id); setCarregado(false); setVista({ t: 'lista' }) } }
+  const cargo = atual.pastor ? 'Pastor' : PAPEL[atual.papel]
   const eu = membros.find(m => m.id === atual.membroId)
   const inicial = (eu?.nome ?? atual.ministerio.nome).charAt(0).toUpperCase()
   const titulo = ROTAS.find(r => r.id === rota)?.rotulo ?? ''
-  const noBarra = ['inicio', 'estoque', 'escanear', 'orcamentos', 'mais']
+  const noBarra = ['inicio', 'estoque', 'escanear', 'membros', 'mais']
   const rotulo = (id: Rota) => ROTAS.find(r => r.id === id)!.rotulo
-  const permitidas = (ids: Rota[]) => ids.filter(id => id !== 'importar' || ctx.ehAdmin)
+  const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor))
   const itemLateral = (id: Rota) => (
     <button key={id} aria-current={rota === id ? 'page' : undefined} onClick={() => ir(id)}>
       <Icone nome={id as NomeIcone} tamanho={19} />{rotulo(id)}
@@ -188,7 +196,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         <Marca />
         <strong className="marca"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />Patrimônio</strong>
         {vinculos.length > 1 ? (
-          <Seletor aria-label="Ministério" value={atual.ministerio.id} onChange={e => { setAtual(vinculos.find(v => v.ministerio.id === e.target.value)!); setCarregado(false); setVista({ t: 'lista' }) }}>
+          <Seletor aria-label="Ministério" value={atual.ministerio.id} onChange={e => trocar(e.target.value)}>
             {vinculos.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
           </Seletor>
         ) : <span className="muted">{atual.ministerio.nome}</span>}
@@ -209,7 +217,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
           <button aria-current={rota === 'mais' ? 'page' : undefined} onClick={() => ir('mais')}><Icone nome="mais" tamanho={19} />Mais</button>
           <div className="usuario">
             <span className="avatar" aria-hidden="true">{inicial}</span>
-            <span><strong>{eu?.nome ?? 'Você'}</strong><small>{PAPEL[atual.papel]}</small></span>
+            <span><strong>{eu?.nome ?? 'Você'}</strong><small>{cargo}</small></span>
             <button aria-label="Sair" title="Sair" onClick={() => void sair()}><Icone nome="sair" tamanho={18} /></button>
           </div>
         </div>
@@ -218,7 +226,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
       <main className="conteudo" data-rota={rota}>
         <div className="topo no-print">
           <div className="cabeca">
-            <div><small>Ministério · {PAPEL[atual.papel]}</small><strong>{atual.ministerio.nome}</strong></div>
+            <div><small>Ministério · {cargo}</small><strong>{atual.ministerio.nome}</strong></div>
             <span className="avatar" aria-hidden="true">{inicial}</span>
           </div>
           <BuscaGlobal itens={equipamentos} aoEscolher={id => abrir({ t: 'detalhe', id })} />
@@ -227,6 +235,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
             {podeEditar && <button className="btn" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" tamanho={18} />Novo equipamento</button>}
           </div>
         </div>
+        {pastor && rota === 'inicio' && <button className="link voltar-ministerios" onClick={() => ir('ministerios')}>‹ Todos os ministérios</button>}
         {offline && <p className="aviso no-print" role="status">Sem conexão: mostrando a cópia de {new Date(offlineDesde!).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}. Só consulta; para alterar, volte a ficar online.</p>}
         {erro && <p className="erro" role="alert">{erro} <button className="link" onClick={() => void recarregar()}>Tentar de novo</button></p>}
         {aviso && <p className="erro" role="alert">{aviso}</p>}
@@ -237,6 +246,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         {rota === 'completar' && <Completar ctx={ctx} abrir={abrir} />}
         {rota === 'membros' && <Membros ctx={ctx} />}
         <Suspense fallback={<p className="muted" role="status">Carregando…</p>}>
+          {rota === 'ministerios' && pastor && <Ministerios vinculos={vinculos} meuNome={eu?.nome ?? 'Pastor'} aoMudar={aoMudar} abrir={id => { trocar(id); mostrar('inicio', { t: 'lista' }) }} />}
           {rota === 'escanear' && <Escanear siglaPadrao={atual.ministerio.sigla} aoLer={abrirCodigo} />}
           {rota === 'etiquetas' && <Etiquetas ctx={ctx} />}
           {rota === 'inventario' && !offline && <Inventarios ctx={ctx} />}
@@ -250,7 +260,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         {rota === 'mais' && (
           <>
             <h1>Mais</h1>
-            {PASTAS.map(p => (
+            {PASTAS.filter(p => permitidas(p.rotas).some(id => !noBarra.includes(id))).map(p => (
               <section key={p.titulo} aria-label={p.titulo}>
                 <h2 className="secao-titulo menu-grupo">{p.titulo}</h2>
                 <ul className="menu-blocos">{permitidas(p.rotas).filter(id => !noBarra.includes(id)).map(id => <li key={id}><button className="linha" onClick={() => ir(id)}>
@@ -264,6 +274,8 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
               <button className="chip" onClick={() => escolherCor('verde')}>Verde NEXO</button>
               <button className="chip" onClick={alternarLetra}>Letra grande</button>
             </div></div>
+            <h2 className="secao-titulo menu-grupo">Minha senha</h2>
+            <Senha />
             <ul className="lista">
               {instalar && <li><button className="linha" onClick={instalar}><span className="icone-caixa"><Icone nome="importar" /></span><strong>Instalar o app neste aparelho</strong></button></li>}
               <li><button className="linha" onClick={() => void sair()}><span className="icone-caixa"><Icone nome="sair" /></span><strong>Sair</strong></button></li>

@@ -4,6 +4,9 @@ import { supabase } from '../lib/supabase'
 
 export function Entrar() {
   const [email, setEmail] = useState('')
+  const [senha, setSenha] = useState('')
+  const [porLink, setPorLink] = useState(() => !!erroDoLink(window.location.hash))
+  const [entrando, setEntrando] = useState(false)
   const [estado, setEstado] = useState<'livre' | 'enviando' | 'enviado'>('livre')
   const [erro, setErro] = useState(() => erroDoLink(window.location.hash))
   const [colado, setColado] = useState('')
@@ -28,6 +31,15 @@ export function Entrar() {
   async function enviar(e: FormEvent) {
     e.preventDefault()
     if (!supabase) return
+    if (!porLink) {
+      setErro(''); setEntrando(true)
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha })
+      if (error) {
+        setErro(/invalid/i.test(error.message) ? 'E-mail ou senha não conferem. Se ainda não criou senha, use o link por e-mail.' : 'Não foi possível entrar. Verifique a conexão.')
+        setEntrando(false)
+      }
+      return
+    }
     setErro('')
     setEstado('enviando')
     const { error } = await supabase.auth.signInWithOtp({
@@ -46,11 +58,17 @@ export function Entrar() {
       <form className="form card" onSubmit={enviar}>
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={48} height={48} />
         <h1>Patrimônio</h1>
-        <p className="muted">Entre com o e-mail cadastrado pelo líder do seu ministério. Enviaremos um link de acesso.</p>
+        <p className="muted">{porLink ? 'Enviaremos um link de acesso para o e-mail cadastrado. Depois de entrar, crie sua senha em Mais.' : 'Entre com o e-mail cadastrado pelo líder do seu ministério.'}</p>
         <label>
           E-mail
           <input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
         </label>
+        {!porLink ? <>
+          <label>Senha<input type="password" required autoComplete="current-password" value={senha} onChange={e => setSenha(e.target.value)} /></label>
+          {erro && <p className="erro" role="alert">{erro}</p>}
+          <button className="btn" disabled={entrando}>{entrando ? 'Entrando…' : 'Entrar'}</button>
+          <button type="button" className="link" onClick={() => { setErro(''); setPorLink(true) }}>Primeiro acesso ou esqueci a senha</button>
+        </> : <>
         {erro && <p className="erro" role="alert">{erro}</p>}
         {estado === 'enviado' ? (
           <p className="ok" role="status">Link enviado. No celular: segure o dedo no link do e-mail, toque em “Copiar link” e cole abaixo.</p>
@@ -69,6 +87,8 @@ export function Entrar() {
             {conferindo ? 'Entrando…' : 'Entrar com o link'}
           </button>
         </details>
+          <button type="button" className="link" onClick={() => { setErro(''); setPorLink(false) }}>Voltar para entrar com senha</button>
+        </>}
       </form>
     </main>
   )

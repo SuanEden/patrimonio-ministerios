@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Grupos } from './Grupos'
 import { Painel } from './Painel'
+import { OutrosMinisterios, Pedidos } from './Acessos'
 import type { Contexto, Vista } from '../lib/contexto'
 import { dataBR, emAtraso, estadoGarantia, estadoManutencao, estoqueBaixo, moeda } from '../lib/formato'
 import { incompletos } from '../lib/completar'
@@ -52,6 +53,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
   return (
     <>
       <h1 className="so-leitor">Início</h1>
+      {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
       {computador && <div className="indicadores">
         {([['Itens cadastrados', todos.length, 'estoque'], ['Disponíveis', disponiveis, 'certo'], ['Em uso', emUso, 'emprestimos'], ['Em manutenção', manutencao, 'inventario']] as const).map(([rotulo, n, icone]) => (
           <button key={rotulo} className="card" onClick={() => ir('estoque')}><span className="icone-caixa"><Icone nome={icone} /></span><span><strong>{n}</strong><span className="muted">{rotulo}</span></span></button>
@@ -100,6 +102,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
       </section>}
       </div>
       {todos.length > 0 && <><Grupos itens={todos} abrir={abrir} completar={ctx.podeEditar ? () => ir('completar') : undefined} />{computador && <Painel ctx={ctx} abrir={abrir} />}</>}
+      {!ctx.vinculo.pastor && !ctx.offline && <OutrosMinisterios />}
       {todos.length === 0 && ctx.podeEditar && <div className="card"><p>Comece cadastrando seu primeiro equipamento.</p>
         <button className="btn" onClick={() => abrir({ t: 'form' })}>Cadastrar equipamento</button></div>}
     </>

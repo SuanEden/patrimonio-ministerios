@@ -28,7 +28,7 @@ export function ReservasEquipamento({ ctx, e }: { ctx: Contexto; e: Equipamento 
     setOcupado(true)
     const { error } = await cliente().from('reservas').insert({
       ministerio_id: ctx.vinculo.ministerio.id, equipamento_id: e.id, titulo: titulo.trim(),
-      inicio: new Date(inicio).toISOString(), fim: new Date(fim).toISOString(), membro_id: ctx.vinculo.membroId,
+      inicio: new Date(inicio).toISOString(), fim: new Date(fim).toISOString(), membro_id: ctx.vinculo.membroId || null,
     })
     setOcupado(false)
     if (error) return setErro(traduzir(error.message))

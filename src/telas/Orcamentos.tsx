@@ -36,7 +36,7 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
   async function criar(ev: FormEvent) {
     ev.preventDefault()
     const { data: novo, error } = await cliente().from('orcamentos')
-      .insert({ ministerio_id: m, nome: nome.trim(), data_projeto: data || null, responsavel_id: ctx.vinculo.membroId }).select('id').single()
+      .insert({ ministerio_id: m, nome: nome.trim(), data_projeto: data || null, responsavel_id: ctx.vinculo.membroId || null }).select('id').single()
     if (error) return setErro('Não foi possível criar o orçamento.')
     setNome(''); setData('')
     await carregar()

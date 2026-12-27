@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 
 export function CriarMinisterio({ aoCriar }: { aoCriar: () => void }) {
@@ -7,6 +7,8 @@ export function CriarMinisterio({ aoCriar }: { aoCriar: () => void }) {
   const [seuNome, setSeuNome] = useState('')
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
+  const [pode, setPode] = useState(true)
+  useEffect(() => { void supabase?.rpc('pode_criar_ministerio').then(r => setPode(r.data !== false)) }, [])
 
   async function criar(e: FormEvent) {
     e.preventDefault()
@@ -18,6 +20,17 @@ export function CriarMinisterio({ aoCriar }: { aoCriar: () => void }) {
     if (error) setErro(error.message.includes('duplicate') ? 'Essa sigla já está em uso.' : 'Não foi possível criar o ministério.')
     else aoCriar()
   }
+
+  if (!pode) return (
+    <main className="centro">
+      <div className="form card">
+        <h1>Sem ministério ainda</h1>
+        <p className="muted">Sua conta entrou, mas não está em nenhum ministério. Peça ao líder para cadastrar este mesmo e-mail.</p>
+        <button className="btn" onClick={() => aoCriar()}>Já fui cadastrado</button>
+        <button className="btn btn-sec" onClick={() => void supabase?.auth.signOut()}>Sair</button>
+      </div>
+    </main>
+  )
 
   return (
     <main className="centro">

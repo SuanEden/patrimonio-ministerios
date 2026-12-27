@@ -11,6 +11,7 @@ export interface Vinculo {
   ministerio: Ministerio
   papel: Papel
   membroId: string
+  pastor?: boolean
 }
 
 export type Conservacao = 'novo' | 'bom' | 'regular' | 'danificado' | 'nao_informado'

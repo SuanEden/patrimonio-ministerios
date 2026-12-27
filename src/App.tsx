@@ -7,6 +7,7 @@ import { Abertura } from './telas/Abertura'
 import { Entrar } from './telas/Entrar'
 import { CriarMinisterio } from './telas/CriarMinisterio'
 import { Shell } from './telas/Shell'
+import { Senha } from './telas/Senha'
 
 type Linha = { id: string; papel: Papel; ministerios: Ministerio | null }
 
@@ -31,6 +32,8 @@ export default function App() {
       if (copia?.dados.length) return setVinculos(copia.dados)
     }
     await supabase.rpc('aceitar_convites')
+    // Se o banco ainda não foi atualizado, a função não existe e ninguém é tratado como pastor.
+    const pastor = (await supabase.rpc('e_pastor')).data === true
     const { data, error } = await supabase
       .from('membros')
       .select('id, papel, ministerios(id, nome, sigla, cor)')
@@ -41,7 +44,12 @@ export default function App() {
       if (copia?.dados.length) return setVinculos(copia.dados)
       return setErro('Não foi possível carregar seus ministérios. Verifique a conexão e tente de novo.')
     }
-    const lista = (data as unknown as Linha[]).filter(l => l.ministerios).map(l => ({ membroId: l.id, papel: l.papel, ministerio: l.ministerios! }))
+    let lista: Vinculo[] = (data as unknown as Linha[]).filter(l => l.ministerios).map(l => ({ membroId: l.id, papel: l.papel, ministerio: l.ministerios! }))
+    if (pastor) {
+      const todos = await supabase.from('ministerios').select('id, nome, sigla, cor').order('nome')
+      if (todos.error) return setErro('Não foi possível carregar os ministérios. Verifique a conexão e tente de novo.')
+      lista = (todos.data as Ministerio[]).map(m => ({ membroId: lista.find(v => v.ministerio.id === m.id)?.membroId ?? '', papel: 'admin', pastor: true, ministerio: m }))
+    }
     salvarCopia(chave, lista)
     setVinculos(lista)
   }, [sessao])
@@ -54,8 +62,12 @@ export default function App() {
   }
   if (sessao === undefined) return <Abertura texto="Carregando…" />
   if (!sessao) return <Entrar />
+  // Senha dada pelo líder: a pessoa cria a própria antes de usar.
+  if (sessao.user.user_metadata?.senha_provisoria && navigator.onLine) return (
+    <main className="centro"><div className="form"><h1>Crie sua senha</h1><p className="muted">A senha que você usou é provisória. Escolha uma só sua.</p><Senha /></div></main>
+  )
   if (erro) return <main className="centro"><div className="card form"><p className="erro" role="alert">{erro}</p><button className="btn" onClick={carregar}>Tentar de novo</button></div></main>
   if (!vinculos) return <Abertura texto="Carregando ministérios…" />
   if (vinculos.length === 0) return <CriarMinisterio aoCriar={carregar} />
-  return <Shell vinculos={vinculos} />
+  return <Shell vinculos={vinculos} aoMudar={carregar} />
 }

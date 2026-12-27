@@ -9,6 +9,8 @@ const CAMINHOS = {
   agenda: 'M4 5.5h16V21H4zM4 10h16M8 3v5M16 3v5',
   emprestimos: 'M4 8h14l-4-4M20 16H6l4 4',
   relatorios: 'M4 20h16M7 20v-7M12 20V5M17 20v-10',
+  ministerios: 'M4 21V9l8-6 8 6v12M9 21v-6h6v6',
+  cadeado: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3',
   membros: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 010 6.5M18 15c2 .7 3.2 2.4 3.5 5',
   importar: 'M12 3v11M8 10l4 4 4-4M4 17v3h16v-3',
   tema: 'M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z',

@@ -56,3 +56,12 @@
 .lateral .pasta-titulo[aria-expanded='true'] > .svg:last-child { rotate: 180deg; }
 .lateral .pasta-titulo.ativa { color: #fff; }
 .pasta-itens { display: grid; gap: 2px; margin-left: 21px; padding-left: 8px; border-left: 1px solid rgba(255, 255, 255, .16); animation: chega .25s var(--ease); }
+
+/* cargos e ministérios */
+.voltar-ministerios { display: inline-block; min-height: 32px; }
+.icone-caixa.sigla { font-weight: 800; font-size: 14px; }
+.linha-com-acao { display: grid; gap: 4px; }
+.linha-com-acao .apagar { justify-self: end; border: 0; background: none; color: var(--muted); text-decoration: underline; min-height: 36px; cursor: pointer; }
+.itens-liberados { list-style: none; margin: 6px 0 0; display: grid; gap: 10px; }
+.itens-liberados li { display: grid; }
+.linha-com-acao .linha > .svg:last-child { rotate: -90deg; }

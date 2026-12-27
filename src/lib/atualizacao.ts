@@ -2,9 +2,9 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Logo novo e telas mais organizadas',
-  'Estoque com uma busca só e filtros num botão',
-  'Cadastro pede primeiro o essencial',
+  'Cargos: pastor, líder e liderado',
+  'Entrada com e-mail e senha',
+  'Menu organizado em pastas',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
