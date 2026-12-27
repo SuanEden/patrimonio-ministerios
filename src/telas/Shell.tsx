@@ -117,6 +117,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
   const mostrar = useCallback((r: Rota, v: Vista) => {
     setDir(nivel(r, v) >= nivel(posicao.current.rota, posicao.current.vista) ? 'frente' : 'volta')
     setRota(r); setVista(v); setAviso('')
+    window.scrollTo(0, 0) // tela nova começa do topo
   }, [])
   const navegar = useCallback((r: Rota, v: Vista) => { void podeSair().then(sim => { if (sim) mostrar(r, v) }) }, [mostrar])
   const ir = useCallback((r: Rota) => navegar(r, r === 'estoque' ? { t: 'lista' } : posicao.current.vista), [navegar])
