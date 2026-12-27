@@ -41,14 +41,17 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'relatorios', rotulo: 'Relatórios', barra: false },
   { id: 'membros', rotulo: 'Membros', barra: false },
   { id: 'completar', rotulo: 'Completar cadastro', barra: false },
+  { id: 'importar', rotulo: 'Importar planilha', barra: false },
   { id: 'mais', rotulo: 'Mais', barra: true },
 ]
 
 const PAPEL = { admin: 'administrador', editor: 'editor', leitor: 'leitor' }
-const GRUPOS: { titulo: string; rotas: Rota[] }[] = [
-  { titulo: 'Dia a dia', rotas: ['inicio', 'estoque', 'escanear', 'emprestimos', 'agenda'] },
-  { titulo: 'Organização', rotas: ['completar', 'orcamentos', 'inventario', 'etiquetas'] },
-  { titulo: 'Gestão', rotas: ['relatorios', 'membros'] },
+/** O que se usa todo dia fica solto; o resto, em pastas. O "Mais" do celular usa as mesmas pastas. */
+const PRINCIPAIS: Rota[] = ['inicio', 'estoque', 'escanear']
+const PASTAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
+  { titulo: 'Movimentação', icone: 'emprestimos', rotas: ['emprestimos', 'agenda'] },
+  { titulo: 'Organização', icone: 'completar', rotas: ['completar', 'inventario', 'etiquetas', 'importar'] },
+  { titulo: 'Gestão', icone: 'relatorios', rotas: ['orcamentos', 'relatorios', 'membros'] },
 ]
 
 const ORDEM: Rota[] = ['inicio', 'estoque', 'escanear', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'membros', 'importar', 'completar', 'mais']
@@ -70,6 +73,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
   const [emprestimos, setEmprestimos] = useState<Emprestimo[]>([])
   const [reservas, setReservas] = useState<Reserva[]>([])
   const [carregado, setCarregado] = useState(false)
+  const [pastas, setPastas] = useState<Record<string, boolean>>({})
   const [offlineDesde, setOfflineDesde] = useState<string | null>(null)
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
@@ -171,6 +175,13 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
   const inicial = (eu?.nome ?? atual.ministerio.nome).charAt(0).toUpperCase()
   const titulo = ROTAS.find(r => r.id === rota)?.rotulo ?? ''
   const noBarra = ['inicio', 'estoque', 'escanear', 'orcamentos', 'mais']
+  const rotulo = (id: Rota) => ROTAS.find(r => r.id === id)!.rotulo
+  const permitidas = (ids: Rota[]) => ids.filter(id => id !== 'importar' || ctx.ehAdmin)
+  const itemLateral = (id: Rota) => (
+    <button key={id} aria-current={rota === id ? 'page' : undefined} onClick={() => ir(id)}>
+      <Icone nome={id as NomeIcone} tamanho={19} />{rotulo(id)}
+    </button>
+  )
   return (
     <div className="shell">
       <nav className="lateral" aria-label="Navegação principal">
@@ -181,16 +192,19 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
             {vinculos.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
           </Seletor>
         ) : <span className="muted">{atual.ministerio.nome}</span>}
-        {GRUPOS.map(g => (
-          <div key={g.titulo} className="grupo">
-            <span className="grupo-titulo">{g.titulo}</span>
-            {g.rotas.map(id => ROTAS.find(r => r.id === id)!).map(r => (
-              <button key={r.id} aria-current={rota === r.id ? 'page' : undefined} onClick={() => ir(r.id)}>
-                <Icone nome={r.id as NomeIcone} tamanho={19} />{r.rotulo}
+        <div className="grupo">{PRINCIPAIS.map(id => itemLateral(id))}</div>
+        {PASTAS.map(p => {
+          const tem = p.rotas.includes(rota)
+          const aberta = pastas[p.titulo] ?? tem // a pasta da tela atual já vem aberta
+          return (
+            <div key={p.titulo} className="pasta">
+              <button className={tem ? 'pasta-titulo ativa' : 'pasta-titulo'} aria-expanded={aberta} onClick={() => setPastas({ [p.titulo]: !aberta })}>
+                <Icone nome={p.icone} tamanho={19} />{p.titulo}<Icone nome="abrir" tamanho={16} />
               </button>
-            ))}
-          </div>
-        ))}
+              {aberta && <div className="pasta-itens">{permitidas(p.rotas).map(id => itemLateral(id))}</div>}
+            </div>
+          )
+        })}
         <div className="rodape">
           <button aria-current={rota === 'mais' ? 'page' : undefined} onClick={() => ir('mais')}><Icone nome="mais" tamanho={19} />Mais</button>
           <div className="usuario">
@@ -236,11 +250,11 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         {rota === 'mais' && (
           <>
             <h1>Mais</h1>
-            {GRUPOS.map(g => ({ ...g, rotas: [...g.rotas.filter(id => !noBarra.includes(id)), ...(g.titulo === 'Organização' && ctx.ehAdmin ? ['importar' as const] : [])] })).map(g => (
-              <section key={g.titulo} aria-label={g.titulo}>
-                <h2 className="secao-titulo menu-grupo">{g.titulo}</h2>
-                <ul className="menu-blocos">{g.rotas.map(id => <li key={id}><button className="linha" onClick={() => ir(id)}>
-                  <span className="icone-caixa"><Icone nome={id as NomeIcone} /></span><strong>{id === 'importar' ? 'Importar planilha' : ROTAS.find(r => r.id === id)!.rotulo}</strong></button></li>)}</ul>
+            {PASTAS.map(p => (
+              <section key={p.titulo} aria-label={p.titulo}>
+                <h2 className="secao-titulo menu-grupo">{p.titulo}</h2>
+                <ul className="menu-blocos">{permitidas(p.rotas).filter(id => !noBarra.includes(id)).map(id => <li key={id}><button className="linha" onClick={() => ir(id)}>
+                  <span className="icone-caixa"><Icone nome={id as NomeIcone} /></span><strong>{rotulo(id)}</strong></button></li>)}</ul>
               </section>
             ))}
             <h2 className="secao-titulo menu-grupo">Aparência</h2>

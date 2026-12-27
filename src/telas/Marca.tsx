@@ -17,7 +17,7 @@ export function Marca() {
     }
     por()
     const mudou = new MutationObserver(por)
-    mudou.observe(grupo, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed'] })
+    mudou.observe(grupo, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed', 'aria-expanded'] })
     const tamanho = typeof ResizeObserver === 'function' ? new ResizeObserver(por) : undefined
     tamanho?.observe(grupo)
     return () => { mudou.disconnect(); tamanho?.disconnect() }
