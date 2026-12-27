@@ -10,6 +10,7 @@ import type { Documento } from '../lib/tipos'
 import { Seletor } from './Seletor'
 import { avisar, confirmar } from '../lib/interacao'
 import { CampoData } from './Data'
+import { ImportarOrcamento } from './ImportarOrcamento'
 
 const COLUNAS_ITEM = 'id, orcamento_id, origem, equipamento_id, descricao, quantidade, valor_unit_centavos, prioridade, link, comprado, grupo, ordem'
 
@@ -24,10 +25,13 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
 
   const carregar = useCallback(async () => {
     const c = cliente()
-    const [o, i] = await Promise.all([
+    const [o, comGrupo] = await Promise.all([
       c.from('orcamentos').select('id, nome, data_projeto, responsavel_id, status, observacoes').eq('ministerio_id', m).order('criado_em', { ascending: false }).limit(200),
       c.from('orcamento_itens').select(COLUNAS_ITEM).eq('ministerio_id', m).limit(5000),
     ])
+    // Banco sem a coluna de pasta: carrega sem ela.
+    let i: { data: unknown; error: unknown } = comGrupo
+    if (i.error) i = await c.from('orcamento_itens').select(COLUNAS_ITEM.replace(', grupo', '')).eq('ministerio_id', m).limit(5000)
     if (o.error || i.error) return setErro('Não foi possível carregar os orçamentos.')
     setOrcs(o.data as unknown as Orcamento[]); setItens(i.data as unknown as ItemOrcamento[]); setErro('')
   }, [m])
@@ -59,6 +63,7 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
           <div className="acoes"><button className="btn">Criar</button></div>
         </form>
       )}
+      {ctx.podeEditar && orcs && <ImportarOrcamento ministerioId={m} nomes={orcs.map(o => o.nome)} aoImportar={async id => { await carregar(); setAberto(id) }} />}
       {orcs?.length === 0 && <div className="card"><p className="muted">Nenhum orçamento ainda.</p></div>}
       <ul className="lista">{orcs?.map(o => {
         const t = totais(itens.filter(i => i.orcamento_id === o.id))
@@ -122,7 +127,7 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
     await op(() => c().from('orcamento_itens').insert({
       orcamento_id: o.id, ministerio_id: ctx.vinculo.ministerio.id, origem: novo.origem, equipamento_id, descricao, quantidade: qtd,
       valor_unit_centavos: valor ?? 0, prioridade: novo.prioridade, link: novo.link || null,
-      grupo: novo.grupo.trim() || null, ordem: 1 + Math.max(0, ...itens.map(i => i.ordem ?? 0)),
+      ...(novo.grupo.trim() ? { grupo: novo.grupo.trim() } : {}), ordem: 1 + Math.max(0, ...itens.map(i => i.ordem ?? 0)),
     }))
     setNovo({ ...novo, equipamento: '', descricao: '', qtd: '1', valor: '', link: '' })
   }

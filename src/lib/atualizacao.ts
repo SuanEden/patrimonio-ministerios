@@ -2,7 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Orçamentos separados em pastas',
+  'Orçamentos separados em pastas e importação por CSV',
   'Mensagem do WhatsApp com pastas e links',
 ]
 
