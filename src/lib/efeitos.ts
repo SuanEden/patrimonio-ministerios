@@ -37,3 +37,19 @@ export function notarNovos(escopo: string, ids: string[]) {
   if (!antes) return
   for (const id of ids) if (!antes.has(id)) { recentes.add(id); setTimeout(() => recentes.delete(id), 4000) }
 }
+
+/** Onda no ponto tocado, em botões e itens. */
+window.addEventListener('pointerdown', e => {
+  const alvo = (e.target as Element).closest?.<HTMLElement>('.btn, .acao, .chip, .linha, .bloco, .situacoes button, .barra button')
+  if (!alvo || (alvo as HTMLButtonElement).disabled || semMovimento()) return
+  const r = alvo.getBoundingClientRect(), lado = Math.max(r.width, r.height) * 2.2
+  const onda = document.createElement('span')
+  onda.className = 'onda'
+  onda.setAttribute('aria-hidden', 'true')
+  onda.style.cssText = `width:${lado}px;height:${lado}px;left:${e.clientX - r.left - lado / 2}px;top:${e.clientY - r.top - lado / 2}px`
+  const caixa = document.createElement('span')
+  caixa.className = 'onda-caixa'
+  caixa.append(onda)
+  alvo.append(caixa)
+  setTimeout(() => caixa.remove(), 550)
+}, { passive: true })

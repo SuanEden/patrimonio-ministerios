@@ -97,6 +97,12 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
               {emprestimo.devolucao_prevista && ` · devolução prevista ${dataBR(emprestimo.devolucao_prevista.slice(0, 10))}${emAtraso(emprestimo.devolucao_prevista) ? ' (em atraso)' : ''}`}
             </p>
           )}
+        </div>
+      </div>
+
+      <Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} />
+      <div className="card">
+        <div>
           <dl className="dados">{linhas.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={k === 'Valor' ? 'valor' : undefined}>{v}</dd></div>)}</dl>
           {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
           {e.observacoes && <p>{e.observacoes}</p>}
@@ -108,7 +114,6 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
         </div>
       </div>
 
-      <Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} />
       <ReservasEquipamento ctx={ctx} e={e} />
 
       {(kit || anexos.length > 0) && (

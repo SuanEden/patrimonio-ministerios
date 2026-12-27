@@ -13,6 +13,6 @@ export interface Contexto {
 }
 
 export type Vista =
-  | { t: 'lista' }
+  | { t: 'lista'; categoria?: string; local?: string; situacao?: string }
   | { t: 'detalhe'; id: string }
   | { t: 'form'; id?: string; codigo?: string; anexarA?: string }

@@ -23,6 +23,9 @@ export function acoesDisponiveis(e: Equipamento): Acao[] {
   return []
 }
 
+/** Data local daqui a n dias, no formato do campo. */
+const daqui = (n: number) => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA')
+
 const MENSAGENS_DO_BANCO = /^(O equipamento|É preciso|Quantidade|Item|Entrada|Manutenção)/
 
 export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipamento; aoRegistrar: () => void }) {
@@ -98,6 +101,11 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
                 </Seletor>
               </label>
               <label>Devolução prevista (opcional)<CampoData value={prevista} onChange={ev => setPrevista(ev.target.value)} /></label>
+              <div className="chips" role="group" aria-label="Atalhos de data">
+                {([['Hoje', 0], ['Amanhã', 1], ['Em 1 semana', 7]] as const).map(([r, n]) => (
+                  <button type="button" key={r} className="chip" aria-pressed={prevista === daqui(n)} onClick={() => setPrevista(daqui(n))}>{r}</button>
+                ))}
+              </div>
               {!consumivel && (
                 <label className="marcar">
                   <input type="checkbox" checked={termo} onChange={ev => setTermo(ev.target.checked)} />

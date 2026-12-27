@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
-import { falta, incompletos, mudancas, type Falta, type Rascunho } from '../lib/completar'
+import { CATEGORIAS, falta, incompletos, mudancas, sugerirCategoria, type Falta, type Rascunho } from '../lib/completar'
 import { cliente, enviarFoto } from '../lib/dados'
 import { marcarDigitado } from '../lib/guarda'
 import { Icone } from '../lib/icones'
@@ -20,7 +20,12 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
   const lista = filtro === 'tudo' ? pendentes : pendentes.filter(e => falta(e, filtro))
   const locais = [...new Set(ctx.equipamentos.map(e => e.local).filter(Boolean) as string[])].sort()
   const semLocal = pendentes.filter(e => falta(e, 'local'))
-  const mexidos = Object.entries(rascunhos).filter(([, r]) => r.valor?.trim() || r.local?.trim())
+  const mexidos = Object.entries(rascunhos).filter(([, r]) => r.valor?.trim() || r.local?.trim() || r.categoria?.trim())
+
+  const palpites = pendentes.flatMap(e => {
+    const c = falta(e, 'categoria') && !rascunhos[e.id]?.categoria ? sugerirCategoria(e.nome) : null
+    return c ? [[e.id, c] as const] : []
+  })
 
   useEffect(() => { marcarDigitado(mexidos.length > 0) }, [mexidos.length])
   useEffect(() => () => marcarDigitado(false), [])
@@ -69,16 +74,23 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
     <>
       <h1>Completar cadastro</h1>
       {pendentes.length === 0 ? (
-        <div className="card linha-vazia"><span className="icone-caixa"><Icone nome="certo" /></span><p>Todos os itens têm valor, local e foto.</p></div>
+        <div className="card linha-vazia"><span className="icone-caixa"><Icone nome="certo" /></span><p>Todos os itens têm valor, local, categoria e foto.</p></div>
       ) : (
         <>
           <div className="chips" role="group" aria-label="Mostrar">
-            {([['tudo', 'Tudo'], ['valor', 'Sem valor'], ['local', 'Sem local'], ['foto', 'Sem foto']] as const).map(([k, r]) => (
+            {([['tudo', 'Tudo'], ['valor', 'Sem valor'], ['local', 'Sem local'], ['categoria', 'Sem categoria'], ['foto', 'Sem foto']] as const).map(([k, r]) => (
               <button key={k} className="chip" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>
                 {r} ({k === 'tudo' ? pendentes.length : pendentes.filter(e => falta(e, k)).length})
               </button>
             ))}
           </div>
+          {palpites.length > 0 && (
+            <div className="card todos-local">
+              <p><strong>Posso sugerir a categoria de {palpites.length} {palpites.length === 1 ? 'item' : 'itens'}</strong> pelo nome. Você confere e salva.</p>
+              <button className="btn btn-sec" onClick={() => { palpites.forEach(([id, categoria]) => escrever(id, { categoria })); avisar('Preenchido. Confira e salve.') }}>Sugerir categorias</button>
+            </div>
+          )}
+          <datalist id="categorias">{[...new Set([...CATEGORIAS, ...ctx.equipamentos.map(e => e.categoria).filter(Boolean) as string[]])].map(c => <option key={c} value={c} />)}</datalist>
           {semLocal.length > 1 && (
             <div className="card todos-local">
               <label>Mesmo local para os {semLocal.length} itens sem local
@@ -99,6 +111,8 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
                     value={rascunhos[e.id]?.valor ?? ''} onChange={ev => escrever(e.id, { valor: ev.target.value })} />}
                   {falta(e, 'local') && <input list="locais" aria-label={`Local de ${e.nome}`} placeholder="Local"
                     value={rascunhos[e.id]?.local ?? ''} onChange={ev => escrever(e.id, { local: ev.target.value })} />}
+                  {falta(e, 'categoria') && <input list="categorias" aria-label={`Categoria de ${e.nome}`} placeholder="Categoria"
+                    value={rascunhos[e.id]?.categoria ?? ''} onChange={ev => escrever(e.id, { categoria: ev.target.value })} />}
                   {falta(e, 'foto') && <label className="btn btn-sec foto-botao"><Icone nome="imagem" tamanho={18} />{ocupado === e.id ? 'Enviando…' : 'Foto'}
                     <input type="file" accept="image/*" disabled={!!ocupado} aria-label={`Foto de ${e.nome}`} onChange={ev => { void foto(e.id, ev.target.files?.[0]); ev.target.value = '' }} /></label>}
                 </div>

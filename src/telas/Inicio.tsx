@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Anel } from './Anel'
+import { Grupos } from './Grupos'
 import { Painel } from './Painel'
 import type { Contexto, Vista } from '../lib/contexto'
 import { dataBR, emAtraso, estadoGarantia, estadoManutencao, estoqueBaixo, moeda } from '../lib/formato'
@@ -66,15 +66,10 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         </div>
         <strong className="valor" aria-hidden="true">{moeda(valorAnimado)}</strong><span className="so-leitor">{oculto ? 'Valor escondido' : moeda(valor)}</span>
         <p>{itensAnimados} {todos.length === 1 ? 'item cadastrado' : 'itens cadastrados'}</p>
-        {pat.length > 0 && (
-          <div className="faixa" aria-hidden="true">
-            {disponiveis > 0 && <i className="f-ok" style={{ flex: disponiveis }} />}
-            {emUso > 0 && <i className="f-uso" style={{ flex: emUso }} />}
-            {manutencao > 0 && <i className="f-man" style={{ flex: manutencao }} />}
-          </div>
-        )}
-        <div className="legenda">
-          <span className="f-ok">{disponiveis} {disponiveis === 1 ? 'disponível' : 'disponíveis'}</span><span className="f-uso">{emUso} em uso</span><span className="f-man">{manutencao} em manutenção</span>
+        <div className="situacoes">
+          {([['f-ok', disponiveis, disponiveis === 1 ? 'disponível' : 'disponíveis', 'disponivel'], ['f-uso', emUso, 'em uso', 'em_uso'], ['f-man', manutencao, 'em manutenção', 'manutencao']] as const).map(([cor, n, rotulo, situacao]) => (
+            <button key={situacao} className={cor} onClick={() => abrir({ t: 'lista', situacao })}><b>{n}</b><span>{rotulo}</span></button>
+          ))}
         </div>
       </section>
       <div className="acoes-rapidas">
@@ -88,7 +83,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
       <section aria-labelledby="h-atencao">
         {ctx.podeEditar && faltando > 0 && <button className="linha atalho-completar" onClick={() => ir('completar')}>
           <span className="icone-caixa"><Icone nome="inventario" /></span>
-          <span className="linha-corpo"><strong>Completar cadastro</strong><span className="muted">{faltando} {faltando === 1 ? 'item sem' : 'itens sem'} valor, local ou foto</span></span>
+          <span className="linha-corpo"><strong>Completar cadastro</strong><span className="muted">{faltando} {faltando === 1 ? 'item sem' : 'itens sem'} valor, local, categoria ou foto</span></span>
         </button>}
         <h2 id="h-atencao" className="secao-titulo">Precisa de atenção</h2>
         {alertas.length === 0 ? (
@@ -103,7 +98,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         )}
       </section>
       </div>
-      {todos.length > 0 && <div className={computador ? 'painel' : undefined}><Anel itens={todos} />{computador && <Painel ctx={ctx} abrir={abrir} />}</div>}
+      {todos.length > 0 && <><Grupos itens={todos} abrir={abrir} completar={ctx.podeEditar ? () => ir('completar') : undefined} />{computador && <Painel ctx={ctx} abrir={abrir} />}</>}
       {todos.length === 0 && ctx.podeEditar && <div className="card"><p>Comece cadastrando seu primeiro equipamento.</p>
         <button className="btn" onClick={() => abrir({ t: 'form' })}>Cadastrar equipamento</button></div>}
     </>

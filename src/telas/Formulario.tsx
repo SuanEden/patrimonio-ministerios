@@ -1,4 +1,5 @@
-import { useState, type FormEvent, useEffect } from 'react'
+import { useState, type FormEvent, useEffect, useRef } from 'react'
+import { CATEGORIAS } from '../lib/completar'
 import type { Contexto, Vista } from '../lib/contexto'
 import { caminhoFoto, cliente, enviarFoto } from '../lib/dados'
 import { centavosParaTexto, CONSERVACAO, lerValor } from '../lib/formato'
@@ -27,6 +28,10 @@ function iniciais(e: Equipamento | undefined, codigo: string, anexarA: string): 
   }
 }
 
+function Sugestoes({ opcoes, atual, escolher }: { opcoes: string[]; atual: string; escolher: (v: string) => void }) {
+  return <span className="sugestoes">{opcoes.map(o => <button type="button" key={o} className="chip" aria-pressed={atual === o} onClick={ev => { ev.preventDefault(); escolher(o) }}>{o}</button>)}</span>
+}
+
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
 export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Extract<Vista, { t: 'form' }>; setVista: (v: Vista) => void }) {
@@ -40,6 +45,19 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
   const patrimonio = c.tipo === 'patrimonio'
   const temAnexos = !!editando && ctx.equipamentos.some(e => e.anexado_a === editando.id)
   const principais = ctx.equipamentos.filter(e => !e.anexado_a && e.id !== editando?.id)
+
+  // Item novo já vem com a próxima etiqueta (a consulta não reserva número). Não conta como "digitado".
+  const semEtiqueta = !vista.id && !vista.codigo && ctx.podeEditar
+  useEffect(() => {
+    if (!semEtiqueta) return
+    let vivo = true
+    void Promise.resolve(cliente().rpc('proxima_etiqueta', { m: ctx.vinculo.ministerio.id }))
+      .then(({ data }) => { if (vivo && data) setC(x => (x.codigo ? x : { ...x, codigo: data as string })) })
+      .catch(() => undefined)
+    return () => { vivo = false }
+  }, [semEtiqueta, ctx.vinculo.ministerio.id])
+  const outro = useRef(false)
+  const usados = (k: 'categoria' | 'local', extras: string[]) => [...new Set([...ctx.equipamentos.map(e => e[k]).filter(Boolean) as string[], ...extras])].slice(0, 6)
 
   if (vista.id && !editando) return <div className="card"><p>Equipamento não encontrado.</p></div>
   if (!ctx.podeEditar) return <div className="card"><p>Seu papel neste ministério só permite consultar.</p></div>
@@ -116,7 +134,14 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     setSalvando(false)
     avisar('Salvo')
     marcarDigitado(false)
-    setVista({ t: 'detalhe', id })
+    if (!outro.current) return setVista({ t: 'detalhe', id })
+    // Próximo item: mantém tipo, categoria e local.
+    const { data } = await cliente().rpc('proxima_etiqueta', { m: m.id })
+    setC(x => ({ ...iniciais(undefined, (data as string | null) ?? '', ''), tipo: x.tipo, categoria: x.categoria, local: x.local }))
+    if (foto) URL.revokeObjectURL(foto.url)
+    setFoto(null)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    document.querySelector<HTMLInputElement>('[data-nome]')?.focus()
   }
 
   return (
@@ -128,7 +153,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
             <option value="patrimonio">Patrimônio (com etiqueta)</option><option value="consumivel">Consumível (quantidade)</option>
           </Seletor>
         </label>
-        <label>Nome<input required maxLength={160} value={c.nome} onChange={e => set('nome', e.target.value)} /></label>
+        <label>Nome<input data-nome autoFocus={!vista.id} required maxLength={160} value={c.nome} onChange={e => set('nome', e.target.value)} /></label>
         {patrimonio && (
           <label>Etiqueta
             <span className="com-botao">
@@ -143,7 +168,8 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
             <label>Avisar quando chegar a<input inputMode="numeric" placeholder="ex.: 2" value={c.quantidade_minima} onChange={e => set('quantidade_minima', e.target.value)} /></label>
           </>
         )}
-        <label>Categoria<input maxLength={60} value={c.categoria} placeholder="Áudio, Vídeo, Cabos…" onChange={e => set('categoria', e.target.value)} /></label>
+        <label>Categoria<input maxLength={60} value={c.categoria} placeholder="Áudio, Vídeo, Cabos…" onChange={e => set('categoria', e.target.value)} />
+          <Sugestoes opcoes={usados('categoria', CATEGORIAS)} atual={c.categoria} escolher={v => set('categoria', v)} /></label>
         <label>Marca<input maxLength={80} value={c.marca} onChange={e => set('marca', e.target.value)} /></label>
         <label>Modelo<input maxLength={80} value={c.modelo} onChange={e => set('modelo', e.target.value)} /></label>
         {patrimonio && <label>Número de série<input maxLength={80} value={c.numero_serie} onChange={e => set('numero_serie', e.target.value)} /></label>}
@@ -152,7 +178,8 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
             {Object.entries(CONSERVACAO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Seletor>
         </label>
-        <label>Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} /></label>
+        <label>Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} />
+          <Sugestoes opcoes={usados('local', [])} atual={c.local} escolher={v => set('local', v)} /></label>
         <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
         <label>Data da compra<CampoData value={c.data_compra} onChange={e => set('data_compra', e.target.value)} /></label>
         <label>Garantia válida até<CampoData value={c.garantia_ate} onChange={e => set('garantia_ate', e.target.value)} /></label>
@@ -179,7 +206,8 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
       {foto && <img className="previa" src={foto.url} alt="Prévia da foto escolhida" />}
       {erro && <p className="erro" role="alert">{erro}</p>}
       <div className="acoes">
-        <button className="btn" disabled={salvando || !c.nome.trim()} aria-busy={salvando}>{!c.nome.trim() ? 'Falta preencher o nome' : salvando ? 'Salvando…' : 'Salvar'}</button>
+        <button className="btn" disabled={salvando || !c.nome.trim()} aria-busy={salvando} onClick={() => { outro.current = false }}>{!c.nome.trim() ? 'Falta preencher o nome' : salvando ? 'Salvando…' : 'Salvar'}</button>
+        {!editando && <button className="btn btn-sec" disabled={salvando || !c.nome.trim()} onClick={() => { outro.current = true }}>Salvar e cadastrar outro</button>}
         <button type="button" className="btn btn-sec" disabled={salvando} onClick={() => setVista(editando ? { t: 'detalhe', id: editando.id } : { t: 'lista' })}>Cancelar</button>
       </div>
     </form>

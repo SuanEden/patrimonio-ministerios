@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url)
   if (u.origin !== self.location.origin) return
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(V).then(x => x.put(RAIZ, c)); return res })
+    e.respondWith(fetch(r.url, { cache: 'no-cache' }).then(res => { const c = res.clone(); caches.open(V).then(x => x.put(RAIZ, c)); return res })
       .catch(() => caches.match(RAIZ).then(m => m || Response.error())))
     return
   }

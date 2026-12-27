@@ -20,18 +20,18 @@ export function Estoque({ ctx, vista, setVista }: { ctx: Contexto; vista: Vista;
     return <div className="card"><p>Equipamento não encontrado.</p><button className="btn btn-sec" onClick={() => setVista({ t: 'lista' })}>Voltar</button></div>
   }
   if (vista.t === 'form') return <Formulario ctx={ctx} vista={vista} setVista={setVista} />
-  return <Lista ctx={ctx} setVista={setVista} />
+  return <Lista ctx={ctx} setVista={setVista} inicial={vista} />
 }
 
 type Filtro = 'todos' | 'garantia' | 'baixo'
 
-function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void }) {
+function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista) => void; inicial: Extract<Vista, { t: 'lista' }> }) {
   const computador = useComputador()
   const [q, setQ] = useState('')
   const [tipo, setTipo] = useState('')
-  const [situacao, setSituacao] = useState('')
-  const [categoria, setCategoria] = useState('')
-  const [local, setLocal] = useState('')
+  const [situacao, setSituacao] = useState(inicial.situacao ?? '')
+  const [categoria, setCategoria] = useState(inicial.categoria ?? '')
+  const [local, setLocal] = useState(inicial.local ?? '')
   const [filtro, setFiltro] = useState<Filtro>('todos')
 
   const todos = ctx.equipamentos
@@ -42,7 +42,7 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
   const lista = todos.filter(e =>
     combinaBusca(e, q) &&
     (!tipo || e.tipo === tipo) && (!situacao || e.situacao === situacao) &&
-    (!categoria || e.categoria === categoria) && (!local || e.local === local) &&
+    (!categoria || (categoria === '-' ? !e.categoria : e.categoria === categoria)) && (!local || (local === '-' ? !e.local : e.local === local)) &&
     (filtro === 'todos' || (filtro === 'baixo' ? estoqueBaixo(e) : ['vencendo', 'vencida'].includes(estadoGarantia(e.garantia_ate).tipo))))
 
   const total = lista.reduce((s, e) => s + (e.valor_centavos ?? 0) * (e.tipo === 'consumivel' ? e.quantidade : 1), 0)
@@ -65,10 +65,10 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
             {Object.entries(SITUACAO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Seletor>
           <Seletor aria-label="Categoria" value={categoria} onChange={e => setCategoria(e.target.value)}>
-            <option value="">Categoria</option>{categorias.map(c => <option key={c}>{c}</option>)}
+            <option value="">Categoria</option><option value="-">Sem categoria</option>{categorias.map(c => <option key={c}>{c}</option>)}
           </Seletor>
           <Seletor aria-label="Local" value={local} onChange={e => setLocal(e.target.value)}>
-            <option value="">Local</option>{locais.map(c => <option key={c}>{c}</option>)}
+            <option value="">Local</option><option value="-">Sem local</option>{locais.map(c => <option key={c}>{c}</option>)}
           </Seletor>
         </div>
         <div className="chips" role="group" aria-label="Atalhos">
