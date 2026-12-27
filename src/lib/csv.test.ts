@@ -85,7 +85,7 @@ describe('orçamento', () => {
     expect(t).toContain('Data: 24/12/2026')
     expect(t).toContain('2× Microfone')
     expect(t).toContain('(do estoque)')
-    expect(t).toMatch(/Total a gastar:\* R\$\s1\.100,00/)
+    expect(t).toMatch(/Total previsto: R\$\s1\.100,00/)
     expect(linkWhatsApp('a b&c')).toBe('https://wa.me/?text=a%20b%26c')
   })
 })
