@@ -9,7 +9,7 @@ export function cliente(): SupabaseClient {
 }
 
 const COLUNAS =
-  'id, ministerio_id, tipo, codigo, nome, categoria, marca, modelo, numero_serie, conservacao, situacao, local, anexado_a, quantidade, quantidade_minima, valor_centavos, foto_path, link, observacoes, data_compra, garantia_ate, manutencao_cada_dias, ultima_manutencao, emprestavel'
+  'id, ministerio_id, tipo, codigo, nome, categoria, marca, modelo, numero_serie, conservacao, situacao, local, anexado_a, quantidade, quantidade_minima, valor_centavos, foto_path, link, observacoes, data_compra, garantia_ate, manutencao_cada_dias, ultima_manutencao, emprestavel, criado_em'
 
 export async function carregarEquipamentos(ministerioId: string): Promise<Equipamento[]> {
   const { data, error } = await cliente().from('equipamentos').select(COLUNAS)

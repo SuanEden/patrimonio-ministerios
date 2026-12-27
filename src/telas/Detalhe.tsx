@@ -9,6 +9,8 @@ import { Recolher } from './Recolher'
 import { ReservasEquipamento } from './Reservas'
 import { SeloGarantia, SeloManutencao, SeloSituacao } from './Selos'
 import { Icone } from '../lib/icones'
+import { corDe } from '../lib/cores'
+import { iconeDe } from '../lib/aparencia'
 import { Seletor } from './Seletor'
 import { avisar, confirmar } from '../lib/interacao'
 
@@ -73,11 +75,10 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
   }
 
   const linhas: [string, string][] = [
-    ['Categoria', e.categoria ?? '—'], ['Marca', e.marca ?? '—'], ['Modelo', e.modelo ?? '—'],
+    ['Marca', e.marca ?? '—'], ['Modelo', e.modelo ?? '—'],
     ...(e.tipo === 'patrimonio' ? [['Número de série', e.numero_serie ?? '—'] as [string, string]] : []),
-    ['Conservação', CONSERVACAO[e.conservacao]], ['Local', e.local ?? '—'],
-    ['Valor', moeda(e.valor_centavos) + (e.tipo === 'consumivel' && e.valor_centavos != null ? ' por unidade' : '')],
-    ['Compra', dataBR(e.data_compra)], ['Garantia até', dataBR(e.garantia_ate)],
+    ['Compra', dataBR(e.data_compra)],
+    ...(e.manutencao_cada_dias ? [['Garantia até', dataBR(e.garantia_ate)] as [string, string]] : []),
     ...(e.manutencao_cada_dias ? [['Revisão', `a cada ${e.manutencao_cada_dias} dias · próxima ${dataBR(estadoManutencao(e).proxima)}`] as [string, string]] : []),
     ...(e.ultima_manutencao ? [['Última manutenção', dataBR(e.ultima_manutencao)] as [string, string]] : []),
   ]
@@ -85,15 +86,23 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
   return (
     <>
       <button className="btn btn-sec" onClick={() => setVista({ t: 'lista' })}>← Estoque</button>
-      <div className="card detalhe">
-        {foto ? <img className="foto" src={foto} alt={`Foto de ${e.nome}`} /> : <div className="foto foto-vazia" aria-hidden="true"><Icone nome={e.tipo === 'patrimonio' ? 'estoque' : 'consumivel'} /></div>}
+      <div className="detalhe ficha">
+        {foto
+          ? <img className="foto" src={foto} alt={`Foto de ${e.nome}`} />
+          : <div className="foto foto-vazia" style={{ ['--cat' as string]: corDe(e.categoria) }} aria-hidden="true"><Icone nome={iconeDe(e.categoria, e.tipo)} /></div>}
         <div>
           <p className="muted">{e.codigo ?? 'Consumível'}</p>
           <h1>{e.nome}</h1>
+          <p className="muted onde"><Icone nome="local" tamanho={15} />{[e.local ?? 'Sem local', e.categoria, e.conservacao !== 'nao_informado' ? CONSERVACAO[e.conservacao] : null].filter(Boolean).join(' · ')}</p>
           <p className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} /><SeloManutencao e={e} />{e.emprestavel && <span className="selo selo-info">Emprestável</span>}
             {e.tipo === 'consumivel' && <span className="selo selo-neutro">{e.quantidade} em estoque{e.quantidade_minima != null ? ` (mín. ${e.quantidade_minima})` : ''}</span>}</p>
+          <div className="numeros">
+            <div><small>{e.tipo === 'consumivel' ? 'Por unidade' : 'Valor'}</small><b className="valor">{moeda(e.valor_centavos)}</b></div>
+            <div><small>Cadastrado</small><b>{e.criado_em ? new Date(e.criado_em).toLocaleDateString('pt-BR') : '—'}</b></div>
+            {(e.manutencao_cada_dias || e.garantia_ate) && <div><small>{e.manutencao_cada_dias ? 'Revisão' : 'Garantia'}</small><b>{dataBR(e.manutencao_cada_dias ? estadoManutencao(e).proxima : e.garantia_ate)}</b></div>}
+          </div>
           {emprestimo && (
-            <p className={emAtraso(emprestimo.devolucao_prevista) ? 'erro' : 'muted'}>
+            <p className={emAtraso(emprestimo.devolucao_prevista) ? 'erro' : 'com-quem'}>
               Com {quemTem ?? 'alguém'} desde {new Date(emprestimo.retirado_em).toLocaleDateString('pt-BR')}
               {emprestimo.devolucao_prevista && ` · devolução prevista ${dataBR(emprestimo.devolucao_prevista.slice(0, 10))}${emAtraso(emprestimo.devolucao_prevista) ? ' (em atraso)' : ''}`}
             </p>
@@ -104,7 +113,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
       <Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} />
       <div className="card">
         <div>
-          <dl className="dados">{linhas.filter(([, v]) => v !== '—' && v !== CONSERVACAO.nao_informado).map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={k === 'Valor' ? 'valor' : undefined}>{v}</dd></div>)}</dl>
+          {linhas.some(([, v]) => v !== '—') && <dl className="dados">{linhas.filter(([, v]) => v !== '—').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
           {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
           {e.observacoes && <p>{e.observacoes}</p>}
           <div className="acoes">

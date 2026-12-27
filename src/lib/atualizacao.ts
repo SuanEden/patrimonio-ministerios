@@ -2,7 +2,9 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Botões do tema escuro voltaram a aparecer',
+  'Início com o valor em destaque e um anel do patrimônio',
+  'Estoque agrupado por lugar',
+  'Tela do item mais clara',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

@@ -1,16 +1,19 @@
 import { useMemo, useState } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
+import type { Equipamento } from '../lib/tipos'
 import { combinaBusca, estadoGarantia, estoqueBaixo, moeda, SITUACAO } from '../lib/formato'
 import { Icone } from '../lib/icones'
 import { useComputador } from '../lib/movimento'
 import { corDe } from '../lib/cores'
+import { agrupar, iconeDe } from '../lib/aparencia'
+import { valorDe, valorEmEstoque } from '../lib/totais'
 import { recentes } from '../lib/efeitos'
 import { Marca } from './Marca'
 import { Deslizar } from './Deslizar'
 import { Tabela } from './Tabela'
 import { Detalhe } from './Detalhe'
 import { Formulario } from './Formulario'
-import { SeloGarantia, SeloSituacao } from './Selos'
+import { SeloGarantia } from './Selos'
 import { Seletor } from './Seletor'
 
 export function Estoque({ ctx, vista, setVista }: { ctx: Contexto; vista: Vista; setVista: (v: Vista) => void }) {
@@ -47,7 +50,9 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
     (!categoria || (categoria === '-' ? !e.categoria : e.categoria === categoria)) && (!local || (local === '-' ? !e.local : e.local === local)) &&
     (filtro === 'todos' || (filtro === 'baixo' ? estoqueBaixo(e) : ['vencendo', 'vencida'].includes(estadoGarantia(e.garantia_ate).tipo))))
 
-  const total = lista.reduce((s, e) => s + (e.valor_centavos ?? 0) * (e.tipo === 'consumivel' ? e.quantidade : 1), 0)
+  const total = valorEmEstoque(lista)
+  const grupos = agrupar(lista, 'local')
+  const porCategoria = agrupar(todos, 'categoria').filter(g => g.nome)
   const filtrando = !!(q || tipo || situacao || categoria || local || filtro !== 'todos')
 
   return (
@@ -78,8 +83,10 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
         </div>}
         <div className="chips atalhos" role="group" aria-label="Atalhos">
           <Marca />
-          {([['todos', 'Todos'], ['garantia', 'Garantia vencendo'], ['baixo', 'Estoque baixo']] as const).map(([k, r]) => (
-            <button key={k} className="chip" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{r}</button>
+          <button className="chip" aria-pressed={filtro === 'todos' && !categoria} onClick={() => { setFiltro('todos'); setCategoria('') }}>Todos {todos.length}</button>
+          {porCategoria.map(g => <button key={g.nome} className="chip" aria-pressed={categoria === g.nome} onClick={() => setCategoria(c => (c === g.nome ? '' : g.nome))}>{g.nome} {g.itens.length}</button>)}
+          {([['garantia', 'Garantia vencendo'], ['baixo', 'Estoque baixo']] as const).map(([k, r]) => (
+            <button key={k} className="chip" aria-pressed={filtro === k} onClick={() => setFiltro(f => (f === k ? 'todos' : k))}>{r}</button>
           ))}
           {filtrando && <button className="chip" onClick={() => { setQ(''); setTipo(''); setSituacao(''); setCategoria(''); setLocal(''); setFiltro('todos') }}>Limpar filtros</button>}
         </div>
@@ -87,27 +94,42 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
       <p className="muted" role="status">{lista.length} {lista.length === 1 ? 'item' : 'itens'}{lista.length > 0 && <span> · valor <span className="valor">{moeda(total)}</span></span>}</p>
       {todos.length === 0 && <div className="card"><p>Nenhum equipamento cadastrado ainda.</p>{ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>Cadastrar o primeiro</button>}</div>}
       {todos.length > 0 && lista.length === 0 && <div className="card"><p>Nada encontrado com esses filtros.</p></div>}
-      {computador ? lista.length > 0 && <Tabela itens={lista} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : <ul className="lista">
-        {lista.map(e => (
-          <li key={e.id}>
-            <Deslizar
-              direita={ctx.podeEditar ? { rotulo: 'Editar', fazer: () => setVista({ t: 'form', id: e.id }) } : undefined}
-              esquerda={ctx.podeEditar ? { rotulo: 'Movimentar', fazer: () => { setVista({ t: 'detalhe', id: e.id }); setTimeout(() => document.getElementById('h-mov')?.scrollIntoView({ behavior: 'smooth' }), 400) } } : undefined}>
-            <button className={recentes.has(e.id) ? 'linha novo' : 'linha'} onClick={() => setVista({ t: 'detalhe', id: e.id })}>
-              <span className="icone-cat" style={{ ['--cat' as string]: corDe(e.categoria) }}><Icone nome={e.tipo === 'patrimonio' ? 'estoque' : 'consumivel'} /></span>
-              <span className="linha-corpo">
-                <strong>{e.nome}</strong>
-                <span className="muted">
-                  {e.codigo ?? `${e.quantidade} un.`}{e.marca ? ` · ${e.marca}` : ''}{e.local ? ` · ${e.local}` : ''}
-                  {e.anexado_a && nomes.get(e.anexado_a) ? ` · no kit ${nomes.get(e.anexado_a)!.nome}` : ''}
-                </span>
-                <span className="selos">{e.situacao !== 'disponivel' && <SeloSituacao e={e} />}<SeloGarantia e={e} />{estoqueBaixo(e) && <span className="selo selo-aviso">Estoque baixo</span>}</span>
-              </span>
-            </button>
-            </Deslizar>
-          </li>
-        ))}
-      </ul>}
+      {computador ? lista.length > 0 && <Tabela itens={lista} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : grupos.map(g => (
+        <section key={g.nome} className="grupo-local" aria-label={g.nome || 'Sem local'}>
+          {(grupos.length > 1 || g.nome) && <h2><span>{g.nome || 'Sem local'}</span>{g.valor > 0 && <span className="valor">{moeda(g.valor)}</span>}</h2>}
+          <ul className="lista">{g.itens.map(e => (
+            <li key={e.id}>
+              <Deslizar
+                direita={ctx.podeEditar ? { rotulo: 'Editar', fazer: () => setVista({ t: 'form', id: e.id }) } : undefined}
+                esquerda={ctx.podeEditar ? { rotulo: 'Movimentar', fazer: () => { setVista({ t: 'detalhe', id: e.id }); setTimeout(() => document.getElementById('h-mov')?.scrollIntoView({ behavior: 'smooth' }), 400) } } : undefined}>
+                <button className={recentes.has(e.id) ? 'linha item novo' : 'linha item'} onClick={() => setVista({ t: 'detalhe', id: e.id })}>
+                  <span className="bolinha" style={{ ['--cat' as string]: corDe(e.categoria) }}><Icone nome={iconeDe(e.categoria, e.tipo)} tamanho={20} /></span>
+                  <span className="linha-corpo">
+                    <strong>{e.nome}</strong>
+                    <span className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}{e.marca ? ` · ${e.marca}` : ''}{e.anexado_a && nomes.get(e.anexado_a) ? ` · no kit ${nomes.get(e.anexado_a)!.nome}` : ''}</span>
+                    <SeloGarantiaPerto e={e} />
+                  </span>
+                  <span className="linha-fim">
+                    {e.valor_centavos != null && <strong className="valor">{moeda(valorDe(e))}</strong>}
+                    <Estado e={e} />
+                  </span>
+                </button>
+              </Deslizar>
+            </li>
+          ))}</ul>
+        </section>
+      ))}
     </>
   )
+}
+
+/** Na lista só aparece a garantia que pede atenção. */
+function SeloGarantiaPerto({ e }: { e: Equipamento }) {
+  return ['vencendo', 'vencida'].includes(estadoGarantia(e.garantia_ate).tipo) ? <span className="selos"><SeloGarantia e={e} /></span> : null
+}
+
+function Estado({ e }: { e: Equipamento }) {
+  if (e.tipo === 'consumivel') return <small className={estoqueBaixo(e) ? 'tom-aviso' : undefined}>{e.quantidade} un.{estoqueBaixo(e) ? ' · repor' : ''}</small>
+  if (e.situacao === 'disponivel') return <small>pronto</small>
+  return <small className={e.situacao === 'manutencao' ? 'tom-aviso' : e.situacao === 'em_uso' ? 'tom-info' : undefined}>{SITUACAO[e.situacao].toLowerCase()}</small>
 }

@@ -87,7 +87,7 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
     <section className="card" aria-labelledby="h-mov">
       <h2 id="h-mov">Movimentar</h2>
       <div className="acoes">
-        {acoes.map(a => <button key={a.tipo} className="btn btn-sec" aria-pressed={acao?.tipo === a.tipo} onClick={() => escolher(a)}>{a.rotulo}</button>)}
+        {acoes.map(a => <button key={a.tipo} className={a.tipo === 'devolucao' ? 'btn' : 'btn btn-sec'} aria-pressed={acao?.tipo === a.tipo} onClick={() => escolher(a)}>{a.rotulo}</button>)}
       </div>
       {acao && (
         <form className="form-grande" onSubmit={enviar}>

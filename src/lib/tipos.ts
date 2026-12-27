@@ -42,6 +42,7 @@ export interface Equipamento {
   manutencao_cada_dias: number | null
   ultima_manutencao: string | null
   emprestavel: boolean
+  criado_em?: string
 }
 
 export interface Documento {

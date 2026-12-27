@@ -5,6 +5,7 @@ import { OutrosMinisterios, Pedidos } from './Acessos'
 import type { Contexto, Vista } from '../lib/contexto'
 import { dataBR, emAtraso, estadoGarantia, estadoManutencao, estoqueBaixo, moeda } from '../lib/formato'
 import { incompletos } from '../lib/completar'
+import { partesDoValor, valorEmEstoque } from '../lib/totais'
 import { Icone, type NomeIcone } from '../lib/icones'
 import { alternarValores, useComputador, useContador, valoresOcultos } from '../lib/movimento'
 
@@ -18,9 +19,8 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
   const pat = todos.filter(e => e.tipo === 'patrimonio')
   const conta = (s: string) => pat.filter(e => e.situacao === s).length
   const disponiveis = conta('disponivel'), emUso = conta('em_uso'), manutencao = conta('manutencao')
-  const valor = todos.reduce((s, e) => s + (e.valor_centavos ?? 0) * (e.tipo === 'consumivel' ? e.quantidade : 1), 0)
+  const valor = valorEmEstoque(todos)
   const valorAnimado = useContador(valor)
-  const itensAnimados = useContador(todos.length)
 
   // Ordem de urgência: atrasos, garantias, revisões, estoque.
   const nomeDe = (id: string) => todos.find(e => e.id === id)?.nome ?? 'Equipamento'
@@ -53,7 +53,6 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
   return (
     <>
       <h1 className="so-leitor">Início</h1>
-      {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
       {computador && <div className="indicadores">
         {([['Itens cadastrados', todos.length, 'estoque'], ['Disponíveis', disponiveis, 'certo'], ['Em uso', emUso, 'emprestimos'], ['Em manutenção', manutencao, 'inventario']] as const).map(([rotulo, n, icone]) => (
           <button key={rotulo} className="card" onClick={() => ir('estoque')}><span className="icone-caixa"><Icone nome={icone} /></span><span><strong>{n}</strong><span className="muted">{rotulo}</span></span></button>
@@ -61,19 +60,20 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
       </div>}
       <div className="painel">
       <div>
-      <section className="heroi" aria-label="Resumo do patrimônio">
-        <div className="heroi-topo">
-          <p>Valor do patrimônio</p>
+      <section className="panorama" aria-label="Resumo do patrimônio">
+        <p>Patrimônio do ministério</p>
+        <div className="panorama-valor">
+          <strong className="valor" aria-hidden="true">{partesDoValor(moeda(valorAnimado))[0]}<span>{partesDoValor(moeda(valorAnimado))[1]}</span></strong>
+          <span className="so-leitor">{oculto ? 'Valor escondido' : moeda(valor)}</span>
           <button className="olho" aria-label={oculto ? 'Mostrar valores' : 'Esconder valores'} aria-pressed={oculto} onClick={() => setOculto(alternarValores())}><Icone nome={oculto ? 'olho_fechado' : 'olho'} /></button>
         </div>
-        <strong className="valor" aria-hidden="true">{moeda(valorAnimado)}</strong><span className="so-leitor">{oculto ? 'Valor escondido' : moeda(valor)}</span>
-        <p>{itensAnimados} {todos.length === 1 ? 'item cadastrado' : 'itens cadastrados'}</p>
         <div className="situacoes">
-          {([['f-ok', disponiveis, disponiveis === 1 ? 'disponível' : 'disponíveis', 'disponivel'], ['f-uso', emUso, 'em uso', 'em_uso'], ['f-man', manutencao, 'em manutenção', 'manutencao']] as const).map(([cor, n, rotulo, situacao]) => (
-            <button key={situacao} className={cor} onClick={() => abrir({ t: 'lista', situacao })}><b>{n}</b><span>{rotulo}</span></button>
-          ))}
+          <button className="f-ok" onClick={() => abrir({ t: 'lista', situacao: 'disponivel' })}><b>{disponiveis} de {pat.length}</b><span>{pat.length === 1 ? 'item pronto' : 'itens prontos'} para usar</span></button>
+          <button className="f-uso" onClick={() => abrir({ t: 'lista', situacao: 'em_uso' })}><span>Em uso</span><b>{emUso}</b></button>
+          <button className="f-man" onClick={() => abrir({ t: 'lista', situacao: 'manutencao' })}><span>Em manutenção</span><b>{manutencao}</b></button>
         </div>
       </section>
+      {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
       <div className="acoes-rapidas">
         {ctx.podeEditar
           ? <button className="acao" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" />Cadastrar</button>

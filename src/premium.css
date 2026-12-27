@@ -1,0 +1,61 @@
+/* Acabamento: um número grande por tela, listas alinhadas e menos caixas. */
+.panorama > p { margin: 0; font-size: 13px; color: var(--muted); }
+.panorama .tom-aviso, .linha-fim .tom-aviso { color: var(--warning); }
+.linha-fim .tom-info { color: var(--info); }
+.panorama-valor { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 8px; }
+.panorama-valor > strong { font: 800 clamp(32px, 11vw, 46px)/1.05 Manrope, sans-serif; letter-spacing: -1.5px; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.panorama-valor > strong > span { font-size: .55em; color: var(--muted); letter-spacing: 0; }
+.panorama-valor .olho { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.panorama .situacoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+.panorama .situacoes button { border: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--sombra); color: var(--text); padding: 12px 14px; display: grid; justify-items: start; text-align: left; gap: 2px; cursor: pointer; }
+.panorama .situacoes span { font-size: 13px; color: var(--muted); }
+.panorama .situacoes b { font-size: 24px; font-weight: 800; }
+.panorama .situacoes .f-ok { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 6px; background: none; box-shadow: none; padding: 0; min-height: 32px; }
+.panorama .situacoes .f-ok b { font-size: 14px; color: var(--success); }
+.panorama .situacoes .f-man b { color: var(--warning); }
+
+.anel { position: relative; width: 176px; margin: 4px auto 14px; }
+.anel svg { display: block; width: 100%; }
+.anel > div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.anel b { font: 800 34px Manrope, sans-serif; color: var(--text-strong); }
+.anel span { font-size: 13px; color: var(--muted); }
+
+.grupos-caixa .blocos-grupo { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.grupos-caixa .bloco { width: 100%; min-height: 62px; display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 10px 13px; border: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--sombra); text-align: left; }
+.grupos-caixa .bloco > i { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--cat) 82%, #000); color: #fff; }
+.grupos-caixa .bloco > span { flex: 1; display: grid; min-width: 0; }
+.grupos-caixa .bloco strong { font-size: 15px; }
+.grupos-caixa .bloco small { font-size: 12.5px; color: var(--muted); }
+.grupos-caixa .bloco em { font-style: normal; color: var(--primary); font-weight: 700; }
+.grupos-caixa .bloco > b { font-size: 14.5px; white-space: nowrap; }
+
+.bolinha { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--cat) 82%, #000); color: #fff; }
+.bolinha.sigla { font-weight: 800; font-size: 14px; }
+.linha.item { border: 0; border-radius: 18px; box-shadow: var(--sombra); padding: 11px 13px; min-height: 64px; }
+.linha-fim { display: grid; justify-items: end; flex: none; text-align: right; }
+.linha-fim strong { font-size: 14.5px; white-space: nowrap; }
+.linha-fim small { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.grupo-local h2 { display: flex; justify-content: space-between; gap: 10px; font: 700 13px 'DM Sans', system-ui, sans-serif; color: var(--muted); margin: 0 4px 8px; }
+
+.ficha { align-items: start; }
+.ficha .foto { border-radius: 26px; }
+.ficha .foto-vazia { background: radial-gradient(120% 100% at 30% 0, color-mix(in srgb, var(--cat) 55%, #17182f), #15162b); color: #fff; }
+.ficha h1 { font-size: 27px; letter-spacing: -.5px; }
+.ficha p { margin: 6px 0; }
+.ficha .onde { display: flex; align-items: center; gap: 5px; font-size: 14px; }
+.numeros { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 10px; }
+.numeros > div { background: var(--surface); border-radius: 16px; box-shadow: var(--sombra); padding: 10px 12px; min-width: 0; }
+.numeros small { display: block; font-size: 12px; color: var(--muted); }
+.numeros b { font-size: 14px; overflow-wrap: anywhere; }
+.ficha .com-quem { background: var(--info-soft); color: var(--info); border-radius: 14px; padding: 10px 12px; }
+
+.comparar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.comparar li { display: grid; grid-template-columns: minmax(64px, 30%) 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+.comparar li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comparar li i { height: 10px; border-radius: 9px; background: var(--primary-soft); overflow: hidden; }
+.comparar li i b { display: block; height: 100%; border-radius: 9px; }
+.panorama .situacoes button.f-uso b { color: var(--text-strong); }
+.panorama .situacoes button.f-man b { color: var(--warning); }
+.panorama .situacoes button.f-ok b { color: var(--success); font-size: 14px; }
+/* No computador os indicadores do topo já mostram esses dois números. */
+@media (min-width: 761px) { .panorama .situacoes button.f-uso, .panorama .situacoes button.f-man { display: none; } }
