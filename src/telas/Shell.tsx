@@ -38,6 +38,13 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'mais', rotulo: 'Mais', barra: true },
 ]
 
+const PAPEL = { admin: 'administrador', editor: 'editor', leitor: 'leitor' }
+const GRUPOS: { titulo: string; rotas: Rota[] }[] = [
+  { titulo: 'Dia a dia', rotas: ['inicio', 'estoque', 'escanear', 'emprestimos', 'agenda'] },
+  { titulo: 'Organização', rotas: ['orcamentos', 'inventario', 'etiquetas'] },
+  { titulo: 'Gestão', rotas: ['relatorios', 'membros'] },
+]
+
 interface Pacote { equipamentos: Equipamento[]; membros: Membro[]; emprestimos: Emprestimo[]; reservas: Reserva[] }
 
 /** Código vindo do link da etiqueta (?e= ou ?patrimonio=), lido uma vez ao abrir o app. */
@@ -112,32 +119,50 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
     abrirCodigo(codigo)
   }, [carregado, abrirCodigo])
 
+  const eu = membros.find(m => m.id === atual.membroId)
+  const inicial = (eu?.nome ?? atual.ministerio.nome).charAt(0).toUpperCase()
   const titulo = ROTAS.find(r => r.id === rota)?.rotulo ?? ''
   const noBarra = ['inicio', 'estoque', 'escanear', 'orcamentos', 'mais']
   return (
     <div className="shell">
       <nav className="lateral" aria-label="Navegação principal">
-        <strong className="marca">Patrimônio</strong>
+        <strong className="marca"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />Patrimônio</strong>
         {vinculos.length > 1 ? (
           <Seletor aria-label="Ministério" value={atual.ministerio.id} onChange={e => { setAtual(vinculos.find(v => v.ministerio.id === e.target.value)!); setCarregado(false); setVista({ t: 'lista' }) }}>
             {vinculos.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
           </Seletor>
         ) : <span className="muted">{atual.ministerio.nome}</span>}
-        {ROTAS.filter(r => r.id !== 'mais').map(r => (
-          <button key={r.id} aria-current={rota === r.id ? 'page' : undefined} onClick={() => ir(r.id)}>
-            <Icone nome={r.id as NomeIcone} tamanho={20} />{r.rotulo}
-          </button>
+        {GRUPOS.map(g => (
+          <div key={g.titulo} className="grupo">
+            <span className="grupo-titulo">{g.titulo}</span>
+            {g.rotas.map(id => ROTAS.find(r => r.id === id)!).map(r => (
+              <button key={r.id} aria-current={rota === r.id ? 'page' : undefined} onClick={() => ir(r.id)}>
+                <Icone nome={r.id as NomeIcone} tamanho={19} />{r.rotulo}
+              </button>
+            ))}
+          </div>
         ))}
-        <button aria-current={rota === 'mais' ? 'page' : undefined} onClick={() => ir('mais')}><Icone nome="mais" tamanho={20} />Mais</button>
-        <button onClick={() => void sair()}>Sair</button>
+        <div className="rodape">
+          <button aria-current={rota === 'mais' ? 'page' : undefined} onClick={() => ir('mais')}><Icone nome="mais" tamanho={19} />Mais</button>
+          <div className="usuario">
+            <span className="avatar" aria-hidden="true">{inicial}</span>
+            <span><strong>{eu?.nome ?? 'Você'}</strong><small>{PAPEL[atual.papel]}</small></span>
+            <button aria-label="Sair" title="Sair" onClick={() => void sair()}><Icone nome="sair" tamanho={18} /></button>
+          </div>
+        </div>
       </nav>
+
       <main className="conteudo">
         <div className="topo no-print">
           <div className="cabeca">
-            <div><small>Ministério · {{ admin: 'administrador', editor: 'editor', leitor: 'leitor' }[atual.papel]}</small><strong>{atual.ministerio.nome}</strong></div>
-            <span className="avatar" aria-hidden="true">{(membros.find(m => m.id === atual.membroId)?.nome ?? atual.ministerio.nome).charAt(0).toUpperCase()}</span>
+            <div><small>Ministério · {PAPEL[atual.papel]}</small><strong>{atual.ministerio.nome}</strong></div>
+            <span className="avatar" aria-hidden="true">{inicial}</span>
           </div>
           <BuscaGlobal itens={equipamentos} aoEscolher={id => abrir({ t: 'detalhe', id })} />
+          <div className="topo-acoes">
+            <button className="btn btn-sec" aria-label="Alternar tema claro/escuro" title="Tema claro/escuro" onClick={ev => trocarTema({ x: ev.clientX, y: ev.clientY })}><Icone nome="tema" tamanho={18} /></button>
+            {podeEditar && <button className="btn" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" tamanho={18} />Novo equipamento</button>}
+          </div>
         </div>
         {offline && <p className="aviso no-print" role="status">Sem conexão: mostrando a cópia de {new Date(offlineDesde!).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}. Só consulta; para alterar, volte a ficar online.</p>}
         {erro && <p className="erro" role="alert">{erro} <button className="link" onClick={() => void recarregar()}>Tentar de novo</button></p>}

@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { combinaBusca, estadoGarantia, estoqueBaixo, moeda, SITUACAO } from '../lib/formato'
 import { Icone } from '../lib/icones'
+import { useComputador } from '../lib/movimento'
+import { Tabela } from './Tabela'
 import { Detalhe } from './Detalhe'
 import { Formulario } from './Formulario'
 import { SeloGarantia, SeloSituacao } from './Selos'
@@ -20,6 +22,7 @@ export function Estoque({ ctx, vista, setVista }: { ctx: Contexto; vista: Vista;
 type Filtro = 'todos' | 'garantia' | 'baixo'
 
 function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void }) {
+  const computador = useComputador()
   const [q, setQ] = useState('')
   const [tipo, setTipo] = useState('')
   const [situacao, setSituacao] = useState('')
@@ -43,7 +46,7 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
 
   return (
     <>
-      <div className="titulo-linha">
+      <div className="titulo-linha titulo-estoque">
         <h1>Estoque</h1>
         {ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>+ Novo equipamento</button>}
       </div>
@@ -74,7 +77,7 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
       <p className="muted" role="status">{lista.length} {lista.length === 1 ? 'item' : 'itens'}{lista.length > 0 && <span> · valor <span className="valor">{moeda(total)}</span></span>}</p>
       {todos.length === 0 && <div className="card"><p>Nenhum equipamento cadastrado ainda.</p>{ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>Cadastrar o primeiro</button>}</div>}
       {todos.length > 0 && lista.length === 0 && <div className="card"><p>Nada encontrado com esses filtros.</p></div>}
-      <ul className="lista">
+      {computador ? lista.length > 0 && <Tabela itens={lista} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : <ul className="lista">
         {lista.map(e => (
           <li key={e.id}>
             <button className="linha" onClick={() => setVista({ t: 'detalhe', id: e.id })}>
@@ -90,7 +93,7 @@ function Lista({ ctx, setVista }: { ctx: Contexto; setVista: (v: Vista) => void 
             </button>
           </li>
         ))}
-      </ul>
+      </ul>}
     </>
   )
 }

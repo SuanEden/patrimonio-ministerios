@@ -1,12 +1,14 @@
 import { useState } from 'react'
+import { Painel } from './Painel'
 import type { Contexto, Vista } from '../lib/contexto'
 import { dataBR, emAtraso, estadoGarantia, estadoManutencao, estoqueBaixo, moeda } from '../lib/formato'
 import { Icone, type NomeIcone } from '../lib/icones'
-import { alternarValores, useContador, valoresOcultos } from '../lib/movimento'
+import { alternarValores, useComputador, useContador, valoresOcultos } from '../lib/movimento'
 
 interface Alerta { chave: string; id: string; icone: NomeIcone; nome: string; texto: string; selo: string; tom: 'perigo' | 'aviso' }
 
 export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'escanear' | 'estoque' | 'orcamentos') => void }) {
+  const computador = useComputador()
   const todos = ctx.equipamentos
   const [oculto, setOculto] = useState(valoresOcultos)
   const pat = todos.filter(e => e.tipo === 'patrimonio')
@@ -47,6 +49,11 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
   return (
     <>
       <h1 className="so-leitor">Início</h1>
+      {computador && <div className="indicadores">
+        {([['Itens cadastrados', todos.length, 'estoque'], ['Disponíveis', disponiveis, 'certo'], ['Em uso', emUso, 'emprestimos'], ['Em manutenção', manutencao, 'inventario']] as const).map(([rotulo, n, icone]) => (
+          <button key={rotulo} className="card" onClick={() => ir('estoque')}><span className="icone-caixa"><Icone nome={icone} /></span><span><strong>{n}</strong><span className="muted">{rotulo}</span></span></button>
+        ))}
+      </div>}
       <div className="painel">
       <div>
       <section className="heroi" aria-label="Resumo do patrimônio">
@@ -89,6 +96,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         )}
       </section>
       </div>
+      {computador && todos.length > 0 && <Painel ctx={ctx} abrir={abrir} />}
       {todos.length === 0 && ctx.podeEditar && <div className="card"><p>Comece cadastrando seu primeiro equipamento.</p>
         <button className="btn" onClick={() => abrir({ t: 'form' })}>Cadastrar equipamento</button></div>}
     </>

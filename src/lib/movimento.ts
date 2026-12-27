@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 export const semMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -50,3 +50,12 @@ export function escolherCor(cor: 'indigo' | 'verde') {
   else delete document.documentElement.dataset.cor
   localStorage.setItem('cor', cor)
 }
+
+const COMPUTADOR = '(min-width: 761px)'
+const assinar = (avisar: () => void) => {
+  const m = window.matchMedia(COMPUTADOR)
+  m.addEventListener('change', avisar)
+  return () => m.removeEventListener('change', avisar)
+}
+/** Tela de computador (menu lateral), acompanhando o redimensionamento. */
+export const useComputador = () => useSyncExternalStore(assinar, () => window.matchMedia(COMPUTADOR).matches)
