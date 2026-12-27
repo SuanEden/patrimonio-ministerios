@@ -2,14 +2,16 @@ import { useState } from 'react'
 import { Painel } from './Painel'
 import type { Contexto, Vista } from '../lib/contexto'
 import { dataBR, emAtraso, estadoGarantia, estadoManutencao, estoqueBaixo, moeda } from '../lib/formato'
+import { incompletos } from '../lib/completar'
 import { Icone, type NomeIcone } from '../lib/icones'
 import { alternarValores, useComputador, useContador, valoresOcultos } from '../lib/movimento'
 
 interface Alerta { chave: string; id: string; icone: NomeIcone; nome: string; texto: string; selo: string; tom: 'perigo' | 'aviso' }
 
-export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'escanear' | 'estoque' | 'orcamentos') => void }) {
+export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'escanear' | 'estoque' | 'orcamentos' | 'completar') => void }) {
   const computador = useComputador()
   const todos = ctx.equipamentos
+  const faltando = incompletos(todos).length
   const [oculto, setOculto] = useState(valoresOcultos)
   const pat = todos.filter(e => e.tipo === 'patrimonio')
   const conta = (s: string) => pat.filter(e => e.situacao === s).length
@@ -83,6 +85,10 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
       </div>
       </div>
       <section aria-labelledby="h-atencao">
+        {ctx.podeEditar && faltando > 0 && <button className="linha atalho-completar" onClick={() => ir('completar')}>
+          <span className="icone-caixa"><Icone nome="inventario" /></span>
+          <span className="linha-corpo"><strong>Completar cadastro</strong><span className="muted">{faltando} {faltando === 1 ? 'item sem' : 'itens sem'} valor, local ou foto</span></span>
+        </button>}
         <h2 id="h-atencao" className="secao-titulo">Precisa de atenção</h2>
         {alertas.length === 0 ? (
           <div className="card linha-vazia"><span className="icone-caixa"><Icone nome="certo" /></span><p className="muted">Tudo em dia: nada atrasado, vencendo ou em falta.</p></div>

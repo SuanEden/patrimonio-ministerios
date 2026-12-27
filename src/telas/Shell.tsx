@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { APP_URL } from '../lib/app'
 import { Icone, type NomeIcone } from '../lib/icones'
 import { podeSair, temDigitado } from '../lib/guarda'
+import { useInstalar } from '../lib/instalar'
 import { escolherCor, trocarTema } from '../lib/movimento'
 import type { Contexto, Vista } from '../lib/contexto'
 import { carregarEmprestimos, carregarEquipamentos, carregarMembros, carregarReservas } from '../lib/dados'
@@ -20,10 +21,11 @@ const Inventarios = lazy(() => import('./Inventario').then(m => ({ default: m.In
 const Orcamentos = lazy(() => import('./Orcamentos').then(m => ({ default: m.Orcamentos })))
 const Relatorios = lazy(() => import('./Relatorios').then(m => ({ default: m.Relatorios })))
 const Emprestimos = lazy(() => import('./Emprestimos').then(m => ({ default: m.Emprestimos })))
+const Completar = lazy(() => import('./Completar').then(m => ({ default: m.Completar })))
 const Importar = lazy(() => import('./Importar').then(m => ({ default: m.Importar })))
 const AgendaTela = lazy(() => import('./Reservas').then(m => ({ default: m.Agenda })))
 
-type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'mais'
+type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'completar' | 'mais'
 
 const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'inicio', rotulo: 'Início', barra: true },
@@ -36,17 +38,18 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'emprestimos', rotulo: 'Empréstimos', barra: false },
   { id: 'relatorios', rotulo: 'Relatórios', barra: false },
   { id: 'membros', rotulo: 'Membros', barra: false },
+  { id: 'completar', rotulo: 'Completar cadastro', barra: false },
   { id: 'mais', rotulo: 'Mais', barra: true },
 ]
 
 const PAPEL = { admin: 'administrador', editor: 'editor', leitor: 'leitor' }
 const GRUPOS: { titulo: string; rotas: Rota[] }[] = [
   { titulo: 'Dia a dia', rotas: ['inicio', 'estoque', 'escanear', 'emprestimos', 'agenda'] },
-  { titulo: 'Organização', rotas: ['orcamentos', 'inventario', 'etiquetas'] },
+  { titulo: 'Organização', rotas: ['completar', 'orcamentos', 'inventario', 'etiquetas'] },
   { titulo: 'Gestão', rotas: ['relatorios', 'membros'] },
 ]
 
-const ORDEM: Rota[] = ['inicio', 'estoque', 'escanear', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'membros', 'importar', 'mais']
+const ORDEM: Rota[] = ['inicio', 'estoque', 'escanear', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'membros', 'importar', 'completar', 'mais']
 const nivel = (r: Rota, v: Vista) => ORDEM.indexOf(r) * 10 + (r !== 'estoque' || v.t === 'lista' ? 0 : v.t === 'detalhe' ? 1 : 2)
 
 interface Pacote { equipamentos: Equipamento[]; membros: Membro[]; emprestimos: Emprestimo[]; reservas: Reserva[] }
@@ -70,6 +73,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
   const [aviso, setAviso] = useState('')
   const pendente = useRef<string | null>(codigoDoLink(vinculos[0].ministerio.sigla))
   const offline = offlineDesde !== null
+  const instalar = useInstalar()
   const podeEditar = atual.papel !== 'leitor' && !offline
 
   const aplicar = useCallback((p: Pacote) => { setEquipamentos(p.equipamentos); setMembros(p.membros); setEmprestimos(p.emprestimos); setReservas(p.reservas) }, [])
@@ -211,6 +215,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
         <div className="tela" data-dir={dir} key={rota === 'estoque' ? `estoque-${vista.t}` : rota}>
         {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} />}
         {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} />}
+        {rota === 'completar' && <Completar ctx={ctx} abrir={abrir} />}
         {rota === 'membros' && <Membros ctx={ctx} />}
         <Suspense fallback={<p className="muted" role="status">Carregando…</p>}>
           {rota === 'escanear' && <Escanear siglaPadrao={atual.ministerio.sigla} aoLer={abrirCodigo} />}
@@ -234,6 +239,7 @@ export function Shell({ vinculos }: { vinculos: Vinculo[] }) {
                 <button className="chip" onClick={() => escolherCor('indigo')}>Índigo</button>
                 <button className="chip" onClick={() => escolherCor('verde')}>Verde NEXO</button>
               </div></li>
+              {instalar && <li><button className="linha" onClick={instalar}><span className="icone-caixa"><Icone nome="importar" /></span><strong>Instalar o app neste aparelho</strong></button></li>}
               <li className="rodape-info">{offline ? 'Sem conexão: mostrando a cópia do aparelho' : 'Salvo na nuvem'} · versão {__VERSAO__}</li>
               <li><button className="linha" onClick={() => void sair()}><span className="icone-caixa"><Icone nome="sair" /></span><strong>Sair</strong></button></li>
             </ul>

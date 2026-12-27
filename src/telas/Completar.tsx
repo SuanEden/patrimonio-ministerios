@@ -1,0 +1,111 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import type { Contexto, Vista } from '../lib/contexto'
+import { falta, incompletos, mudancas, type Falta, type Rascunho } from '../lib/completar'
+import { cliente, enviarFoto } from '../lib/dados'
+import { marcarDigitado } from '../lib/guarda'
+import { Icone } from '../lib/icones'
+import { comprimirFoto } from '../lib/imagem'
+import { avisar } from '../lib/interacao'
+
+/** Preencher valor, local e foto de vários itens sem abrir um por um. */
+export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => void }) {
+  const [filtro, setFiltro] = useState<Falta | 'tudo'>('tudo')
+  const [rascunhos, setRascunhos] = useState<Record<string, Rascunho>>({})
+  const [localTodos, setLocalTodos] = useState('')
+  const [ocupado, setOcupado] = useState('')
+  const [erro, setErro] = useState('')
+
+  const pendentes = incompletos(ctx.equipamentos)
+  const lista = filtro === 'tudo' ? pendentes : pendentes.filter(e => falta(e, filtro))
+  const locais = [...new Set(ctx.equipamentos.map(e => e.local).filter(Boolean) as string[])].sort()
+  const semLocal = pendentes.filter(e => falta(e, 'local'))
+  const mexidos = Object.entries(rascunhos).filter(([, r]) => r.valor?.trim() || r.local?.trim())
+
+  useEffect(() => { marcarDigitado(mexidos.length > 0) }, [mexidos.length])
+  useEffect(() => () => marcarDigitado(false), [])
+
+  if (!ctx.podeEditar) return <div className="card"><p>Seu papel neste ministério só permite consultar, ou você está sem conexão.</p></div>
+
+  const escrever = (id: string, r: Rascunho) => setRascunhos(x => ({ ...x, [id]: { ...x[id], ...r } }))
+
+  async function salvar(ev: FormEvent) {
+    ev.preventDefault()
+    setErro('')
+    const prontos = mexidos.map(([id, r]) => ({ id, ...mudancas(r) }))
+    const ruim = prontos.find(p => p.erro)
+    if (ruim) return setErro(`${ctx.equipamentos.find(e => e.id === ruim.id)?.nome}: ${ruim.erro}`)
+    setOcupado('salvar')
+    let feitos = 0
+    for (const p of prontos) {
+      const { error } = await cliente().from('equipamentos').update(p.dados).eq('id', p.id)
+      if (error) { setErro(`Salvei ${feitos} de ${prontos.length}. Tente de novo os que ficaram.`); break }
+      feitos++
+      setRascunhos(x => Object.fromEntries(Object.entries(x).filter(([id]) => id !== p.id)))
+    }
+    await ctx.recarregar()
+    setOcupado('')
+    if (feitos) avisar(feitos === 1 ? '1 item salvo' : `${feitos} itens salvos`)
+  }
+
+  async function foto(id: string, arquivo: File | undefined) {
+    if (!arquivo) return
+    setErro('')
+    setOcupado(id)
+    try {
+      const path = await enviarFoto(ctx.vinculo.ministerio.id, id, await comprimirFoto(arquivo))
+      const { error } = await cliente().from('equipamentos').update({ foto_path: path }).eq('id', id)
+      if (error) throw error
+      await ctx.recarregar()
+      avisar('Foto salva')
+    } catch {
+      setErro('Não foi possível enviar a foto. Tente de novo.')
+    }
+    setOcupado('')
+  }
+
+  return (
+    <>
+      <h1>Completar cadastro</h1>
+      {pendentes.length === 0 ? (
+        <div className="card linha-vazia"><span className="icone-caixa"><Icone nome="certo" /></span><p>Todos os itens têm valor, local e foto.</p></div>
+      ) : (
+        <>
+          <div className="chips" role="group" aria-label="Mostrar">
+            {([['tudo', 'Tudo'], ['valor', 'Sem valor'], ['local', 'Sem local'], ['foto', 'Sem foto']] as const).map(([k, r]) => (
+              <button key={k} className="chip" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>
+                {r} ({k === 'tudo' ? pendentes.length : pendentes.filter(e => falta(e, k)).length})
+              </button>
+            ))}
+          </div>
+          {semLocal.length > 1 && (
+            <div className="card todos-local">
+              <label>Mesmo local para os {semLocal.length} itens sem local
+                <input list="locais" value={localTodos} onChange={e => setLocalTodos(e.target.value)} placeholder="Sala de mídia" /></label>
+              <button className="btn btn-sec" disabled={!localTodos.trim()}
+                onClick={() => { semLocal.forEach(e => escrever(e.id, { local: localTodos })); avisar('Preenchido. Confira e salve.') }}>Preencher</button>
+            </div>
+          )}
+          <datalist id="locais">{locais.map(l => <option key={l} value={l} />)}</datalist>
+          {erro && <p className="erro" role="alert">{erro}</p>}
+          <form onSubmit={salvar} noValidate>
+            <ul className="completar">{lista.map(e => (
+              <li key={e.id} className="card">
+                <button type="button" className="link" onClick={() => abrir({ t: 'detalhe', id: e.id })}>{e.nome}</button>
+                <small className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? `${e.quantidade} un.` : 'sem etiqueta')}</small>
+                <div className="campos">
+                  {falta(e, 'valor') && <input inputMode="decimal" aria-label={`Valor de ${e.nome}`} placeholder={e.tipo === 'consumivel' ? 'Valor por unidade' : 'Valor (R$)'}
+                    value={rascunhos[e.id]?.valor ?? ''} onChange={ev => escrever(e.id, { valor: ev.target.value })} />}
+                  {falta(e, 'local') && <input list="locais" aria-label={`Local de ${e.nome}`} placeholder="Local"
+                    value={rascunhos[e.id]?.local ?? ''} onChange={ev => escrever(e.id, { local: ev.target.value })} />}
+                  {falta(e, 'foto') && <label className="btn btn-sec foto-botao"><Icone nome="imagem" tamanho={18} />{ocupado === e.id ? 'Enviando…' : 'Foto'}
+                    <input type="file" accept="image/*" disabled={!!ocupado} aria-label={`Foto de ${e.nome}`} onChange={ev => { void foto(e.id, ev.target.files?.[0]); ev.target.value = '' }} /></label>}
+                </div>
+              </li>
+            ))}</ul>
+            {mexidos.length > 0 && <button className="btn salvar-fixo" disabled={!!ocupado}>{ocupado === 'salvar' ? 'Salvando…' : `Salvar ${mexidos.length} ${mexidos.length === 1 ? 'item' : 'itens'}`}</button>}
+          </form>
+        </>
+      )}
+    </>
+  )
+}
