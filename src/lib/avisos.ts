@@ -18,19 +18,32 @@ async function servidor<T>(acao: 'chave' | 'testar'): Promise<T> {
   return data as T
 }
 
-export const avisosLigados = async () => temAvisos() && Notification.permission === 'granted' && !!(await inscricao())
+/** Só conta como ligado se este aparelho está mesmo registrado no banco. */
+export async function avisosLigados() {
+  if (!temAvisos() || Notification.permission !== 'granted') return false
+  const s = await inscricao()
+  if (!s) return false
+  const { data } = await cliente().from('push_inscricoes').select('endpoint').eq('endpoint', s.endpoint)
+  return !!data?.length
+}
 
 export async function ligarAvisos() {
   if ((await Notification.requestPermission()) !== 'granted') throw new Error('O celular bloqueou os avisos. Libere nas configurações do site e tente de novo.')
   const { publica } = await servidor<{ publica: string }>('chave')
   const reg = await navigator.serviceWorker.ready
-  const s = (await reg.pushManager.getSubscription()) ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveBinaria(publica) })
+  let s: PushSubscription
+  try {
+    s = (await reg.pushManager.getSubscription()) ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveBinaria(publica) })
+  } catch (e) {
+    throw new Error(`Este celular não aceitou o registro dos avisos (${e instanceof Error ? e.message : 'erro desconhecido'}).`)
+  }
   const k = s.toJSON().keys ?? {}
   const { error } = await cliente().rpc('inscrever_aviso', { p_endpoint: s.endpoint, p_p256dh: k.p256dh, p_auth: k.auth })
-  if (error) throw new Error('Não foi possível ligar os avisos. O banco precisa da atualização.')
+  if (error) throw new Error(`Não foi possível registrar este aparelho (${error.message}).`)
 }
 
 export async function testarAviso() {
+  await ligarAvisos() // registra de novo, caso o registro deste aparelho tenha se perdido
   const { enviados } = await servidor<{ enviados: number }>('testar')
   if (!enviados) throw new Error('O aviso não saiu. Desligue e ligue os avisos de novo.')
 }

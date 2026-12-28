@@ -2,8 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Avisos no celular para escala, limpeza e manutenção (ligue em Mais)',
-  'O pastor escolhe a partir de qual valor o item é patrimônio',
+  'Avisos no celular: mostra o motivo quando o aparelho não consegue se registrar',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
