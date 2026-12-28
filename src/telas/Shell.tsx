@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { CARGO_GERAL, PAPEL } from '../lib/formato'
 import { APP_URL } from '../lib/app'
 import { Icone, type NomeIcone } from '../lib/icones'
 import { podeSair, temDigitado } from '../lib/guarda'
@@ -51,7 +52,6 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'mais', rotulo: 'Mais', barra: true },
 ]
 
-const PAPEL = { admin: 'Líder', editor: 'Liderado que edita', leitor: 'Liderado' }
 /** O que se usa todo dia fica solto; o resto, em pastas. O "Mais" do celular usa as mesmas pastas. */
 const PRINCIPAIS: Rota[] = ['inicio', 'estoque', 'escanear']
 const PASTAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
@@ -188,7 +188,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   }, [carregado, abrirCodigo])
 
   const trocar = (id: string) => { if (id !== atual.ministerio.id) { setAtualId(id); setCarregado(false); setVista({ t: 'lista' }) } }
-  const cargo = atual.pastor ? 'Pastor' : PAPEL[atual.papel]
+  const cargo = atual.pastor ? CARGO_GERAL[atual.cargoGeral ?? 'pastor'] : PAPEL[atual.papel]
   const eu = membros.find(m => m.id === atual.membroId)
   const inicial = (eu?.nome ?? atual.ministerio.nome).charAt(0).toUpperCase()
   const titulo = ROTAS.find(r => r.id === rota)?.rotulo ?? ''

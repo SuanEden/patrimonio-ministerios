@@ -2,8 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Função escolhida numa janela, como o cargo',
-  'Colocar a mesma pessoa em vários ministérios de uma vez',
+  'Cargos: Pastor, Coordenador geral, Líder, Coordenador do ministério e Liderado',
+  'Escolher o ministério ao cadastrar uma pessoa',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

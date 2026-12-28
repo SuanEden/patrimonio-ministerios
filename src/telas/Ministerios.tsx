@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Seletor } from './Seletor'
+import { CARGO_GERAL } from '../lib/formato'
 import { cliente } from '../lib/dados'
 import { MINISTERIOS_PADRAO, semRepetir, siglaLivre } from '../lib/ministerios'
 import { Icone } from '../lib/icones'
@@ -21,6 +23,9 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
   const [nome, setNome] = useState('')
   const [sigla, setSigla] = useState('')
   const [email, setEmail] = useState('')
+  const [cargoNovo, setCargoNovo] = useState('pastor')
+  /** null = banco ainda sem a atualização dos cargos gerais. */
+  const [geral, setGeral] = useState<{ user_id: string; cargo: string; eu: boolean }[] | null>(null)
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
@@ -30,6 +35,8 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
       cliente().from('pastores').select('user_id, nome, email').order('criado_em'),
       cliente().auth.getSession(),
     ])
+    const g = await cliente().rpc('lideranca_geral')
+    setGeral(Array.isArray(g.data) ? (g.data as { user_id: string; cargo: string; eu: boolean }[]) : null)
     setResumo(Array.isArray(r.data) ? (r.data as Resumo[]) : [])
     setPastores(Array.isArray(p.data) ? (p.data as Pastor[]) : [])
     setEu(u.data.session?.user.id ?? '')
@@ -37,6 +44,11 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
   }, [])
   useEffect(() => { void carregar() }, [carregar])
 
+  // O dono é o primeiro pastor: só ele nomeia pastor e coordenador geral.
+  const meuCargo = geral?.find(g => g.eu)?.cargo ?? 'pastor'
+  const souPastor = meuCargo === 'pastor'
+  const cargoDe = (id: string) => CARGO_GERAL[geral?.find(g => g.user_id === id)?.cargo ?? 'pastor']
+  const souDono = !geral || pastores.find(p => cargoDe(p.user_id) === CARGO_GERAL.pastor)?.user_id === eu
   const nomes = vinculos.map(v => v.ministerio.nome)
   const siglas = vinculos.map(v => v.ministerio.sigla)
   const totalGeral = vinculos.reduce((s, v) => s + (somas?.get(v.ministerio.id)?.valor ?? 0), 0)
@@ -67,7 +79,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
   async function mudarPastor(rpc: 'tornar_pastor' | 'remover_pastor', args: Record<string, string>) {
     setErro('')
     const { error } = await cliente().rpc(rpc, args)
-    if (error) return setErro(/conta no sistema|ao menos um/.test(error.message) ? error.message : 'Não foi possível salvar.')
+    if (error) return setErro(/conta no sistema|ao menos um|primeiro pastor|próprio cargo/.test(error.message) ? error.message : 'Não foi possível salvar.')
     setEmail('')
     await carregar()
   }
@@ -100,11 +112,11 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
                 {r && <span className="muted">{r.itens} {r.itens === 1 ? 'item' : 'itens'} · {r.pessoas} {r.pessoas === 1 ? 'pessoa' : 'pessoas'}</span>}</span>
               <Icone nome="abrir" tamanho={16} />
             </button>
-            {r && Number(r.itens) === 0 && vinculos.length > 1 && <button className="apagar" aria-label={`Apagar ${v.ministerio.nome}`} onClick={() => void apagar(v)}>Apagar</button>}
+            {souPastor && r && Number(r.itens) === 0 && vinculos.length > 1 && <button className="apagar" aria-label={`Apagar ${v.ministerio.nome}`} onClick={() => void apagar(v)}>Apagar</button>}
           </li>
         )
       })}</ul>
-      {!novo ? <button className="btn btn-sec" onClick={() => setNovo(true)}>+ Novo ministério</button> : (
+      {!souPastor ? null : !novo ? <button className="btn btn-sec" onClick={() => setNovo(true)}>+ Novo ministério</button> : (
         <form className="card form-grande" onSubmit={criar}>
           <h2>Novo ministério</h2>
           {faltam.length > 0 && <div className="sugestoes">{faltam.map(n => <button type="button" key={n} className="chip" onClick={() => escolher(n)}>{n}</button>)}</div>}
@@ -114,17 +126,20 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
             <button type="button" className="btn btn-sec" onClick={() => setNovo(false)}>Cancelar</button></div>
         </form>
       )}
-      <h2 className="secao-titulo">Pastores</h2>
+      <h2 className="secao-titulo">Liderança geral</h2>
       <ul className="lista">{pastores.map(p => (
         <li key={p.user_id} className="card membro">
-          <div className="linha-corpo"><strong>{p.nome}{p.user_id === eu ? ' (você)' : ''}</strong><span className="muted">{p.email}</span></div>
-          {pastores.length > 1 && p.user_id !== eu && <div className="acoes"><button className="btn btn-sec" onClick={() => void mudarPastor('remover_pastor', { p_user: p.user_id })}>Remover</button></div>}
+          <div className="linha-corpo"><strong>{p.nome}{p.user_id === eu ? ' (você)' : ''}</strong><span className="muted">{cargoDe(p.user_id)} · {p.email}</span></div>
+          {souDono && pastores.length > 1 && p.user_id !== eu && <div className="acoes"><button className="btn btn-sec" onClick={() => void mudarPastor('remover_pastor', { p_user: p.user_id })}>Remover</button></div>}
         </li>
       ))}</ul>
-      <form className="card form-grande" onSubmit={e => { e.preventDefault(); void mudarPastor('tornar_pastor', { p_email: email }) }}>
-        <label>Dar acesso de pastor (e-mail de quem já tem conta)<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
-        <button className="btn btn-sec">Tornar pastor</button>
-      </form>
+      {souDono && <form className="card form-grande" onSubmit={e => { e.preventDefault(); void mudarPastor('tornar_pastor', geral ? { p_email: email, p_cargo: cargoNovo } : { p_email: email }) }}>
+        <label>E-mail de quem já tem conta<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
+        {geral && <label>Cargo<Seletor value={cargoNovo} onChange={e => setCargoNovo(e.target.value)}>
+          {Object.entries(CARGO_GERAL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </Seletor></label>}
+        <button className="btn btn-sec">Dar o cargo</button>
+      </form>}
     </>
   )
 }

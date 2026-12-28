@@ -34,6 +34,9 @@ export default function App() {
     await supabase.rpc('aceitar_convites')
     // Se o banco ainda não foi atualizado, a função não existe e ninguém é tratado como pastor.
     const pastor = (await supabase.rpc('e_pastor')).data === true
+    // Sem a atualização do banco a função não existe: quem passa no e_pastor é pastor.
+    const geral = pastor ? (await supabase.rpc('lideranca_geral')).data as { cargo: 'pastor' | 'coordenador'; eu: boolean }[] | null : null
+    const cargoGeral = (Array.isArray(geral) && geral.find(g => g.eu)?.cargo) || 'pastor'
     const { data, error } = await supabase
       .from('membros')
       .select('id, papel, ministerios(id, nome, sigla, cor)')
@@ -48,7 +51,7 @@ export default function App() {
     if (pastor) {
       const todos = await supabase.from('ministerios').select('id, nome, sigla, cor').order('nome')
       if (todos.error) return setErro('Não foi possível carregar os ministérios. Verifique a conexão e tente de novo.')
-      lista = (todos.data as Ministerio[]).map(m => ({ membroId: lista.find(v => v.ministerio.id === m.id)?.membroId ?? '', papel: 'admin', pastor: true, ministerio: m }))
+      lista = (todos.data as Ministerio[]).map(m => ({ membroId: lista.find(v => v.ministerio.id === m.id)?.membroId ?? '', papel: 'admin', pastor: true, cargoGeral, ministerio: m }))
     }
     salvarCopia(chave, lista)
     setVinculos(lista)

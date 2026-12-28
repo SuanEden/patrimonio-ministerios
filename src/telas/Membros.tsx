@@ -33,6 +33,9 @@ export function Membros({ ctx }: { ctx: Contexto }) {
   const [ver, setVer] = useState<'lista' | 'organograma'>('lista')
   const [editando, setEditando] = useState('')
   const [tambem, setTambem] = useState<string[]>([])
+  const [destino, setDestino] = useState(ctx.vinculo.ministerio.id)
+
+  const lidero = [ctx.vinculo, ...ctx.outrosQueLidero]
 
   async function adicionar(ev: FormEvent) {
     ev.preventDefault()
@@ -41,23 +44,23 @@ export function Membros({ ctx }: { ctx: Contexto }) {
     // A conta é criada por uma função no servidor; o cadastro na equipe vale com ou sem ela.
     let conta = ''
     if (senha && email.trim()) {
-      const r = await cliente().functions.invoke('adicionar-pessoa', { body: { email: email.trim(), senha, ministerio: ctx.vinculo.ministerio.id } })
+      const r = await cliente().functions.invoke('adicionar-pessoa', { body: { email: email.trim(), senha, ministerio: destino } })
       conta = r.error ? 'Pessoa cadastrada, mas a conta com senha não foi criada (função ainda não instalada ou sem conexão).'
         : r.data?.jaExistia ? 'Pessoa cadastrada. Esse e-mail já tinha conta: a senha dela continua a mesma.'
           : 'Pessoa cadastrada. Passe o e-mail e a senha inicial para ela.'
     }
     const { error } = await cliente().from('membros').insert({
-      ministerio_id: ctx.vinculo.ministerio.id, nome: nome.trim(), email: vazio(email)?.toLowerCase() ?? null,
+      ministerio_id: destino, nome: nome.trim(), email: vazio(email)?.toLowerCase() ?? null,
       funcao: vazio(funcao), telefone: vazio(telefone), papel,
     })
     if (error) { setOcupado(false); return setErro(traduzir(error.message)) }
     // Mesma pessoa nos outros ministérios marcados; a conta é uma só, ligada pelo e-mail.
     const falhas: string[] = []
-    for (const id of tambem) {
+    for (const id of tambem.filter(x => x !== destino)) {
       const r = await cliente().from('membros').insert({
         ministerio_id: id, nome: nome.trim(), email: vazio(email)?.toLowerCase() ?? null, telefone: vazio(telefone), papel: 'leitor',
       })
-      if (r.error && !r.error.message.includes('membros_email_unico')) falhas.push(ctx.outrosQueLidero.find(v => v.ministerio.id === id)!.ministerio.nome)
+      if (r.error && !r.error.message.includes('membros_email_unico')) falhas.push(lidero.find(v => v.ministerio.id === id)!.ministerio.nome)
     }
     setOcupado(false); setTambem([])
     if (falhas.length) setErro(`Não entrou em: ${falhas.join(', ')}.`)
@@ -116,6 +119,9 @@ export function Membros({ ctx }: { ctx: Contexto }) {
         <form className="card form-grande" onSubmit={adicionar}>
           <h2>Adicionar pessoa</h2>
           <div className="grade">
+            <label>Ministério<Seletor value={destino} onChange={e => setDestino(e.target.value)}>
+              {lidero.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
+            </Seletor></label>
             <label>Nome<input required minLength={2} maxLength={120} value={nome} onChange={e => setNome(e.target.value)} /></label>
             <label>E-mail (usado para entrar)<input type="email" maxLength={200} value={email} onChange={e => setEmail(e.target.value)} /></label>
             <label>Senha inicial (opcional, 8 ou mais)<input minLength={8} maxLength={72} autoComplete="off" value={senha} onChange={e => setSenha(e.target.value)} /></label>
@@ -127,8 +133,8 @@ export function Membros({ ctx }: { ctx: Contexto }) {
               </Seletor>
             </label>
           </div>
-          <TambemEm opcoes={ctx.outrosQueLidero} marcados={tambem} mudar={setTambem} />
-          <p className="muted">Líder: tudo no ministério, inclusive pessoas. Liderado que edita: cadastra, movimenta e orça. Liderado: consulta e escaneia.</p>
+          <TambemEm opcoes={lidero.filter(v => v.ministerio.id !== destino)} marcados={tambem} mudar={setTambem} />
+          <p className="muted">Líder: tudo no ministério, inclusive pessoas. Coordenador: cadastra, movimenta e orça. Liderado: consulta e escaneia.</p>
           <div className="acoes"><button className="btn" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Adicionar'}</button></div>
         </form>
       )}

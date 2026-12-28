@@ -92,7 +92,8 @@ export const TIPO_MOVIMENTACAO: Record<string, string> = {
   entrada: 'Entrada no estoque', saida: 'Saída do estoque', baixa: 'Baixa', repasse: 'Repassado',
 }
 
-export const PAPEL: Record<string, string> = { admin: 'Líder', editor: 'Liderado que edita', leitor: 'Liderado' }
+export const PAPEL: Record<string, string> = { admin: 'Líder do ministério', editor: 'Coordenador do ministério', leitor: 'Liderado' }
+export const CARGO_GERAL: Record<string, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral' }
 
 export type EstadoManutencao = { tipo: 'sem' | 'ok' | 'vencendo' | 'vencida'; dias: number | null; proxima: string | null }
 

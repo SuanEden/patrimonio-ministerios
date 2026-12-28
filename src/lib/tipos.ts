@@ -12,6 +12,8 @@ export interface Vinculo {
   papel: Papel
   membroId: string
   pastor?: boolean
+  /** Só para quem está na liderança geral. */
+  cargoGeral?: 'pastor' | 'coordenador'
 }
 
 export type Conservacao = 'novo' | 'bom' | 'regular' | 'danificado' | 'nao_informado'

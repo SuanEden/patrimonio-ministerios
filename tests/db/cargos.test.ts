@@ -50,8 +50,9 @@ describe('pastor', () => {
     await expect(lider(() => db.query(`select tornar_pastor('lider@exemplo.test')`))).rejects.toThrow()
     await expect(pastor(() => db.query('select remover_pastor($1)', [PASTOR]))).rejects.toThrow('ao menos um')
     await pastor(() => db.query(`select tornar_pastor('Lider@exemplo.test')`))
-    await lider(() => db.query('select remover_pastor($1)', [PASTOR]))
-    expect(await lider(() => linhas('select 1 from pastores'))).toHaveLength(1)
+    await expect(lider(() => db.query('select remover_pastor($1)', [PASTOR]))).rejects.toThrow('primeiro pastor')
+    await pastor(() => db.query('select remover_pastor($1)', [LIDER]))
+    expect(await pastor(() => linhas('select 1 from pastores'))).toHaveLength(1)
   })
 
   it('ninguém se torna pastor gravando direto na tabela', async () => {
