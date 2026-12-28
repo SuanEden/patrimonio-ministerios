@@ -2,8 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Ficha do item reorganizada',
-  'Menu lateral sem sobreposição e barras de rolagem discretas',
+  'Funções prontas para escolher em Pessoas',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

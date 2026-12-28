@@ -7,6 +7,7 @@ import { Seletor } from './Seletor'
 import { Pedidos } from './Acessos'
 import { Organograma } from './Organograma'
 import { EditarPessoa } from './EditarPessoa'
+import { CampoFuncao } from './CampoFuncao'
 
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
@@ -106,7 +107,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
             <label>Nome<input required minLength={2} maxLength={120} value={nome} onChange={e => setNome(e.target.value)} /></label>
             <label>E-mail (usado para entrar)<input type="email" maxLength={200} value={email} onChange={e => setEmail(e.target.value)} /></label>
             <label>Senha inicial (opcional, 8 ou mais)<input minLength={8} maxLength={72} autoComplete="off" value={senha} onChange={e => setSenha(e.target.value)} /></label>
-            <label>Função<input maxLength={60} placeholder="Câmera, áudio, projeção…" value={funcao} onChange={e => setFuncao(e.target.value)} /></label>
+            <CampoFuncao ctx={ctx} valor={funcao} mudar={setFuncao} />
             <label>Telefone<input maxLength={30} inputMode="tel" value={telefone} onChange={e => setTelefone(e.target.value)} /></label>
             <label>Cargo
               <Seletor value={papel} onChange={e => setPapel(e.target.value as Papel)}>
