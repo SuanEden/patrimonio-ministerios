@@ -2,7 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'No Estoque, cabos e controles ficam dentro do equipamento principal',
+  'Avisos no celular para escala, limpeza e manutenção (ligue em Mais)',
+  'O pastor escolhe a partir de qual valor o item é patrimônio',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

@@ -66,7 +66,7 @@ Telas e organização serão refeitas, mantendo o que já funciona. **Os dados c
 ## 8. Limites (para não ter surpresa)
 
 - WhatsApp: o site monta a mensagem e abre o WhatsApp; quem toca em enviar é a pessoa.
-- Lembretes aparecem dentro do app. Notificação no celular com o app fechado é um trabalho à parte.
+- Lembretes aparecem dentro do app e, desde a 4.0.0, também como aviso no celular (Mais → Avisos no celular), às 8h.
 - O plano gratuito do Supabase tem limite de espaço para fotos e documentos e pausa quando fica sem uso.
 - Mudanças no banco: eu preparo o arquivo e você roda no Supabase, como da outra vez.
 

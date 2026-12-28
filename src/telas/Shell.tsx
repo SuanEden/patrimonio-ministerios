@@ -18,6 +18,9 @@ import { Inicio } from './Inicio'
 import { Membros } from './Membros'
 import { Seletor } from './Seletor'
 import { Senha } from './Senha'
+import { AvisosCelular, ValorPatrimonio } from './Ajustes'
+import { supabase } from '../lib/supabase'
+import { LIMITE_PATRIMONIO } from '../lib/equipamentos'
 import { categoriaDoKit, podeEquipamento } from '../lib/permissoes'
 
 const Ministerios = lazy(() => import('./Ministerios').then(m => ({ default: m.Ministerios })))
@@ -84,6 +87,14 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const [emprestimos, setEmprestimos] = useState<Emprestimo[]>([])
   const [reservas, setReservas] = useState<Reserva[]>([])
   const [carregado, setCarregado] = useState(false)
+  const [limite, setLimite] = useState(() => lerCopia<number>('limite')?.dados ?? LIMITE_PATRIMONIO)
+  // Sem a atualização do banco a tabela não existe e vale o padrão.
+  const carregarLimite = useCallback(async () => {
+    const r = await supabase?.from('ajustes').select('limite_patrimonio_centavos').maybeSingle()
+    const v = (r?.data as { limite_patrimonio_centavos?: number } | null)?.limite_patrimonio_centavos
+    if (v) { setLimite(v); salvarCopia('limite', v) }
+  }, [])
+  useEffect(() => { void carregarLimite() }, [carregarLimite])
   const [pastas, setPastas] = useState<Record<string, boolean>>({})
   const [offlineDesde, setOfflineDesde] = useState<string | null>(null)
   const [erro, setErro] = useState('')
@@ -124,13 +135,13 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const ctx: Contexto = useMemo(() => {
     const perm = offline ? [] : membros.find(m => m.id === atual.membroId)?.permissoes ?? []
     return {
-      vinculo: atual, outrosQueLidero: vinculos.filter(v => v.papel === 'admin' && v.ministerio.id !== atual.ministerio.id), equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar, ehAdmin: (atual.papel === 'admin' || atual.papel === 'editor') && !offline, ehLider: atual.papel === 'admin' && !offline,
+      limite, vinculo: atual, outrosQueLidero: vinculos.filter(v => v.papel === 'admin' && v.ministerio.id !== atual.ministerio.id), equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar, ehAdmin: (atual.papel === 'admin' || atual.papel === 'editor') && !offline, ehLider: atual.papel === 'admin' && !offline,
       podeItem: e => podeEditar || podeEquipamento(perm, categoriaDoKit(e, equipamentos)),
       algumEquip: podeEditar || perm.some(p => p.startsWith('equip:')),
       podeOrcar: podeEditar || perm.includes('orcamentos'),
       podeEscalar: podeEditar || perm.includes('escalas'),
     }
-  }, [atual, vinculos, equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar])
+  }, [atual, vinculos, equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar, limite])
 
   const [dir, setDir] = useState<'frente' | 'volta'>('frente')
   const posicao = useRef({ rota, vista })
@@ -287,6 +298,12 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
               <button className="chip" onClick={() => escolherCor('verde')}>Verde NEXO</button>
               <button className="chip" onClick={alternarLetra}>Letra grande</button>
             </div></div>
+            <h2 className="secao-titulo menu-grupo">Avisos no celular</h2>
+            <AvisosCelular />
+            {pastor && !offline && <>
+              <h2 className="secao-titulo menu-grupo">Valor do patrimônio</h2>
+              <ValorPatrimonio key={limite} limite={limite} aoSalvar={carregarLimite} />
+            </>}
             <h2 className="secao-titulo menu-grupo">Minha senha</h2>
             <Senha />
             <ul className="lista">

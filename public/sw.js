@@ -20,3 +20,17 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); return res })))
   }
 })
+
+// Avisos no celular.
+self.addEventListener('push', e => {
+  let d = {}
+  try { d = e.data.json() } catch { /* sem conteúdo */ }
+  e.waitUntil(self.registration.showNotification(d.titulo || 'Patrimônio', { body: d.corpo || '', icon: RAIZ + 'icone-192.png' }))
+})
+self.addEventListener('notificationclick', e => {
+  e.notification.close()
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const aberta = cs.find(c => c.url.startsWith(RAIZ))
+    return aberta ? aberta.focus() : self.clients.openWindow(RAIZ)
+  }))
+})

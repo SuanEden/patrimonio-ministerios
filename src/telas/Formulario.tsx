@@ -3,7 +3,7 @@ import { CATEGORIAS } from '../lib/completar'
 import type { Contexto, Vista } from '../lib/contexto'
 import { caminhoFoto, cliente, enviarDocumento, enviarFoto, validarDocumento } from '../lib/dados'
 import { exigePatrimonio, sugerirNomes } from '../lib/equipamentos'
-import { centavosParaTexto, CONSERVACAO, lerValor } from '../lib/formato'
+import { moeda, centavosParaTexto, CONSERVACAO, lerValor } from '../lib/formato'
 import { comprimirFoto } from '../lib/imagem'
 import type { Conservacao, Equipamento } from '../lib/tipos'
 import { Seletor } from './Seletor'
@@ -47,7 +47,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
   const set = <K extends keyof Campos>(k: K, v: Campos[K]) => { marcarDigitado(true); setC(x => ({ ...x, [k]: v })) }
   useEffect(() => () => marcarDigitado(false), [])
   // Item novo a partir do limite é patrimônio. Quem já existe não é bloqueado, só aparece como pendente.
-  const obrigatorio = !vista.id && exigePatrimonio(lerValor(c.valor))
+  const obrigatorio = !vista.id && exigePatrimonio(lerValor(c.valor), ctx.limite)
   const patrimonio = obrigatorio || c.tipo === 'patrimonio'
   const temAnexos = !!editando && ctx.equipamentos.some(e => e.anexado_a === editando.id)
   const principais = ctx.equipamentos.filter(e => !e.anexado_a && e.id !== editando?.id)
@@ -97,8 +97,8 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     const min = c.quantidade_minima.trim() === '' ? null : Number(c.quantidade_minima)
     if (min !== null && (!Number.isInteger(min) || min < 0)) return setErro('Quantidade mínima inválida.')
     if (c.garantia_ate && c.data_compra && c.garantia_ate < c.data_compra) return setErro('A garantia não pode terminar antes da data da compra.')
-    if (obrigatorio && !c.codigo.trim()) return setErro('A partir de R$ 100 o item precisa de etiqueta.')
-    if (obrigatorio && !foto) return setErro('A partir de R$ 100 o item precisa de foto.')
+    if (obrigatorio && !c.codigo.trim()) return setErro(`A partir de ${moeda(ctx.limite)} o item precisa de etiqueta.`)
+    if (obrigatorio && !foto) return setErro(`A partir de ${moeda(ctx.limite)} o item precisa de foto.`)
     const limpeza = c.limpeza_cada_dias.trim() === '' ? null : Number(c.limpeza_cada_dias)
     if (limpeza !== null && (!Number.isInteger(limpeza) || limpeza < 1 || limpeza > 3650)) return setErro('Intervalo de limpeza inválido (1 a 3650 dias).')
     const rev = c.manutencao_cada_dias.trim() === '' ? null : Number(c.manutencao_cada_dias)
@@ -193,7 +193,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
           <Sugestoes opcoes={usados('local', [])} atual={c.local} escolher={v => set('local', v)} /></label>
         <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
       </div>
-      {obrigatorio && <p className="aviso-regra" role="status"><strong>A partir de R$ 100 é patrimônio.</strong> Precisa de etiqueta e foto.</p>}
+      {obrigatorio && <p className="aviso-regra" role="status"><strong>A partir de {moeda(ctx.limite)} é patrimônio.</strong> Precisa de etiqueta e foto.</p>}
       <label>{obrigatorio ? 'Foto (obrigatória)' : 'Foto'}
         <input type="file" accept="image/*" onChange={e => void escolherFoto(e.target.files?.[0])} />
         <small className="muted">A foto é reduzida automaticamente. {editando?.foto_path && !foto ? 'Escolher outra substitui a atual.' : ''}</small>

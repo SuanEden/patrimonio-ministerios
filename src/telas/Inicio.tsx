@@ -18,7 +18,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
   const todos = ctx.equipamentos
   const faltando = incompletos(todos).length
   const [oculto, setOculto] = useState(valoresOcultos)
-  const pendentes = ctx.podeEditar ? faltaPatrimoniar(todos) : []
+  const pendentes = ctx.podeEditar ? faltaPatrimoniar(todos, ctx.limite) : []
   const pat = todos.filter(e => e.tipo === 'patrimonio')
   const conta = (s: string) => pat.filter(e => e.situacao === s).length
   const disponiveis = conta('disponivel'), emUso = conta('em_uso'), manutencao = conta('manutencao')
@@ -101,7 +101,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
           <span className="muted">Falta valor, local, categoria ou foto</span>
         </button>}
         {pendentes.length > 0 && <details className="card patrimoniar">
-          <summary><strong>{pendentes.length} {pendentes.length === 1 ? 'item falta' : 'itens faltam'} patrimoniar</strong><span className="muted">A partir de R$ 100: etiqueta e foto</span></summary>
+          <summary><strong>{pendentes.length} {pendentes.length === 1 ? 'item falta' : 'itens faltam'} patrimoniar</strong><span className="muted">A partir de {moeda(ctx.limite)}: etiqueta e foto</span></summary>
           <ul className="lista">{pendentes.map(e => (
             <li key={e.id}><button className="linha" onClick={() => abrir({ t: 'detalhe', id: e.id })}>
               <span className="linha-corpo"><strong>{e.nome}</strong><span className="muted">Falta {[e.tipo !== 'patrimonio' || !e.codigo ? 'etiqueta' : null, !e.foto_path ? 'foto' : null].filter(Boolean).join(' e ')}</span></span>

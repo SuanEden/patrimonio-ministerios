@@ -1,6 +1,8 @@
 import type { Reserva, Emprestimo, Equipamento, Membro, Vinculo } from './tipos'
 
 export interface Contexto {
+  /** A partir deste valor (centavos) o item é patrimônio. */
+  limite: number
   vinculo: Vinculo
   /** Outros ministérios que a pessoa logada lidera (para anexar pessoas). */
   outrosQueLidero: Vinculo[]

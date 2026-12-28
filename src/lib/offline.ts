@@ -1,3 +1,4 @@
+import { desligarAvisos } from './avisos'
 import { supabase } from './supabase'
 
 /** Cópia local só de leitura, para consultar o estoque sem internet. Apagada ao sair. */
@@ -22,6 +23,8 @@ export function apagarCopias() {
 
 export async function sair() {
   apagarCopias()
+  // Sem internet ou sem os avisos no banco, sai do mesmo jeito.
+  await Promise.race([desligarAvisos().catch(() => {}), new Promise(r => setTimeout(r, 2000))])
   await supabase?.auth.signOut()
 }
 
