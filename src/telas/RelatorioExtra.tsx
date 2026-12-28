@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { gastosPorCategoria, totais, type Lancamento } from '../lib/caixa'
 import type { Contexto } from '../lib/contexto'
-import { corDe } from '../lib/cores'
+import { coresDistintas } from '../lib/cores'
 import { carregarEventos, cliente } from '../lib/dados'
 import { participacao, type Evento } from '../lib/escalas'
 import { moeda } from '../lib/formato'
-import { Anel } from './Anel'
+import { Grafico } from './Anel'
+import { Capa } from './Capa'
 import { Barras } from './Barras'
 
 const PERIODOS = [[30, '30 dias'], [90, '3 meses'], [365, 'Ano']] as const
@@ -43,11 +44,10 @@ export function Dinheiro({ ctx }: { ctx: Contexto }) {
     <>
       <Periodo dias={dias} mudar={setDias} />
       <article className="resumo-relatorio">
-        <h2>Dinheiro · {m.nome}</h2>
+        <Capa titulo="Relatório do dinheiro" ministerio={m.nome} />
         <div className="pdf-numeros"><div><small>Entrou</small><b>{moeda(t.entrou)}</b></div><div><small>Saiu</small><b>{moeda(t.saiu)}</b></div><div><small>Em caixa hoje</small><b>{moeda(saldo)}</b></div></div>
         {categorias.length === 0 ? <p className="muted">Nenhum gasto no período.</p> : <>
-          <div className="caixa-anel"><Anel fatias={categorias.map(c => ({ cor: corDe(c.nome), peso: c.total }))} numero={moeda(t.saiu)} legenda="saiu" /></div>
-          <Barras linhas={categorias.map(c => ({ nome: c.nome, peso: c.total, texto: moeda(c.total) }))} />
+          <div className="caixa-anel"><Grafico fatias={categorias.map((c, i) => ({ cor: coresDistintas(categorias.map(x => x.nome))[i], peso: c.total, nome: c.nome, texto: moeda(c.total) }))} numero={moeda(t.saiu)} legenda="saiu" /></div>
         </>}
       </article>
     </>
@@ -72,7 +72,7 @@ export function Pessoas({ ctx }: { ctx: Contexto }) {
     <>
       <Periodo dias={dias} mudar={setDias} />
       <article className="resumo-relatorio">
-        <h2>Pessoas · {m.nome}</h2>
+        <Capa titulo="Relatório de participação" ministerio={m.nome} />
         <div className="pdf-numeros"><div><small>Eventos</small><b>{p.eventos}</b></div><div><small>Pessoas</small><b>{ativos.length}</b></div><div><small>Sem servir</small><b>{p.semServir}</b></div></div>
         <Barras linhas={p.linhas.map(l => ({ id: l.membro_id, nome: nome(l.membro_id), peso: l.vezes, texto: `${l.vezes}×` }))} />
         {p.eventos > 0 && parados.length > 0 && <p className="aviso">Ainda não serviram no período: <strong>{parados.join(', ')}</strong>.</p>}

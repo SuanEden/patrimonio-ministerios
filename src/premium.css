@@ -265,3 +265,49 @@ dialog.leitor::backdrop { background: rgba(10, 8, 30, .6); backdrop-filter: blur
   .folha-a4:last-child { break-after: auto; }
   .folha-a4 svg { width: 60mm; height: 25mm; }
 }
+/* gráficos que se destacam */
+.anel.tocavel circle { cursor: pointer; pointer-events: stroke; transition: stroke-width .2s ease, opacity .2s ease; }
+.anel-escolhida { padding: 0 30px; pointer-events: none; }
+.anel > div { pointer-events: none; }
+.anel .anel-escolhida b { font-size: 20px; }
+.dica-anel { text-align: center; font-size: 13px; }
+.blocos-grupo .bloco[aria-pressed='true'] { outline: 2px solid var(--cat); outline-offset: -2px; background: color-mix(in srgb, var(--cat) 12%, var(--surface)); }
+.ver-grupo { width: 100%; min-height: 44px; margin-top: 4px; border: 0; border-radius: 12px; background: var(--primary-soft); color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; }
+.grafico-anel { display: grid; gap: 14px; align-items: center; break-inside: avoid; }
+@media (min-width: 640px) { .grafico-anel { grid-template-columns: 200px 1fr; } }
+.legenda-anel { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.legenda-anel button { width: 100%; display: grid; grid-template-columns: 14px 1fr auto 40px; gap: 10px; align-items: center; min-height: 44px; padding: 0 10px; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.legenda-anel button[aria-pressed='true'] { border-color: var(--primary); background: var(--primary-soft); }
+.legenda-anel i { width: 14px; height: 14px; border-radius: 4px; }
+.legenda-anel small { color: var(--muted); text-align: right; }
+/* com quem está */
+.painel-extra.com-conteudo { display: block; }
+.tudo-guardado { display: flex; gap: 14px; align-items: center; }
+.tudo-guardado b { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 16px; background: color-mix(in srgb, #2dd4bf 18%, transparent); color: #14b8a6; font-size: 22px; }
+.tudo-guardado div { display: grid; }
+.pessoas-com { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.pessoas-com li { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--border); border-radius: 18px; background: linear-gradient(150deg, var(--primary-soft), transparent 70%); }
+.pessoas-com li.atrasado { border-color: var(--danger); }
+.pessoas-com li > div { display: grid; gap: 4px; min-width: 0; }
+.pessoas-com .iniciais { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--cat); color: #111225; font-weight: 800; }
+.itens-com { display: flex; flex-wrap: wrap; gap: 6px; }
+.itens-com button { min-height: 36px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.itens-com small { color: var(--muted); }
+/* relatório com capa */
+.resumo-relatorio { display: grid; gap: 16px; }
+.capa { padding: 22px 24px; border-radius: 18px; background: linear-gradient(120deg, #2e2a72, #6d5ce7); color: #fff; }
+.capa h2 { color: #fff; font-size: 24px; margin: 6px 0 2px; }
+.capa small, .capa span { opacity: .85; }
+.resumo-relatorio .pdf-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; }
+.resumo-relatorio .pdf-numeros > div { border: 0; border-radius: 14px; padding: 12px 14px; background: var(--primary-soft); }
+.resumo-relatorio .pdf-numeros small { color: var(--muted); }
+.resumo-relatorio .pdf-numeros b { display: block; font-size: 22px; color: var(--text-strong); }
+.so-papel { display: none; }
+@media print {
+  :root, :root[data-tema='escuro'] { --bg: #fff; --surface: #fff; --text: #1d1b3a; --text-strong: #1d1b3a; --muted: #5f5d80; --border: #dddbee; --primary: #4b3fb0; --primary-soft: #f2f1fc; }
+  .so-papel { display: flex; }
+  .capa, .resumo-relatorio .pdf-numeros > div, .legenda-anel i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .grafico-anel { grid-template-columns: 200px 1fr; }
+  .anel circle { opacity: 1; stroke-width: 14px; }
+  .dica-anel { display: none; }
+}

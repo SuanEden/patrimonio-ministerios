@@ -4,10 +4,11 @@ import { baixarArquivo, paraCSV } from '../lib/csv'
 import { CONSERVACAO, dataBR, estadoGarantia, estadoManutencao, moeda, SITUACAO, TIPO_MOVIMENTACAO } from '../lib/formato'
 import { carregarMovimentacoesPeriodo, resumoPor } from '../lib/relatorios'
 import { Seletor } from './Seletor'
-import { Anel } from './Anel'
+import { Grafico } from './Anel'
+import { Capa, Assinaturas } from './Capa'
 import { Barras } from './Barras'
 import { Dinheiro, Pessoas } from './RelatorioExtra'
-import { corDe } from '../lib/cores'
+import { coresDistintas } from '../lib/cores'
 
 const hoje = () => new Date().toISOString().slice(0, 10)
 
@@ -19,6 +20,7 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
   const sigla = ctx.vinculo.ministerio.sigla.toLowerCase()
   const porCategoria = useMemo(() => resumoPor(ctx.equipamentos, e => e.categoria ?? 'Sem categoria'), [ctx.equipamentos])
   const porLocal = useMemo(() => resumoPor(ctx.equipamentos, e => e.local ?? 'Sem local'), [ctx.equipamentos])
+  const cores = coresDistintas(porCategoria.map(r => r.nome))
   const total = porCategoria.reduce((s, r) => s + r.valor, 0)
   const ativos = ctx.equipamentos.filter(e => e.situacao !== 'baixado')
   const bons = ativos.filter(e => e.conservacao === 'novo' || e.conservacao === 'bom').length
@@ -86,16 +88,22 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
       {aba === 'dinheiro' && ctx.ehAdmin && <Dinheiro ctx={ctx} />}
       {aba === 'pessoas' && <Pessoas ctx={ctx} />}
       {aba === 'equipamentos' && <article className="resumo-relatorio">
-        <h2>Resumo do patrimônio · {ctx.vinculo.ministerio.nome} · {dataBR(hoje())}</h2>
-        <p><strong>{ctx.equipamentos.length}</strong> itens cadastrados ({porLocal.reduce((s, r) => s + r.itens, 0)} unidades) · valor total <strong className="valor">{moeda(total)}</strong></p>
+        <Capa titulo="Relatório do patrimônio" ministerio={ctx.vinculo.ministerio.nome} />
+        <div className="pdf-numeros">
+          <div><small>Itens</small><b>{ctx.equipamentos.length}</b><small>{porLocal.reduce((s, r) => s + r.itens, 0)} unidades</small></div>
+          <div><small>Valor total</small><b className="valor">{moeda(total)}</b></div>
+          <div><small>Bom estado</small><b>{bons}</b></div>
+          <div><small>Precisa de cuidado</small><b>{cuidado}</b></div>
+        </div>
         {ativos.length > 0 && <>
-          <Anel fatias={porCategoria.map(r => ({ cor: corDe(r.nome), peso: r.itens }))} numero={String(ativos.length)} legenda="itens" />
+          <h3>Itens por categoria</h3>
+          <Grafico fatias={porCategoria.map((r, i) => ({ cor: cores[i], peso: r.itens, nome: r.nome, texto: `${r.itens} un.` }))} numero={String(porCategoria.reduce((s, r) => s + r.itens, 0))} legenda="unidades" />
           <h3>Valor por local</h3>
           <Barras linhas={porLocal.map(r => ({ nome: r.nome, peso: r.valor, texto: moeda(r.valor) }))} />
-          <div className="pdf-numeros"><div><small>Bom estado</small><b>{bons}</b></div><div><small>Precisa de cuidado</small><b>{cuidado}</b></div><div><small>Sem informar</small><b>{ativos.length - bons - cuidado}</b></div></div>
         </>}
         <Tabela titulo="Por categoria" linhas={porCategoria} />
         <Tabela titulo="Por local" linhas={porLocal} />
+        <Assinaturas />
       </article>}
     </>
   )

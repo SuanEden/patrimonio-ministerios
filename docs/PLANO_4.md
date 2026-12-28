@@ -21,9 +21,9 @@ Antes de reformular telas, mostrar exemplos. Publicar só com autorização.
 - Etiquetas: perguntar qual é o padrão usado
 
 ## C. Início, gráficos e relatórios
-- Gráfico clicável (fatia <-> lista) com legenda do que é cada cor
-- "Com quem está" novo
-- Relatórios e PDF bonitos
+- [x] Gráfico clicável (fatia <-> lista) com legenda do que é cada cor
+- [x] "Com quem está" novo
+- [x] Relatórios e PDF bonitos
 - Acabamento premium geral
 
 ## D. Pessoas

@@ -7,3 +7,14 @@ export function corDe(nome: string | null | undefined): string {
   for (const c of nome.trim().toLocaleLowerCase('pt-BR')) h = (h * 31 + c.charCodeAt(0)) >>> 0
   return PALETA[h % PALETA.length]
 }
+
+/** Cores de um gráfico: cada nome mantém a sua, sem duas iguais enquanto houver cor livre. */
+export function coresDistintas(nomes: (string | null | undefined)[]): string[] {
+  const usadas = new Set<string>()
+  return nomes.map(n => {
+    let cor = corDe(n)
+    if (n && usadas.has(cor)) cor = PALETA.find(c => !usadas.has(c)) ?? cor
+    usadas.add(cor)
+    return cor
+  })
+}
