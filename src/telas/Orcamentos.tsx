@@ -3,15 +3,18 @@ import type { Contexto } from '../lib/contexto'
 import { carregarDocumentosOrcamento, cliente, enviarDocumento, excluirDocumento, urlAssinada } from '../lib/dados'
 import { CATEGORIA_DOC, centavosParaTexto, dataBR, lerValor, moeda, tamanhoLegivel } from '../lib/formato'
 import {
-  emGrupos, linkWhatsApp, ORIGEM, PRIORIDADE, STATUS_ORCAMENTO, subtotal, textoWhatsApp, totais,
+  emGrupos, linkWhatsApp, partes, type VerPor, ORIGEM, PRIORIDADE, STATUS_ORCAMENTO, subtotal, textoWhatsApp, totais,
   type ItemOrcamento, type Orcamento,
 } from '../lib/orcamento'
 import type { Documento } from '../lib/tipos'
 import { Seletor } from './Seletor'
-import { Barras } from './Barras'
+import { Grafico } from './Anel'
+import { Assinaturas, Capa } from './Capa'
 import { avisar, confirmar } from '../lib/interacao'
 import { CampoData } from './Data'
 
+/** Cores bem diferentes entre si: o gráfico mostra no máximo sete partes. */
+const CORES_PARTES = ['#6c6cf5', '#2dd4bf', '#fb923c', '#ec4899', '#38bdf8', '#d6a77a', '#94a3b8']
 const COLUNAS_ITEM = 'id, orcamento_id, origem, equipamento_id, descricao, quantidade, valor_unit_centavos, prioridade, link, comprado, grupo, ordem'
 const COLUNAS_DETALHE = ', link_similar, observacao, motivo'
 const COLUNAS_ORC = 'id, nome, data_projeto, responsavel_id, status, observacoes'
@@ -57,6 +60,28 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
     <>
       <h1>Orçamentos</h1>
       {erro && <p className="erro" role="alert">{erro}</p>}
+      {orcs && orcs.length > 0 && (() => {
+        const abertos = orcs.filter(o => o.status === 'rascunho' || o.status === 'aprovado')
+        const t = totais(itens.filter(i => abertos.some(o => o.id === i.orcamento_id)))
+        return <div className="tres">
+          <div className="card"><small>Projetos abertos</small><b>{abertos.length}</b></div>
+          <div className="card"><small>Falta comprar</small><b className="valor">{moeda(t.faltaComprar)}</b></div>
+          <div className="card"><small>Já comprado</small><b className="valor">{moeda(t.pago)}</b></div>
+        </div>
+      })()}
+      {orcs?.length === 0 && <div className="card"><p className="muted">Nenhum orçamento ainda.</p></div>}
+      <ul className="projetos">{orcs?.map(o => {
+        const t = totais(itens.filter(i => i.orcamento_id === o.id))
+        const feito = t.total > 0 ? Math.round((t.pago / t.total) * 100) : 0
+        return <li key={o.id}><button className="projeto" onClick={() => setAberto(o.id)}>
+          <span className={`situacao ${o.status}`}>{STATUS_ORCAMENTO[o.status]}</span>
+          <strong>{o.nome}</strong>
+          <span className="muted">{o.data_projeto ? dataBR(o.data_projeto) : 'Sem data'} · {t.itensComprar} {t.itensComprar === 1 ? 'item' : 'itens'} a comprar</span>
+          <b className="valor">{moeda(t.total)}</b>
+          <span className="progresso" aria-hidden="true"><i style={{ width: `${feito}%` }} /></span>
+          <small>{feito}% comprado</small>
+        </button></li>
+      })}</ul>
       {ctx.podeOrcar && (
         <form className="card form-grande" onSubmit={criar}>
           <h2>Novo orçamento</h2>
@@ -67,13 +92,6 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
           <div className="acoes"><button className="btn">Criar</button></div>
         </form>
       )}
-      {orcs?.length === 0 && <div className="card"><p className="muted">Nenhum orçamento ainda.</p></div>}
-      <ul className="lista">{orcs?.map(o => {
-        const t = totais(itens.filter(i => i.orcamento_id === o.id))
-        return <li key={o.id}><button className="linha" onClick={() => setAberto(o.id)}>
-          <span className="linha-corpo"><strong>{o.nome}</strong>
-            <span className="muted">{o.data_projeto ? dataBR(o.data_projeto) + ' · ' : ''}{STATUS_ORCAMENTO[o.status]} · a gastar <span className="valor">{moeda(t.total)}</span></span></span></button></li>
-      })}</ul>
     </>
   )
 }
@@ -94,6 +112,10 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
   const [funcaoNova, setFuncaoNova] = useState('')
   const t = totais(itens)
   const c = cliente
+  const [verPor, setVerPor] = useState<VerPor>(() => itens.some(i => i.grupo) ? 'grupo' : 'item')
+  const pedacos = partes(itens, verPor)
+  const fatias = pedacos.map((p, k) => ({ nome: p.nome, peso: p.valor, texto: moeda(p.valor), cor: CORES_PARTES[k % CORES_PARTES.length] }))
+  const feito = t.total > 0 ? Math.round((t.pago / t.total) * 100) : 0
 
   const carregarExtras = useCallback(async () => {
     const [e, d] = await Promise.all([
@@ -162,7 +184,6 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
   }
 
   const grupos = useMemo(() => emGrupos(itens), [itens])
-  const ordenados = grupos.flatMap(g => g.itens)
   const pastas = grupos.map(g => g.grupo).filter(Boolean)
   const membrosLivres = ctx.membros.filter(m => m.ativo && !equipe.some(e => e.membro_id === m.id))
   const nomeMembro = (id: string) => ctx.membros.find(m => m.id === id)?.nome ?? 'Membro'
@@ -174,12 +195,21 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
       <div className="no-print">
         <button className="btn btn-sec" onClick={voltar}>← Orçamentos</button>
         <h1>{o.nome}</h1>
-        <div className="resumo">
-          <div className="card"><p className="muted">A gastar</p><strong className="numero valor">{moeda(t.total)}</strong></div>
-          <div className="card"><p className="muted">Já comprado</p><strong className="numero valor">{moeda(t.pago)}</strong></div>
-          <div className="card"><p className="muted">Falta comprar</p><strong className="numero valor">{moeda(t.faltaComprar)}</strong></div>
-          <div className="card"><p className="muted">Do estoque</p><strong className="numero valor">{moeda(t.estoque)}</strong></div>
-        </div>
+        <section className="card orc-topo" aria-label="Resumo do projeto">
+          <div className="orc-total"><small>Total a gastar</small><strong className="valor">{moeda(t.total)}</strong>
+            <span className="progresso" aria-hidden="true"><i style={{ width: `${feito}%` }} /></span>
+            <small>{feito}% comprado · {t.itensComprados} de {t.itensComprar} {t.itensComprar === 1 ? 'item' : 'itens'}</small></div>
+          <div className="orc-numeros">
+            <div><small>Já comprado</small><b className="valor">{moeda(t.pago)}</b></div>
+            <div><small>Falta comprar</small><b className="valor">{moeda(t.faltaComprar)}</b></div>
+            <div><small>Do estoque</small><b className="valor">{moeda(t.estoque)}</b></div>
+          </div>
+        </section>
+        {fatias.length > 0 && <section className="card orc-grafico" aria-label="Para onde vai o dinheiro">
+          <h2>Para onde vai o dinheiro</h2>
+          <div className="chips" role="group" aria-label="Dividir por">{([['grupo', 'Pasta'], ['item', 'Item'], ['prioridade', 'Prioridade']] as const).map(([k, r]) => <button type="button" key={k} className="chip" aria-pressed={verPor === k} onClick={() => setVerPor(k)}>{r}</button>)}</div>
+          <Grafico key={verPor} fatias={fatias} numero={String(fatias.length)} legenda={fatias.length === 1 ? 'parte' : 'partes'} />
+        </section>}
         <div className="acoes">
           <button className="btn" onClick={() => window.print()}>Gerar relatório (PDF)</button>
           <a className="btn btn-sec" href={linkWhatsApp(texto)} target="_blank" rel="noopener noreferrer">Enviar no WhatsApp</a>
@@ -189,8 +219,8 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
         {emCaixa !== null && t.faltaComprar > 0 && <p className="aviso">O caixa tem <strong className="valor">{moeda(emCaixa)}</strong>. {emCaixa >= t.faltaComprar
           ? 'Dá para comprar o que falta.' : <>Faltam <strong className="valor">{moeda(t.faltaComprar - emCaixa)}</strong> para este projeto.</>}</p>}
 
-        <form className="card form-grande" onSubmit={salvarCabecalho}>
-          <h2>Dados</h2>
+        <details className="card dobra"><summary>Dados do projeto</summary>
+        <form className="form-grande" onSubmit={salvarCabecalho}>
           <div className="grade">
             <label>Nome<input required disabled={!editar} minLength={2} maxLength={120} value={nome} onChange={e => setNome(e.target.value)} /></label>
             <label>Data<CampoData disabled={!editar} value={data} onChange={e => setData(e.target.value)} /></label>
@@ -201,6 +231,7 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
           <label>Observações<textarea rows={2} maxLength={2000} disabled={!editar} value={obs} onChange={e => setObs(e.target.value)} /></label>
           {editar && <div className="acoes"><button className="btn">Salvar dados</button></div>}
         </form>
+        </details>
 
         <section className="card" aria-labelledby="h-itens">
           <h2 id="h-itens">Itens ({itens.length})</h2>
@@ -226,8 +257,8 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
             </li>))}</ul>
           </div>)}
           {editar && (
+            <details className="dobra" open={itens.length === 0}><summary>+ Adicionar item</summary>
             <form className="envio" onSubmit={adicionar}>
-              <h3>Adicionar item</h3>
               <div className="grade">
                 <label>Origem<Seletor value={novo.origem} onChange={e => setNovo({ ...novo, origem: e.target.value as ItemOrcamento['origem'] })}>
                   {Object.entries(ORIGEM).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seletor></label>
@@ -248,11 +279,11 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
               </div>
               <div className="acoes"><button className="btn">Adicionar</button></div>
             </form>
+            </details>
           )}
         </section>
 
-        <section className="card" aria-labelledby="h-eq">
-          <h2 id="h-eq">Equipe</h2>
+        <details className="card dobra"><summary>Equipe ({equipe.length})</summary>
           {equipe.length === 0 && <p className="muted">Ninguém escalado.</p>}
           <ul className="lista">{equipe.map(e => (
             <li key={e.membro_id} className="doc"><div className="linha-corpo"><strong>{nomeMembro(e.membro_id)}</strong><span className="muted">{e.funcao ?? ''}</span></div>
@@ -264,10 +295,9 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
               <button className="btn btn-sec" disabled={!membroNovo} onClick={() => void op(() => c().from('orcamento_membros').insert({ orcamento_id: o.id, membro_id: membroNovo, ministerio_id: ctx.vinculo.ministerio.id, funcao: funcaoNova.trim() || null }), carregarExtras).then(() => { setMembroNovo(''); setFuncaoNova('') })}>Escalar</button>
             </div>
           )}
-        </section>
+        </details>
 
-        <section className="card" aria-labelledby="h-od">
-          <h2 id="h-od">Documentos (cotações, comprovantes)</h2>
+        <details className="card dobra"><summary>Documentos ({docs.length})</summary>
           {docs.length === 0 && <p className="muted">Nenhum documento.</p>}
           <ul className="lista">{docs.map(d => (
             <li key={d.id} className="doc"><button className="linha" onClick={() => void abrirDoc(d)}><span className="linha-corpo"><strong>{d.nome}</strong>
@@ -275,32 +305,36 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
               {editar && <button className="btn btn-sec" aria-label={`Excluir ${d.nome}`} onClick={() => void excluirDocumento(d).then(carregarExtras)}>Excluir</button>}</li>))}</ul>
           {editar && <label className="envio">Anexar arquivo (PDF ou imagem, até 5 MB)
             <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => { void anexar(e.target.files?.[0]); e.target.value = '' }} /></label>}
-        </section>
+        </details>
       </div>
 
       <article className="so-impressao">
-        <div className="pdf-cabecalho"><span>{ctx.vinculo.ministerio.nome}</span><span>{new Date().toLocaleDateString('pt-BR')}</span></div>
-        <h1>Projeto: {o.nome}</h1>
-        <p>{o.data_projeto ? `Data: ${dataBR(o.data_projeto)} · ` : ''}Situação: {STATUS_ORCAMENTO[o.status]}</p>
-        {o.justificativa && <p>{o.justificativa}</p>}
-        <div className="pdf-numeros">
-          <div><small>Total a gastar</small><b>{moeda(t.total)}</b></div>
-          {emCaixa !== null && <div><small>Em caixa</small><b>{moeda(emCaixa)}</b></div>}
-          {emCaixa !== null ? <div><small>Falta arrecadar</small><b>{moeda(Math.max(0, t.faltaComprar - emCaixa))}</b></div> : <div><small>Falta comprar</small><b>{moeda(t.faltaComprar)}</b></div>}
-          {t.pago > 0 && <div><small>Já comprado</small><b>{moeda(t.pago)}</b></div>}
+        <div className="resumo-relatorio">
+          <Capa titulo={o.nome} ministerio={ctx.vinculo.ministerio.nome} />
+          <p>{o.data_projeto ? `Data do evento: ${dataBR(o.data_projeto)} · ` : ''}Situação: {STATUS_ORCAMENTO[o.status]}</p>
+          {o.justificativa && <p>{o.justificativa}</p>}
+          <div className="pdf-numeros">
+            <div><small>Total a gastar</small><b>{moeda(t.total)}</b></div>
+            {emCaixa !== null && <div><small>Em caixa</small><b>{moeda(emCaixa)}</b></div>}
+            {emCaixa !== null ? <div><small>Falta arrecadar</small><b>{moeda(Math.max(0, t.faltaComprar - emCaixa))}</b></div> : <div><small>Falta comprar</small><b>{moeda(t.faltaComprar)}</b></div>}
+            {t.pago > 0 && <div><small>Já comprado</small><b>{moeda(t.pago)}</b></div>}
+          </div>
+          {fatias.length > 0 && <Grafico key={verPor} fatias={fatias} numero={String(fatias.length)} legenda={fatias.length === 1 ? 'parte' : 'partes'} />}
+          <table>
+            <thead><tr><th>Item</th><th>Qtd</th><th>Unitário</th><th>Subtotal</th></tr></thead>
+            {grupos.map(g => <tbody key={g.grupo}>
+              {grupos.length > 1 && <tr className="pdf-pasta"><th colSpan={3}>{g.grupo || 'Sem pasta'}</th><th>{moeda(g.total)}</th></tr>}
+              {g.itens.map(i => <tr key={i.id}><td>{i.descricao}{i.origem === 'estoque' ? ' (do estoque)' : i.comprado ? ' (comprado)' : ''}
+                {(i.motivo || i.observacao) && <div className="pdf-item">{[i.motivo, i.observacao && `Obs.: ${i.observacao}`].filter(Boolean).join(' · ')}</div>}
+                {i.link && <div className="pdf-item"><a href={i.link}>Onde comprar</a>{i.link_similar && <> · <a href={i.link_similar}>Parecido</a></>}</div>}</td>
+                <td>{i.quantidade}</td><td>{moeda(i.valor_unit_centavos)}</td><td>{moeda(subtotal(i))}</td></tr>)}
+            </tbody>)}
+          </table>
+          {equipe.length > 0 && <p>Equipe: {equipe.map(e => `${nomeMembro(e.membro_id)}${e.funcao ? ` (${e.funcao})` : ''}`).join(', ')}</p>}
+          {o.observacoes && <p>{o.observacoes}</p>}
+          <p className="pdf-item">Preços estimados, sem frete.</p>
+          <Assinaturas />
         </div>
-        <table>
-          <thead><tr><th>Item</th><th>Qtd</th><th>Unitário</th><th>Subtotal</th></tr></thead>
-          <tbody>{ordenados.map(i => <tr key={i.id}><td>{i.grupo ? `${i.grupo}: ` : ''}{i.descricao}{i.origem === 'estoque' ? ' (do estoque)' : i.comprado ? ' (comprado)' : ''}
-            {(i.motivo || i.observacao) && <div className="pdf-item">{[i.motivo, i.observacao && `Obs.: ${i.observacao}`].filter(Boolean).join(' · ')}</div>}
-            {i.link && <div className="pdf-item"><a href={i.link}>Onde comprar</a>{i.link_similar && <> · <a href={i.link_similar}>Parecido</a></>}</div>}</td>
-            <td>{i.quantidade}</td><td>{moeda(i.valor_unit_centavos)}</td><td>{moeda(subtotal(i))}</td></tr>)}</tbody>
-        </table>
-        {grupos.length > 1 && t.total > 0 && <Barras linhas={grupos.filter(g => g.total > 0).map(g => ({ nome: g.grupo || 'Sem pasta', peso: g.total, texto: moeda(g.total) }))} />}
-        {equipe.length > 0 && <p>Equipe: {equipe.map(e => `${nomeMembro(e.membro_id)}${e.funcao ? ` (${e.funcao})` : ''}`).join(', ')}</p>}
-        {o.observacoes && <p>{o.observacoes}</p>}
-        <p className="pdf-item">Preços estimados, sem frete.</p>
-        <div className="pdf-assinaturas"><span>Líder do ministério</span><span>Pastor</span></div>
       </article>
     </>
   )

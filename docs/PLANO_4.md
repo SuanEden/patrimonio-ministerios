@@ -33,4 +33,4 @@ Antes de reformular telas, mostrar exemplos. Publicar só com autorização.
 - [x] Escalas e participação: analisar antes de desenhar
 
 ## E. Dinheiro
-- Orçamentos e PDF com gráficos
+- [x] Orçamentos e PDF com gráficos

@@ -2,8 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Organograma que aproxima e arrasta, com perfil de cada pessoa',
-  'Ministérios em cartões e escalas com ranking de participação',
+  'Orçamentos com gráfico, barra de compras e telas mais limpas',
+  'PDF do orçamento com capa e gráfico',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

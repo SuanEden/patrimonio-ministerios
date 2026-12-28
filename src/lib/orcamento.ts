@@ -81,3 +81,18 @@ export function textoWhatsApp(o: Orcamento, itens: ItemOrcamento[], ministerio: 
 }
 
 export const linkWhatsApp = (texto: string) => `https://wa.me/?text=${encodeURIComponent(texto)}`
+
+export type VerPor = 'grupo' | 'prioridade' | 'item'
+
+/** Divide o total a gastar para o gráfico: as maiores partes e, se sobrar muita coisa, "Outros". */
+export function partes(itens: ItemOrcamento[], por: VerPor, maximo = 7): { nome: string; valor: number }[] {
+  const soma = new Map<string, number>()
+  for (const i of itens) {
+    if (i.origem === 'estoque' || subtotal(i) <= 0) continue
+    const nome = por === 'grupo' ? i.grupo || 'Sem pasta' : por === 'prioridade' ? `Prioridade ${PRIORIDADE[i.prioridade].toLowerCase()}` : i.descricao
+    soma.set(nome, (soma.get(nome) ?? 0) + subtotal(i))
+  }
+  const lista = [...soma].map(([nome, valor]) => ({ nome, valor })).sort((a, b) => b.valor - a.valor)
+  if (lista.length <= maximo) return lista
+  return [...lista.slice(0, maximo - 1), { nome: 'Outros', valor: lista.slice(maximo - 1).reduce((s, x) => s + x.valor, 0) }]
+}
