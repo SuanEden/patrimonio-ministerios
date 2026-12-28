@@ -46,14 +46,14 @@ export function EditarPessoa({ ctx, m, fechar }: { ctx: Contexto; m: Membro; fec
         <datalist id="areas">{areas.map(a => <option key={a} value={a} />)}</datalist>
       </div>
       {!ctx.ehLider ? null : m.papel === 'leitor' ? <>
-        <p className="muted">O que essa pessoa pode mudar. Sem marcar nada, ela só vê.</p>
+        <p className="muted">O que esse membro pode mudar. Sem marcar nada, ela só vê.</p>
         {opcoes.map(([k, t, s]) => (
           <label key={k} className="chave"><span><strong>{t}</strong><small>{s}</small></span>
             <input type="checkbox" role="switch" checked={perm.includes(k)} onChange={e => setPerm(e.target.checked ? [...perm, k] : perm.filter(x => x !== k))} /></label>
         ))}
       </> : <p className="muted">Líder e coordenador já podem mudar o ministério. As permissões separadas valem para liderados.</p>}
       {!ctx.ehLider ? null : m.email ? <TambemEm opcoes={ctx.outrosQueLidero} marcados={tambem} mudar={setTambem} />
-        : ctx.outrosQueLidero.length > 0 && <p className="muted">Para colocar em outro ministério, a pessoa precisa de e-mail.</p>}
+        : ctx.outrosQueLidero.length > 0 && <p className="muted">Para colocar em outro ministério, o membro precisa de e-mail.</p>}
       {erro && <p className="erro" role="alert">{erro}</p>}
       <div className="acoes"><button className="btn">Salvar</button><button type="button" className="btn btn-sec" onClick={fechar}>Cancelar</button></div>
     </form>

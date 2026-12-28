@@ -78,7 +78,7 @@ export function Escalas({ ctx }: { ctx: Contexto }) {
         <span className="linha-fim">{direita}</span></button></li>
     )
   }
-  const pessoas = (e: Evento) => { const n = new Set(e.escalas.map(s => s.membro_id)).size; return n === 1 ? '1 pessoa' : `${n} pessoas` }
+  const pessoas = (e: Evento) => { const n = new Set(e.escalas.map(s => s.membro_id)).size; return n === 1 ? '1 membro' : `${n} membros` }
   const passados = eventos.filter(e => !futuros.includes(e)).sort((a, b) => b.inicio.localeCompare(a.inicio)).slice(0, 10)
 
   return (
@@ -172,7 +172,7 @@ function Montar({ ctx, eventos, atual, voltar, salvo }: { ctx: Contexto; eventos
         <details className="card">
           <summary>Escalar em outra função</summary>
           <div className="grade">
-            <label>Pessoa<Seletor value={outra.membro} onChange={e => setOutra({ ...outra, membro: e.target.value })}><option value="">Escolha…</option>{ativos.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</Seletor></label>
+            <label>Membro<Seletor value={outra.membro} onChange={e => setOutra({ ...outra, membro: e.target.value })}><option value="">Escolha…</option>{ativos.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</Seletor></label>
             <label>Função<input maxLength={60} placeholder="Câmera, áudio…" value={outra.funcao} onChange={e => setOutra({ ...outra, funcao: e.target.value })} /></label>
           </div>
           <button type="button" className="btn btn-sec" disabled={!outra.membro || !outra.funcao.trim()} onClick={() => { if (!tem(outra.membro, outra.funcao.trim())) alternar(outra.membro, outra.funcao.trim()); setOutra({ membro: '', funcao: '' }) }}>Colocar na escala</button>
@@ -199,7 +199,7 @@ function Participacao({ ctx, eventos, voltar }: { ctx: Contexto; eventos: Evento
       <div className="chips" role="group" aria-label="Período">{([[30, '30 dias'], [90, '3 meses'], [365, 'Ano']] as const).map(([d, r]) => <button key={d} className="chip" aria-pressed={dias === d} onClick={() => setDias(d)}>{r}</button>)}</div>
       <div className="tres">
         <div className="card"><small>Eventos</small><b>{p.eventos}</b></div>
-        <div className="card"><small>Pessoas</small><b>{ativos.length}</b></div>
+        <div className="card"><small>Membros</small><b>{ativos.length}</b></div>
         <div className="card"><small>Sem servir</small><b>{p.semServir}</b></div>
       </div>
       <ol className="ranking">{p.linhas.map((l, i) => (

@@ -69,7 +69,7 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
     <>
       <div className="no-print">
         <h1>Relatórios</h1>
-        <div className="chips" role="group" aria-label="Relatório de">{([['equipamentos', 'Equipamentos'], ...(ctx.ehAdmin ? [['dinheiro', 'Dinheiro']] as const : []), ['pessoas', 'Pessoas']] as const).map(([k, r]) => <button key={k} className="chip" aria-pressed={aba === k} onClick={() => setAba(k)}>{r}</button>)}</div>
+        <div className="chips" role="group" aria-label="Relatório de">{([['equipamentos', 'Equipamentos'], ...(ctx.ehAdmin ? [['dinheiro', 'Dinheiro']] as const : []), ['pessoas', 'Membros']] as const).map(([k, r]) => <button key={k} className="chip" aria-pressed={aba === k} onClick={() => setAba(k)}>{r}</button>)}</div>
         {erro && <p className="erro" role="alert">{erro}</p>}
         {aba === 'equipamentos' && <div className="card form-grande">
           <h2>Planilhas (CSV, abre no Excel e no Google Planilhas)</h2>

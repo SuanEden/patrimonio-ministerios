@@ -2,8 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Completar cadastro mostra quanto falta, item por item',
-  'Importar planilha em 3 passos',
+  'O nome "pessoa" passou a ser "membro"',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

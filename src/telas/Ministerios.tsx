@@ -76,7 +76,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
   }
 
   async function apagar(v: Vinculo) {
-    if (!window.confirm(`Apagar o ministério ${v.ministerio.nome}? As pessoas dele saem da lista. Isso não pode ser desfeito.`)) return
+    if (!window.confirm(`Apagar o ministério ${v.ministerio.nome}? Os membros dele saem da lista. Isso não pode ser desfeito.`)) return
     setErro('')
     const { error } = await cliente().rpc('apagar_ministerio', { m: v.ministerio.id })
     if (error) return setErro(error.message.includes('ainda tem') ? error.message : 'Não foi possível apagar o ministério.')
@@ -114,7 +114,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
             <button className="ministerio" onClick={() => abrir(v.ministerio.id)}>
               <span className="ministerio-topo"><i aria-hidden="true">{v.ministerio.nome.slice(0, 2)}</i><strong>{v.ministerio.nome}</strong><Icone nome="abrir" tamanho={18} /></span>
               <span className="ministerio-numeros">
-                <span><b>{r?.pessoas ?? '—'}</b><small>{Number(r?.pessoas) === 1 ? 'pessoa' : 'pessoas'}</small></span>
+                <span><b>{r?.pessoas ?? '—'}</b><small>{Number(r?.pessoas) === 1 ? 'membro' : 'membros'}</small></span>
                 <span><b>{r?.itens ?? '—'}</b><small>{Number(r?.itens) === 1 ? 'item' : 'itens'}</small></span>
                 {caixas && <span><b>{moeda(caixas.get(v.ministerio.id) ?? 0)}</b><small>em caixa</small></span>}
               </span>
@@ -152,7 +152,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
       <article className="so-impressao">
         <div className="pdf-cabecalho"><span>Relatório geral dos ministérios</span><span>{new Date().toLocaleDateString('pt-BR')}</span></div>
         <table>
-          <thead><tr><th>Ministério</th><th>Pessoas</th><th>Itens</th><th>Patrimônio</th><th>Em caixa</th><th>Projetos abertos</th></tr></thead>
+          <thead><tr><th>Ministério</th><th>Membros</th><th>Itens</th><th>Patrimônio</th><th>Em caixa</th><th>Projetos abertos</th></tr></thead>
           <tbody>{vinculos.map(v => {
             const r = resumo.find(x => x.id === v.ministerio.id)
             return <tr key={v.ministerio.id}><td>{v.ministerio.nome}</td><td>{r?.pessoas ?? '—'}</td><td>{r?.itens ?? '—'}</td><td>{moeda(somas?.get(v.ministerio.id)?.valor ?? 0)}</td>

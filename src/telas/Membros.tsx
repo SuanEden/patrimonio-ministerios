@@ -84,10 +84,10 @@ export function Membros({ ctx }: { ctx: Contexto }) {
       const inicial = senha || gerarSenha()
       const r = await cliente().functions.invoke('adicionar-pessoa', { body: { email: mail, senha: inicial, ministerio: destino } })
       temConta = !r.error
-      if (r.error) conta = 'Pessoa cadastrada, mas a conta com senha não foi criada (função ainda não instalada ou sem conexão).'
-      else if (r.data?.jaExistia) conta = 'Pessoa cadastrada. Esse e-mail já tinha conta: a senha dela continua a mesma.'
+      if (r.error) conta = 'Membro cadastrado, mas a conta com senha não foi criada (função ainda não instalada ou sem conexão).'
+      else if (r.data?.jaExistia) conta = 'Membro cadastrado. Esse e-mail já tinha conta: a senha dela continua a mesma.'
       else novoAcesso = { email: mail, senha: inicial, telefone }
-    } else conta = 'Pessoa cadastrada sem acesso: para ela entrar, é preciso um e-mail.'
+    } else conta = 'Membro cadastrado sem acesso: para ele entrar, é preciso um e-mail.'
     const { error } = await cliente().from('membros').insert({
       ministerio_id: destino, nome: nome.trim(), email: vazio(mail), funcao: vazio(funcao), telefone: vazio(telefone), papel: geral ? 'leitor' : papel,
     })
@@ -133,7 +133,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
     setErro(''); setRecado(''); setAcesso(null)
     const { data, error } = await cliente().from('membros').delete().eq('id', m.id).select('id')
     if (error || !data?.length) setErro(error ? traduzir(error.message) : 'Não foi possível apagar.')
-    else avisar('Pessoa apagada')
+    else avisar('Membro apagado')
     await ctx.recarregar()
   }
 
@@ -153,14 +153,14 @@ export function Membros({ ctx }: { ctx: Contexto }) {
       <div className="card">
         <p className="muted">
           {ctx.ehLider
-            ? 'Cadastre quem participa do ministério. Com um e-mail, a pessoa já consegue entrar.'
-            : 'Só o líder cadastra pessoas. Você pode consultar quem participa.'}
+            ? 'Cadastre quem participa do ministério. Com um e-mail, o membro já consegue entrar.'
+            : 'Só o líder cadastra membros. Você pode consultar quem participa.'}
         </p>
       </div>
       {erro && <p className="erro" role="alert">{erro}</p>}
       {recado && <p className="ok" role="status">{recado}</p>}
       {acesso && <div className="card" role="status" ref={d => d?.scrollIntoView({ block: 'center' })}>
-        <p><strong>{acesso.nova ? 'Senha nova criada.' : 'Pessoa cadastrada.'}</strong> Passe estes dados para ela. A senha só aparece agora e será trocada no primeiro acesso.</p>
+        <p><strong>{acesso.nova ? 'Senha nova criada.' : 'Membro cadastrado.'}</strong> Passe estes dados. A senha só aparece agora e será trocada no primeiro acesso.</p>
         <p>E-mail: <strong>{acesso.email}</strong><br />Senha: <strong>{acesso.senha}</strong></p>
         <div className="acoes">
           <a className="btn" target="_blank" rel="noopener noreferrer" href={linkWhatsApp(acesso)}>Mandar no WhatsApp</a>
@@ -199,7 +199,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
                   {ctx.ehLider && m.email && m.id !== ctx.vinculo.membroId && <button className="btn btn-sec" onClick={() => void novaSenha(m)}>Nova senha</button>}
                   {ctx.ehLider && m.id !== ctx.vinculo.membroId && <button className="btn btn-sec" onClick={() => void mudar(m, { ativo: !m.ativo })}>{m.ativo ? 'Desativar' : 'Reativar'}</button>}
                 </div>
-                {ctx.ehLider && m.id !== ctx.vinculo.membroId && <button className="pessoa-apagar" onClick={() => void apagar(m)}>Apagar pessoa</button>}
+                {ctx.ehLider && m.id !== ctx.vinculo.membroId && <button className="pessoa-apagar" onClick={() => void apagar(m)}>Apagar membro</button>}
               </div>
             )}
             {m.id === ctx.vinculo.membroId && minhaSenha && <Senha />}
@@ -209,7 +209,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
       </ul>
       {ctx.ehLider && (
         <form className="card form-grande" onSubmit={adicionar}>
-          <h2>Adicionar pessoa</h2>
+          <h2>Adicionar membro</h2>
           <div className="grade">
             <label>Nome<input required minLength={2} maxLength={120} value={nome} onChange={e => setNome(e.target.value)} /></label>
             <label>Telefone<input maxLength={30} inputMode="tel" value={telefone} onChange={e => setTelefone(e.target.value)} /></label>
@@ -226,7 +226,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
             <CampoFuncao ctx={ctx} valor={funcao} mudar={setFuncao} />
           </div>
           <TambemEm opcoes={lidero.filter(v => v.ministerio.id !== destino)} marcados={tambem} mudar={setTambem} />
-          <p className="muted">{souDono ? 'Pastor e coordenador geral: todos os ministérios. ' : ''}Líder: tudo no ministério, inclusive pessoas. Coordenador: ajuda o líder em tudo, menos colocar e apagar pessoas. Liderado: consulta e escaneia.</p>
+          <p className="muted">{souDono ? 'Pastor e coordenador geral: todos os ministérios. ' : ''}Líder: tudo no ministério, inclusive membros. Coordenador: ajuda o líder em tudo, menos colocar e apagar membros. Liderado: consulta e escaneia.</p>
           <div className="acoes"><button className="btn" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Adicionar'}</button></div>
         </form>
       )}

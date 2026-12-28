@@ -68,7 +68,7 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
     if (acao.tipo === 'retirada' && !consumivel && !termo) return setErro('É preciso aceitar o termo de responsabilidade para retirar.')
     if (!consumivel && (acao.tipo === 'retirada' || acao.tipo === 'repasse')) {
       if (!foto) return setErro('Tire uma foto do equipamento antes.')
-      if (!membro) return setErro('Escolha a pessoa.')
+      if (!membro) return setErro('Escolha o membro.')
     }
     setOcupado(true)
     try {

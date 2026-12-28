@@ -73,7 +73,7 @@ export function Pessoas({ ctx }: { ctx: Contexto }) {
       <Periodo dias={dias} mudar={setDias} />
       <article className="resumo-relatorio">
         <Capa titulo="Relatório de participação" ministerio={m.nome} />
-        <div className="pdf-numeros"><div><small>Eventos</small><b>{p.eventos}</b></div><div><small>Pessoas</small><b>{ativos.length}</b></div><div><small>Sem servir</small><b>{p.semServir}</b></div></div>
+        <div className="pdf-numeros"><div><small>Eventos</small><b>{p.eventos}</b></div><div><small>Membros</small><b>{ativos.length}</b></div><div><small>Sem servir</small><b>{p.semServir}</b></div></div>
         <Barras linhas={p.linhas.map(l => ({ id: l.membro_id, nome: nome(l.membro_id), peso: l.vezes, texto: `${l.vezes}×` }))} />
         {p.eventos > 0 && parados.length > 0 && <p className="aviso">Ainda não serviram no período: <strong>{parados.join(', ')}</strong>.</p>}
       </article>

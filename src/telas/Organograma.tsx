@@ -36,7 +36,7 @@ export function Organograma({ membros }: { membros: Membro[] }) {
     <button key={p.id} className="org-cartao" aria-pressed={escolhida === p.id} onClick={() => setEscolhida(escolhida === p.id ? null : p.id)}>
       <span className="iniciais" style={{ ['--cat' as string]: corDe(p.nome) }} aria-hidden="true">{iniciais(p.nome)}</span>
       <span><strong>{p.nome}</strong><small>{p.cargo}</small>{p.funcao && <small>{p.funcao}</small>}</span>
-      {lista[i + 1] && <em title="Pessoas no nível abaixo">👥 {lista[i + 1].pessoas.length}</em>}
+      {lista[i + 1] && <em title="Membros no nível abaixo">👥 {lista[i + 1].pessoas.length}</em>}
     </button>
   )
 
