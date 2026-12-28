@@ -2,7 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Funções prontas para escolher, e mais de uma por pessoa',
+  'Colocar a mesma pessoa em vários ministérios de uma vez',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

@@ -5,6 +5,7 @@ import { avisar } from '../lib/interacao'
 import { CATEGORIAS } from '../lib/completar'
 import type { Membro } from '../lib/tipos'
 import { CampoFuncao } from './CampoFuncao'
+import { TambemEm } from './TambemEm'
 
 /** Função, área e, para liderados, o que a pessoa pode mudar. Só o líder e o pastor veem. */
 export function EditarPessoa({ ctx, m, fechar }: { ctx: Contexto; m: Membro; fechar: () => void }) {
@@ -12,6 +13,7 @@ export function EditarPessoa({ ctx, m, fechar }: { ctx: Contexto; m: Membro; fec
   const [area, setArea] = useState(m.area ?? '')
   const [perm, setPerm] = useState<string[]>(m.permissoes ?? [])
   const [erro, setErro] = useState('')
+  const [tambem, setTambem] = useState<string[]>([])
   const areas = [...new Set(ctx.membros.map(x => x.area).filter(Boolean) as string[])]
   const categorias = [...new Set([...ctx.equipamentos.map(e => e.categoria).filter(Boolean) as string[], ...CATEGORIAS, ...perm.filter(p => p.startsWith('equip:') && p !== 'equip:*').map(p => p.slice(6))])]
   const opcoes: [string, string, string][] = [
@@ -25,7 +27,15 @@ export function EditarPessoa({ ctx, m, fechar }: { ctx: Contexto; m: Membro; fec
     ev.preventDefault()
     const { error } = await cliente().from('membros').update({ funcao: funcao.trim() || null, area: area.trim() || null, permissoes: perm }).eq('id', m.id)
     if (error) return setErro(error.message.includes('membros_funcao_check') ? 'Funções demais: falta rodar no Supabase a atualização de várias funções.' : 'Não foi possível salvar.')
-    await ctx.recarregar(); avisar('Salvo'); fechar()
+    const falhas: string[] = []
+    let jaEstava = false
+    for (const id of tambem) {
+      const r = await cliente().from('membros').insert({ ministerio_id: id, nome: m.nome, email: m.email, telefone: m.telefone, papel: 'leitor' })
+      if (r.error?.message.includes('membros_email_unico')) jaEstava = true
+      else if (r.error) falhas.push(ctx.outrosQueLidero.find(v => v.ministerio.id === id)!.ministerio.nome)
+    }
+    if (falhas.length) return setErro(`Salvo aqui, mas não entrou em: ${falhas.join(', ')}.`)
+    await ctx.recarregar(); avisar(jaEstava ? 'Salvo. Em algum ministério ela já estava.' : 'Salvo'); fechar()
   }
 
   return (
@@ -42,6 +52,8 @@ export function EditarPessoa({ ctx, m, fechar }: { ctx: Contexto; m: Membro; fec
             <input type="checkbox" role="switch" checked={perm.includes(k)} onChange={e => setPerm(e.target.checked ? [...perm, k] : perm.filter(x => x !== k))} /></label>
         ))}
       </> : <p className="muted">Quem é líder ou "liderado que edita" já pode mudar o ministério. As permissões separadas valem para liderados.</p>}
+      {m.email ? <TambemEm opcoes={ctx.outrosQueLidero} marcados={tambem} mudar={setTambem} />
+        : ctx.outrosQueLidero.length > 0 && <p className="muted">Para colocar em outro ministério, a pessoa precisa de e-mail.</p>}
       {erro && <p className="erro" role="alert">{erro}</p>}
       <div className="acoes"><button className="btn">Salvar</button><button type="button" className="btn btn-sec" onClick={fechar}>Cancelar</button></div>
     </form>

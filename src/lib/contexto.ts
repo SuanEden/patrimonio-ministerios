@@ -2,6 +2,8 @@ import type { Reserva, Emprestimo, Equipamento, Membro, Vinculo } from './tipos'
 
 export interface Contexto {
   vinculo: Vinculo
+  /** Outros ministérios que a pessoa logada lidera (para anexar pessoas). */
+  outrosQueLidero: Vinculo[]
   equipamentos: Equipamento[]
   membros: Membro[]
   emprestimos: Emprestimo[]

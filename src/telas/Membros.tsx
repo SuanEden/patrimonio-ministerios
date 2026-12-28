@@ -8,6 +8,7 @@ import { Pedidos } from './Acessos'
 import { Organograma } from './Organograma'
 import { EditarPessoa } from './EditarPessoa'
 import { CampoFuncao } from './CampoFuncao'
+import { TambemEm } from './TambemEm'
 
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
@@ -31,6 +32,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
   const [ocupado, setOcupado] = useState(false)
   const [ver, setVer] = useState<'lista' | 'organograma'>('lista')
   const [editando, setEditando] = useState('')
+  const [tambem, setTambem] = useState<string[]>([])
 
   async function adicionar(ev: FormEvent) {
     ev.preventDefault()
@@ -48,8 +50,17 @@ export function Membros({ ctx }: { ctx: Contexto }) {
       ministerio_id: ctx.vinculo.ministerio.id, nome: nome.trim(), email: vazio(email)?.toLowerCase() ?? null,
       funcao: vazio(funcao), telefone: vazio(telefone), papel,
     })
-    setOcupado(false)
-    if (error) return setErro(traduzir(error.message))
+    if (error) { setOcupado(false); return setErro(traduzir(error.message)) }
+    // Mesma pessoa nos outros ministérios marcados; a conta é uma só, ligada pelo e-mail.
+    const falhas: string[] = []
+    for (const id of tambem) {
+      const r = await cliente().from('membros').insert({
+        ministerio_id: id, nome: nome.trim(), email: vazio(email)?.toLowerCase() ?? null, telefone: vazio(telefone), papel: 'leitor',
+      })
+      if (r.error && !r.error.message.includes('membros_email_unico')) falhas.push(ctx.outrosQueLidero.find(v => v.ministerio.id === id)!.ministerio.nome)
+    }
+    setOcupado(false); setTambem([])
+    if (falhas.length) setErro(`Não entrou em: ${falhas.join(', ')}.`)
     setRecado(conta); setSenha(''); setNome(''); setEmail(''); setFuncao(''); setTelefone(''); setPapel('leitor')
     await ctx.recarregar()
   }
@@ -116,6 +127,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
               </Seletor>
             </label>
           </div>
+          <TambemEm opcoes={ctx.outrosQueLidero} marcados={tambem} mudar={setTambem} />
           <p className="muted">Líder: tudo no ministério, inclusive pessoas. Liderado que edita: cadastra, movimenta e orça. Liderado: consulta e escaneia.</p>
           <div className="acoes"><button className="btn" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Adicionar'}</button></div>
         </form>
