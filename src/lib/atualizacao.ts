@@ -2,8 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Toque no gráfico ou na lista para destacar cada parte',
-  'Novo "Com quem está" e relatório em PDF redesenhado',
+  'Menu do Estoque num botão no canto direito',
+  'Leitor de QR cabe inteiro na tela',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
