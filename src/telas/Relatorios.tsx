@@ -4,10 +4,15 @@ import { baixarArquivo, paraCSV } from '../lib/csv'
 import { CONSERVACAO, dataBR, estadoGarantia, estadoManutencao, moeda, SITUACAO, TIPO_MOVIMENTACAO } from '../lib/formato'
 import { carregarMovimentacoesPeriodo, resumoPor } from '../lib/relatorios'
 import { Seletor } from './Seletor'
+import { Anel } from './Anel'
+import { Barras } from './Barras'
+import { Dinheiro, Pessoas } from './RelatorioExtra'
+import { corDe } from '../lib/cores'
 
 const hoje = () => new Date().toISOString().slice(0, 10)
 
 export function Relatorios({ ctx }: { ctx: Contexto }) {
+  const [aba, setAba] = useState<'equipamentos' | 'dinheiro' | 'pessoas'>('equipamentos')
   const [dias, setDias] = useState('90')
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
@@ -15,6 +20,9 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
   const porCategoria = useMemo(() => resumoPor(ctx.equipamentos, e => e.categoria ?? 'Sem categoria'), [ctx.equipamentos])
   const porLocal = useMemo(() => resumoPor(ctx.equipamentos, e => e.local ?? 'Sem local'), [ctx.equipamentos])
   const total = porCategoria.reduce((s, r) => s + r.valor, 0)
+  const ativos = ctx.equipamentos.filter(e => e.situacao !== 'baixado')
+  const bons = ativos.filter(e => e.conservacao === 'novo' || e.conservacao === 'bom').length
+  const cuidado = ativos.filter(e => e.conservacao === 'regular' || e.conservacao === 'danificado').length
 
   function inventario() {
     baixarArquivo(`inventario-${sigla}-${hoje()}.csv`, paraCSV([
@@ -59,8 +67,9 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
     <>
       <div className="no-print">
         <h1>Relatórios</h1>
+        <div className="chips" role="group" aria-label="Relatório de">{([['equipamentos', 'Equipamentos'], ...(ctx.ehAdmin ? [['dinheiro', 'Dinheiro']] as const : []), ['pessoas', 'Pessoas']] as const).map(([k, r]) => <button key={k} className="chip" aria-pressed={aba === k} onClick={() => setAba(k)}>{r}</button>)}</div>
         {erro && <p className="erro" role="alert">{erro}</p>}
-        <div className="card form-grande">
+        {aba === 'equipamentos' && <div className="card form-grande">
           <h2>Planilhas (CSV, abre no Excel e no Google Planilhas)</h2>
           <div className="acoes">
             <button className="btn btn-sec" onClick={inventario} disabled={!ctx.equipamentos.length}>Inventário completo</button>
@@ -71,15 +80,23 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
               <Seletor value={dias} onChange={e => setDias(e.target.value)}><option value="30">30 dias</option><option value="90">90 dias</option><option value="365">1 ano</option></Seletor></label>
             <button className="btn btn-sec" disabled={ocupado} onClick={() => void movimentacoes()}>{ocupado ? 'Gerando…' : 'Baixar movimentações'}</button>
           </div>
-        </div>
-        <div className="acoes"><button className="btn" onClick={() => window.print()}>Imprimir resumo / salvar PDF</button></div>
+        </div>}
+        <div className="acoes"><button className="btn" onClick={() => window.print()}>Salvar em PDF</button></div>
       </div>
-      <article className="resumo-relatorio">
+      {aba === 'dinheiro' && ctx.ehAdmin && <Dinheiro ctx={ctx} />}
+      {aba === 'pessoas' && <Pessoas ctx={ctx} />}
+      {aba === 'equipamentos' && <article className="resumo-relatorio">
         <h2>Resumo do patrimônio · {ctx.vinculo.ministerio.nome} · {dataBR(hoje())}</h2>
         <p><strong>{ctx.equipamentos.length}</strong> itens cadastrados · valor total <strong className="valor">{moeda(total)}</strong></p>
+        {ativos.length > 0 && <>
+          <Anel fatias={porCategoria.map(r => ({ cor: corDe(r.nome), peso: r.itens }))} numero={String(ativos.length)} legenda="itens" />
+          <h3>Valor por local</h3>
+          <Barras linhas={porLocal.map(r => ({ nome: r.nome, peso: r.valor, texto: moeda(r.valor) }))} />
+          <div className="pdf-numeros"><div><small>Bom estado</small><b>{bons}</b></div><div><small>Precisa de cuidado</small><b>{cuidado}</b></div><div><small>Sem informar</small><b>{ativos.length - bons - cuidado}</b></div></div>
+        </>}
         <Tabela titulo="Por categoria" linhas={porCategoria} />
         <Tabela titulo="Por local" linhas={porLocal} />
-      </article>
+      </article>}
     </>
   )
 }

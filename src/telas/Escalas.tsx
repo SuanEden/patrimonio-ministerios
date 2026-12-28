@@ -187,7 +187,7 @@ function Participacao({ ctx, eventos, voltar }: { ctx: Contexto; eventos: Evento
     <>
       {voltar}
       <h1>Participação</h1>
-      <div className="chips" role="group" aria-label="Período">{([[30, '30 dias'], [90, '3 meses']] as const).map(([d, r]) => <button key={d} className="chip" aria-pressed={dias === d} onClick={() => setDias(d)}>{r}</button>)}</div>
+      <div className="chips" role="group" aria-label="Período">{([[30, '30 dias'], [90, '3 meses'], [365, 'Ano']] as const).map(([d, r]) => <button key={d} className="chip" aria-pressed={dias === d} onClick={() => setDias(d)}>{r}</button>)}</div>
       <div className="tres">
         <div className="card"><small>Eventos</small><b>{p.eventos}</b></div>
         <div className="card"><small>Pessoas</small><b>{ativos.length}</b></div>
@@ -197,6 +197,7 @@ function Participacao({ ctx, eventos, voltar }: { ctx: Contexto; eventos: Evento
         <li key={l.membro_id}><span>{nome(l.membro_id)}</span><i aria-hidden="true"><u style={{ width: `${(l.vezes / max) * 100}%` }} /></i><b>{l.vezes}×</b></li>
       ))}</ul>
       {parado && <p className="aviso-regra"><strong>{nome(parado.membro_id)}</strong> {parado.diasSem == null ? 'ainda não foi escalado(a)' : `não serve há ${parado.diasSem} dias`}. Que tal no próximo?</p>}
+      <a className="btn btn-sec" href={linkWhatsApp([`*Participação · ${ctx.vinculo.ministerio.nome}*`, `Últimos ${dias} dias · ${p.eventos} eventos`, '', ...p.linhas.map(l => `• ${nome(l.membro_id)}: ${l.vezes}×`)].join('\n'))} target="_blank" rel="noopener noreferrer">Enviar resumo no WhatsApp</a>
     </>
   )
 }

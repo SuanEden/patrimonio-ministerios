@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Seletor } from './Seletor'
+import { Barras } from './Barras'
 import { CARGO_GERAL } from '../lib/formato'
 import { cliente } from '../lib/dados'
 import { MINISTERIOS_PADRAO, semRepetir, siglaLivre } from '../lib/ministerios'
@@ -23,6 +24,8 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
   const [nome, setNome] = useState('')
   const [sigla, setSigla] = useState('')
   const [email, setEmail] = useState('')
+  const [caixas, setCaixas] = useState<Map<string, number> | null>(null)
+  const [projetos, setProjetos] = useState<string[] | null>(null)
   const [cargoNovo, setCargoNovo] = useState('pastor')
   /** null = banco ainda sem a atualização dos cargos gerais. */
   const [geral, setGeral] = useState<{ user_id: string; cargo: string; eu: boolean }[] | null>(null)
@@ -41,6 +44,12 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
     setPastores(Array.isArray(p.data) ? (p.data as Pastor[]) : [])
     setEu(u.data.session?.user.id ?? '')
     setSomas(await somarPorMinisterio().catch(() => null))
+    const [cx, orc] = await Promise.all([
+      cliente().rpc('caixa_saldos'),
+      cliente().from('orcamentos').select('ministerio_id').in('status', ['rascunho', 'aprovado']).limit(5000),
+    ])
+    setCaixas(Array.isArray(cx.data) ? new Map((cx.data as { ministerio_id: string; saldo: number }[]).map(x => [x.ministerio_id, Number(x.saldo)])) : null)
+    setProjetos(Array.isArray(orc.data) ? (orc.data as { ministerio_id: string }[]).map(x => x.ministerio_id) : null)
   }, [])
   useEffect(() => { void carregar() }, [carregar])
 
@@ -84,6 +93,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
 
   return (
     <>
+      <div className="no-print">
       <h1>Ministérios</h1>
       {erro && <p className="erro" role="alert">{erro}</p>}
       {somas && <section className="panorama" aria-label="Patrimônio da igreja">
@@ -91,6 +101,11 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
         <div className="panorama-valor"><strong className="valor">{partesDoValor(moeda(totalGeral))[0]}<span>{partesDoValor(moeda(totalGeral))[1]}</span></strong></div>
         <p>{itensGeral} {itensGeral === 1 ? 'item' : 'itens'}{paradas > 0 && <b className="tom-aviso"> · {paradas} em manutenção</b>}</p>
       </section>}
+      {(caixas || projetos) && <div className="caixa-mes">
+        {caixas && <div><small>Em caixa (todos)</small><b className="caixa-mais">{moeda([...caixas.values()].reduce((s, v) => s + v, 0))}</b></div>}
+        {projetos && <div><small>Projetos abertos</small><b>{projetos.length}</b></div>}
+      </div>}
+      {somas && <div className="acoes no-print"><button className="btn btn-sec" onClick={() => window.print()}>Relatório geral (PDF)</button></div>}
       {somas && totalGeral > 0 && vinculos.length > 1 && <section className="card comparar" aria-label="Valor por ministério">
         <h2>Valor por ministério</h2>
         <ul>{[...vinculos].sort((a, b) => (somas.get(b.ministerio.id)?.valor ?? 0) - (somas.get(a.ministerio.id)?.valor ?? 0)).map(v => {
@@ -138,6 +153,19 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
         </Seletor></label>}
         <button className="btn btn-sec">Dar o cargo</button>
       </form>}
+      </div>
+      <article className="so-impressao">
+        <div className="pdf-cabecalho"><span>Relatório geral dos ministérios</span><span>{new Date().toLocaleDateString('pt-BR')}</span></div>
+        <table>
+          <thead><tr><th>Ministério</th><th>Pessoas</th><th>Itens</th><th>Patrimônio</th><th>Em caixa</th><th>Projetos abertos</th></tr></thead>
+          <tbody>{vinculos.map(v => {
+            const r = resumo.find(x => x.id === v.ministerio.id)
+            return <tr key={v.ministerio.id}><td>{v.ministerio.nome}</td><td>{r?.pessoas ?? '—'}</td><td>{r?.itens ?? '—'}</td><td>{moeda(somas?.get(v.ministerio.id)?.valor ?? 0)}</td>
+              <td>{caixas ? moeda(caixas.get(v.ministerio.id) ?? 0) : '—'}</td><td>{projetos ? projetos.filter(x => x === v.ministerio.id).length : '—'}</td></tr>
+          })}</tbody>
+        </table>
+        {somas && totalGeral > 0 && <Barras linhas={vinculos.map(v => ({ id: v.ministerio.id, nome: v.ministerio.nome, peso: somas.get(v.ministerio.id)?.valor ?? 0, texto: moeda(somas.get(v.ministerio.id)?.valor ?? 0) }))} />}
+      </article>
     </>
   )
 }

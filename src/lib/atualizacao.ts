@@ -2,7 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Caixa do ministério: entradas, gastos com comprovante, repasses e resumo',
+  'Orçamento com justificativa, parecido, edição de item e relatório em PDF',
+  'Relatórios com gráficos de equipamentos, dinheiro e pessoas',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

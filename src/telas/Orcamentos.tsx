@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { Contexto } from '../lib/contexto'
 import { carregarDocumentosOrcamento, cliente, enviarDocumento, excluirDocumento, urlAssinada } from '../lib/dados'
-import { CATEGORIA_DOC, dataBR, lerValor, moeda, tamanhoLegivel } from '../lib/formato'
+import { CATEGORIA_DOC, centavosParaTexto, dataBR, lerValor, moeda, tamanhoLegivel } from '../lib/formato'
 import {
   emGrupos, linkWhatsApp, ORIGEM, PRIORIDADE, STATUS_ORCAMENTO, subtotal, textoWhatsApp, totais,
   type ItemOrcamento, type Orcamento,
 } from '../lib/orcamento'
 import type { Documento } from '../lib/tipos'
 import { Seletor } from './Seletor'
+import { Barras } from './Barras'
 import { avisar, confirmar } from '../lib/interacao'
 import { CampoData } from './Data'
 import { ImportarOrcamento } from './ImportarOrcamento'
 
 const COLUNAS_ITEM = 'id, orcamento_id, origem, equipamento_id, descricao, quantidade, valor_unit_centavos, prioridade, link, comprado, grupo, ordem'
+const COLUNAS_DETALHE = ', link_similar, observacao, motivo'
+const COLUNAS_ORC = 'id, nome, data_projeto, responsavel_id, status, observacoes'
 
 export function Orcamentos({ ctx }: { ctx: Contexto }) {
   const [orcs, setOrcs] = useState<Orcamento[] | null>(null)
@@ -25,12 +28,14 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
 
   const carregar = useCallback(async () => {
     const c = cliente()
-    const [o, comGrupo] = await Promise.all([
-      c.from('orcamentos').select('id, nome, data_projeto, responsavel_id, status, observacoes').eq('ministerio_id', m).order('criado_em', { ascending: false }).limit(200),
-      c.from('orcamento_itens').select(COLUNAS_ITEM).eq('ministerio_id', m).limit(5000),
-    ])
-    // Banco sem a coluna de pasta: carrega sem ela.
-    let i: { data: unknown; error: unknown } = comGrupo
+    const orcamentos = (cols: string) => c.from('orcamentos').select(cols).eq('ministerio_id', m).order('criado_em', { ascending: false }).limit(200)
+    const itensCom = (cols: string) => c.from('orcamento_itens').select(cols).eq('ministerio_id', m).limit(5000)
+    const [comJust, comDetalhe] = await Promise.all([orcamentos(`${COLUNAS_ORC}, justificativa`), itensCom(COLUNAS_ITEM + COLUNAS_DETALHE)])
+    // Banco ainda sem as colunas novas: carrega sem elas.
+    let o: { data: unknown; error: unknown } = comJust
+    if (o.error) o = await orcamentos(COLUNAS_ORC)
+    let i: { data: unknown; error: unknown } = comDetalhe
+    if (i.error) i = await itensCom(COLUNAS_ITEM)
     if (i.error) i = await c.from('orcamento_itens').select(COLUNAS_ITEM.replace(', grupo', '')).eq('ministerio_id', m).limit(5000)
     if (o.error || i.error) return setErro('Não foi possível carregar os orçamentos.')
     setOrcs(o.data as unknown as Orcamento[]); setItens(i.data as unknown as ItemOrcamento[]); setErro('')
@@ -80,10 +85,13 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
   const [data, setData] = useState(o.data_projeto ?? '')
   const [status, setStatus] = useState(o.status)
   const [obs, setObs] = useState(o.observacoes ?? '')
+  const [just, setJust] = useState(o.justificativa ?? '')
+  const [editando, setEditando] = useState('')
+  const [emCaixa, setEmCaixa] = useState<number | null>(null)
   const [erro, setErro] = useState('')
   const [equipe, setEquipe] = useState<{ membro_id: string; funcao: string | null }[]>([])
   const [docs, setDocs] = useState<Documento[]>([])
-  const [novo, setNovo] = useState({ origem: 'compra' as ItemOrcamento['origem'], equipamento: '', descricao: '', qtd: '1', valor: '', prioridade: 'media' as ItemOrcamento['prioridade'], link: '', grupo: '' })
+  const [novo, setNovo] = useState({ origem: 'compra' as ItemOrcamento['origem'], equipamento: '', descricao: '', qtd: '1', valor: '', prioridade: 'media' as ItemOrcamento['prioridade'], link: '', grupo: '', link_similar: '', observacao: '', motivo: '' })
   const [membroNovo, setMembroNovo] = useState('')
   const [funcaoNova, setFuncaoNova] = useState('')
   const t = totais(itens)
@@ -98,6 +106,13 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
     if (d) setDocs(d)
   }, [o.id])
   useEffect(() => { void carregarExtras() }, [carregarExtras])
+  useEffect(() => {
+    if (!ctx.ehAdmin) return
+    void c().rpc('caixa_saldos').then(r => {
+      const linha = Array.isArray(r.data) ? (r.data as { ministerio_id: string; saldo: number }[]).find(s => s.ministerio_id === ctx.vinculo.ministerio.id) : undefined
+      setEmCaixa(linha ? Number(linha.saldo) : null)
+    })
+  }, [c, ctx.ehAdmin, ctx.vinculo.ministerio.id])
 
   const falha = (msg = 'Não foi possível salvar. Tente de novo.') => setErro(msg)
   const op = async (fn: () => PromiseLike<{ error: unknown }>, depois: () => Promise<void> = recarregar) => {
@@ -107,7 +122,7 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
     await depois()
   }
 
-  const salvarCabecalho = (ev: FormEvent) => { ev.preventDefault(); void op(() => c().from('orcamentos').update({ nome: nome.trim(), data_projeto: data || null, status, observacoes: obs.trim() || null }).eq('id', o.id)) }
+  const salvarCabecalho = (ev: FormEvent) => { ev.preventDefault(); void op(() => c().from('orcamentos').update({ nome: nome.trim(), data_projeto: data || null, status, observacoes: obs.trim() || null, ...(o.justificativa !== undefined ? { justificativa: just.trim() || null } : {}) }).eq('id', o.id)) }
 
   async function adicionar(ev: FormEvent) {
     ev.preventDefault()
@@ -123,13 +138,14 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
       equipamento_id = e.id; descricao = e.nome; valor = valor ?? e.valor_centavos ?? 0
     }
     if (!descricao) return falha('Descreva o item.')
-    if (novo.link && !/^https?:\/\/\S+$/i.test(novo.link)) return falha('O link precisa começar com http:// ou https://.')
+    if ([novo.link, novo.link_similar].some(l => l && !/^https?:\/\/\S+$/i.test(l))) return falha('O link precisa começar com http:// ou https://.')
     await op(() => c().from('orcamento_itens').insert({
       orcamento_id: o.id, ministerio_id: ctx.vinculo.ministerio.id, origem: novo.origem, equipamento_id, descricao, quantidade: qtd,
       valor_unit_centavos: valor ?? 0, prioridade: novo.prioridade, link: novo.link || null,
+      ...(novo.link_similar ? { link_similar: novo.link_similar } : {}), ...(novo.observacao.trim() ? { observacao: novo.observacao.trim() } : {}), ...(novo.motivo.trim() ? { motivo: novo.motivo.trim() } : {}),
       ...(novo.grupo.trim() ? { grupo: novo.grupo.trim() } : {}), ordem: 1 + Math.max(0, ...itens.map(i => i.ordem ?? 0)),
     }))
-    setNovo({ ...novo, equipamento: '', descricao: '', qtd: '1', valor: '', link: '' })
+    setNovo({ ...novo, equipamento: '', descricao: '', qtd: '1', valor: '', link: '', link_similar: '', observacao: '', motivo: '' })
   }
 
   async function anexar(arquivo: File | undefined) {
@@ -167,11 +183,13 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
           <div className="card"><p className="muted">Do estoque</p><strong className="numero valor">{moeda(t.estoque)}</strong></div>
         </div>
         <div className="acoes">
-          <button className="btn" onClick={() => window.print()}>Imprimir / salvar PDF</button>
+          <button className="btn" onClick={() => window.print()}>Gerar relatório (PDF)</button>
           <a className="btn btn-sec" href={linkWhatsApp(texto)} target="_blank" rel="noopener noreferrer">Enviar no WhatsApp</a>
           {ctx.ehAdmin && <button className="btn btn-perigo" onClick={() => void excluir()}>Excluir</button>}
         </div>
         {erro && <p className="erro" role="alert">{erro}</p>}
+        {emCaixa !== null && t.faltaComprar > 0 && <p className="aviso">O caixa tem <strong className="valor">{moeda(emCaixa)}</strong>. {emCaixa >= t.faltaComprar
+          ? 'Dá para comprar o que falta.' : <>Faltam <strong className="valor">{moeda(t.faltaComprar - emCaixa)}</strong> para este projeto.</>}</p>}
 
         <form className="card form-grande" onSubmit={salvarCabecalho}>
           <h2>Dados</h2>
@@ -181,6 +199,7 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
             <label>Situação<Seletor disabled={!editar} value={status} onChange={e => setStatus(e.target.value as Orcamento['status'])}>
               {Object.entries(STATUS_ORCAMENTO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seletor></label>
           </div>
+          <label>Justificativa do valor<textarea rows={3} maxLength={2000} disabled={!editar} placeholder="Por que esse projeto e esse valor" value={just} onChange={e => setJust(e.target.value)} /></label>
           <label>Observações<textarea rows={2} maxLength={2000} disabled={!editar} value={obs} onChange={e => setObs(e.target.value)} /></label>
           {editar && <div className="acoes"><button className="btn">Salvar dados</button></div>}
         </form>
@@ -191,14 +210,21 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
           {grupos.map(g => <div key={g.grupo} className="grupo-local">
           {(g.grupo || grupos.length > 1) && <h2><span>{g.grupo || 'Sem pasta'}</span><span className="valor">{moeda(g.total)}</span></h2>}
           <ul className="lista">{g.itens.map(i => (
-            <li key={i.id} className="doc">
+            <li key={i.id} className="doc item-orc">
               <label className="marcar">
                 {i.origem !== 'estoque' && <input type="checkbox" disabled={!editar} checked={i.comprado} aria-label={`Comprado: ${i.descricao}`} onChange={e => void op(() => c().from('orcamento_itens').update({ comprado: e.target.checked }).eq('id', i.id))} />}
                 <span className="linha-corpo"><strong style={i.comprado ? { textDecoration: 'line-through' } : undefined}>{i.quantidade}× {i.descricao}</strong>
                   <span className="muted">{ORIGEM[i.origem]}{i.origem !== 'estoque' ? ` · prioridade ${PRIORIDADE[i.prioridade].toLowerCase()}` : ''} · {moeda(subtotal(i))}
-                    {i.link && <> · <a href={i.link} target="_blank" rel="noopener noreferrer">link</a></>}</span></span>
+                    {i.link && <> · <a href={i.link} target="_blank" rel="noopener noreferrer">onde comprar</a></>}
+                    {i.link_similar && <> · <a href={i.link_similar} target="_blank" rel="noopener noreferrer">parecido</a></>}</span>
+                  {i.observacao && <span className="muted">Obs.: {i.observacao}</span>}
+                  {i.motivo && <span className="muted">Por que: {i.motivo}</span>}</span>
               </label>
-              {editar && <button className="btn btn-sec" aria-label={`Remover ${i.descricao}`} onClick={() => void op(() => c().from('orcamento_itens').delete().eq('id', i.id))}>Remover</button>}
+              {editar && <div className="item-acoes">
+                <button className="btn btn-sec" aria-label={`Editar ${i.descricao}`} aria-expanded={editando === i.id} onClick={() => setEditando(editando === i.id ? '' : i.id)}>Editar</button>
+                <button className="btn btn-sec" aria-label={`Remover ${i.descricao}`} onClick={() => void op(() => c().from('orcamento_itens').delete().eq('id', i.id))}>Remover</button>
+              </div>}
+              {editar && editando === i.id && <EditarItem i={i} fechar={() => setEditando('')} salvo={async () => { setEditando(''); avisar('Item salvo'); await recarregar() }} />}
             </li>))}</ul>
           </div>)}
           {editar && (
@@ -217,7 +243,10 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
                 <label>Valor unitário (R$)<input inputMode="decimal" placeholder={novo.origem === 'estoque' ? 'usa o valor do estoque' : '0,00'} value={novo.valor} onChange={e => setNovo({ ...novo, valor: e.target.value })} /></label>
                 {novo.origem !== 'estoque' && <label>Prioridade<Seletor value={novo.prioridade} onChange={e => setNovo({ ...novo, prioridade: e.target.value as ItemOrcamento['prioridade'] })}>
                   {Object.entries(PRIORIDADE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seletor></label>}
-                {novo.origem !== 'estoque' && <label>Link (loja)<input type="url" maxLength={300} placeholder="https://" value={novo.link} onChange={e => setNovo({ ...novo, link: e.target.value })} /></label>}
+                {novo.origem !== 'estoque' && <label>Onde comprar (link)<input type="url" maxLength={300} placeholder="https://" value={novo.link} onChange={e => setNovo({ ...novo, link: e.target.value })} /></label>}
+                {novo.origem !== 'estoque' && <label>Ou um parecido (link)<input type="url" maxLength={300} placeholder="https://" value={novo.link_similar} onChange={e => setNovo({ ...novo, link_similar: e.target.value })} /></label>}
+                <label>Observação<input maxLength={500} value={novo.observacao} onChange={e => setNovo({ ...novo, observacao: e.target.value })} /></label>
+                <label>Por que precisa<input maxLength={500} value={novo.motivo} onChange={e => setNovo({ ...novo, motivo: e.target.value })} /></label>
               </div>
               <div className="acoes"><button className="btn">Adicionar</button></div>
             </form>
@@ -252,16 +281,68 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
       </div>
 
       <article className="so-impressao">
-        <h1>{o.nome}</h1>
-        <p>{ctx.vinculo.ministerio.nome}{o.data_projeto ? ` · ${dataBR(o.data_projeto)}` : ''} · {STATUS_ORCAMENTO[o.status]}</p>
+        <div className="pdf-cabecalho"><span>{ctx.vinculo.ministerio.nome}</span><span>{new Date().toLocaleDateString('pt-BR')}</span></div>
+        <h1>Projeto: {o.nome}</h1>
+        <p>{o.data_projeto ? `Data: ${dataBR(o.data_projeto)} · ` : ''}Situação: {STATUS_ORCAMENTO[o.status]}</p>
+        {o.justificativa && <p>{o.justificativa}</p>}
+        <div className="pdf-numeros">
+          <div><small>Total a gastar</small><b>{moeda(t.total)}</b></div>
+          {emCaixa !== null && <div><small>Em caixa</small><b>{moeda(emCaixa)}</b></div>}
+          {emCaixa !== null ? <div><small>Falta arrecadar</small><b>{moeda(Math.max(0, t.faltaComprar - emCaixa))}</b></div> : <div><small>Falta comprar</small><b>{moeda(t.faltaComprar)}</b></div>}
+          {t.pago > 0 && <div><small>Já comprado</small><b>{moeda(t.pago)}</b></div>}
+        </div>
         <table>
-          <thead><tr><th>Item</th><th>Origem</th><th>Qtd</th><th>Unitário</th><th>Subtotal</th><th>Comprado</th></tr></thead>
-          <tbody>{ordenados.map(i => <tr key={i.id}><td>{i.grupo ? `${i.grupo}: ` : ''}{i.descricao}</td><td>{ORIGEM[i.origem]}</td><td>{i.quantidade}</td><td>{moeda(i.valor_unit_centavos)}</td><td>{moeda(subtotal(i))}</td><td>{i.origem === 'estoque' ? '—' : i.comprado ? 'Sim' : 'Não'}</td></tr>)}</tbody>
+          <thead><tr><th>Item</th><th>Qtd</th><th>Unitário</th><th>Subtotal</th></tr></thead>
+          <tbody>{ordenados.map(i => <tr key={i.id}><td>{i.grupo ? `${i.grupo}: ` : ''}{i.descricao}{i.origem === 'estoque' ? ' (do estoque)' : i.comprado ? ' (comprado)' : ''}
+            {(i.motivo || i.observacao) && <div className="pdf-item">{[i.motivo, i.observacao && `Obs.: ${i.observacao}`].filter(Boolean).join(' · ')}</div>}
+            {i.link && <div className="pdf-item"><a href={i.link}>Onde comprar</a>{i.link_similar && <> · <a href={i.link_similar}>Parecido</a></>}</div>}</td>
+            <td>{i.quantidade}</td><td>{moeda(i.valor_unit_centavos)}</td><td>{moeda(subtotal(i))}</td></tr>)}</tbody>
         </table>
-        <p><strong>Total a gastar: {moeda(t.total)}</strong> · Já comprado: {moeda(t.pago)} · Falta: {moeda(t.faltaComprar)} · Do estoque: {moeda(t.estoque)}</p>
+        {grupos.length > 1 && t.total > 0 && <Barras linhas={grupos.filter(g => g.total > 0).map(g => ({ nome: g.grupo || 'Sem pasta', peso: g.total, texto: moeda(g.total) }))} />}
         {equipe.length > 0 && <p>Equipe: {equipe.map(e => `${nomeMembro(e.membro_id)}${e.funcao ? ` (${e.funcao})` : ''}`).join(', ')}</p>}
         {o.observacoes && <p>{o.observacoes}</p>}
+        <p className="pdf-item">Preços estimados, sem frete.</p>
+        <div className="pdf-assinaturas"><span>Líder do ministério</span><span>Pastor</span></div>
       </article>
     </>
+  )
+}
+
+function EditarItem({ i, fechar, salvo }: { i: ItemOrcamento; fechar: () => void; salvo: () => Promise<void> }) {
+  const [f, setF] = useState({ descricao: i.descricao, qtd: String(i.quantidade), valor: centavosParaTexto(i.valor_unit_centavos), link: i.link ?? '', link_similar: i.link_similar ?? '', observacao: i.observacao ?? '', motivo: i.motivo ?? '' })
+  const [erro, setErro] = useState('')
+  const campo = (k: keyof typeof f) => ({ value: f[k], onChange: (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value }) })
+  // Banco sem as colunas novas: não manda o que não existe.
+  const temDetalhe = i.observacao !== undefined
+
+  async function salvar(ev: FormEvent) {
+    ev.preventDefault()
+    const qtd = Number(f.qtd), valor = lerValor(f.valor)
+    if (!Number.isInteger(qtd) || qtd < 1) return setErro('Quantidade inválida.')
+    if (Number.isNaN(valor)) return setErro('Valor inválido. Use o formato 1.234,56.')
+    if (!f.descricao.trim()) return setErro('Descreva o item.')
+    if ([f.link, f.link_similar].some(l => l && !/^https?:\/\/\S+$/i.test(l))) return setErro('O link precisa começar com http:// ou https://.')
+    const { error } = await cliente().from('orcamento_itens').update({
+      descricao: f.descricao.trim(), quantidade: qtd, valor_unit_centavos: valor ?? 0, link: f.link || null,
+      ...(temDetalhe ? { link_similar: f.link_similar || null, observacao: f.observacao.trim() || null, motivo: f.motivo.trim() || null } : {}),
+    }).eq('id', i.id)
+    if (error) return setErro('Não foi possível salvar.')
+    await salvo()
+  }
+
+  return (
+    <form className="item-editar form-grande" onSubmit={salvar}>
+      <div className="grade">
+        <label>O que é<input required maxLength={160} {...campo('descricao')} /></label>
+        <label>Quantidade<input inputMode="numeric" {...campo('qtd')} /></label>
+        <label>Valor de cada (R$)<input inputMode="decimal" {...campo('valor')} /></label>
+        <label>Onde comprar (link)<input type="url" maxLength={300} placeholder="https://" {...campo('link')} /></label>
+        {temDetalhe && <label>Ou um parecido (link)<input type="url" maxLength={300} placeholder="https://" {...campo('link_similar')} /></label>}
+        {temDetalhe && <label>Observação<input maxLength={500} {...campo('observacao')} /></label>}
+        {temDetalhe && <label>Por que precisa<input maxLength={500} {...campo('motivo')} /></label>}
+      </div>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      <div className="acoes"><button className="btn">Salvar item</button><button type="button" className="btn btn-sec" onClick={fechar}>Cancelar</button></div>
+    </form>
   )
 }

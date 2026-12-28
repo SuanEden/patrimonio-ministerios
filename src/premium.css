@@ -172,3 +172,28 @@ html, .lateral, .conteudo, textarea { scrollbar-color: color-mix(in srgb, var(--
 .caixa-nota { display: flex; align-items: center; gap: 6px; }
 .caixa-nota .svg { flex: none; }
 .caixa-dados a { color: var(--primary); }
+/* gráficos e relatórios */
+.grafico { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.grafico li { display: grid; grid-template-columns: minmax(64px, 30%) 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+.grafico li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grafico li i { height: 10px; border-radius: 9px; background: var(--primary-soft); overflow: hidden; }
+.grafico li i b { display: block; height: 100%; border-radius: 9px; }
+.item-editar { grid-column: 1 / -1; width: 100%; }
+.item-acoes { display: flex; gap: 6px; flex-wrap: wrap; }
+.pdf-cabecalho { display: flex; justify-content: space-between; gap: 12px; border-bottom: 3px solid #5145a8; padding-bottom: 6px; font-weight: 700; }
+.pdf-numeros { display: flex; gap: 8px; margin: 12px 0; }
+.pdf-numeros > div { flex: 1; border: 1px solid #ccc; border-radius: 8px; padding: 6px 8px; }
+.pdf-numeros small { display: block; color: #555; } .pdf-numeros b { font-size: 16px; }
+.pdf-assinaturas { display: flex; gap: 32px; margin-top: 56px; break-inside: avoid; }
+.pdf-assinaturas span { flex: 1; border-top: 1px solid #222; text-align: center; padding-top: 4px; font-size: 12px; }
+.pdf-item { font-size: 11px; color: #555; }
+@media print {
+  .grafico li i, .grafico li i b, .anel circle { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .grafico, .grafico li { break-inside: avoid; }
+  .card { box-shadow: none; }
+}
+.doc.item-orc { grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.doc.item-orc > .marcar { align-items: flex-start; }
+.doc.item-orc > .marcar .linha-corpo { flex: 1; }
+.doc.item-orc .item-acoes { justify-content: flex-end; }
+@media print { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -12,6 +12,9 @@ export interface ItemOrcamento {
   link: string | null
   comprado: boolean
   grupo?: string | null
+  link_similar?: string | null
+  observacao?: string | null
+  motivo?: string | null
   ordem?: number
 }
 
@@ -22,6 +25,7 @@ export interface Orcamento {
   responsavel_id: string | null
   status: 'rascunho' | 'aprovado' | 'concluido' | 'cancelado'
   observacoes: string | null
+  justificativa?: string | null
 }
 
 export const STATUS_ORCAMENTO: Record<Orcamento['status'], string> = { rascunho: 'Rascunho', aprovado: 'Aprovado', concluido: 'Concluído', cancelado: 'Cancelado' }
@@ -58,7 +62,7 @@ export function emGrupos(itens: ItemOrcamento[]): { grupo: string; itens: ItemOr
 export function textoWhatsApp(o: Orcamento, itens: ItemOrcamento[], ministerio: string): string {
   const t = totais(itens)
   const linhas = [`*🛒 ${o.nome}* · ${ministerio}`, o.data_projeto ? `Data: ${o.data_projeto.split('-').reverse().join('/')}` : '',
-    `*${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · Total previsto: ${moeda(t.total)}*`, '━━━━━━━━━━━━━━']
+    `*${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · Total previsto: ${moeda(t.total)}*`, ...(o.justificativa ? ['', o.justificativa] : []), '━━━━━━━━━━━━━━']
   const grupos = emGrupos(itens)
   for (const g of grupos) {
     linhas.push('')
@@ -67,7 +71,9 @@ export function textoWhatsApp(o: Orcamento, itens: ItemOrcamento[], ministerio: 
     for (const i of g.itens) {
       const qtd = i.quantidade > 1 ? `${i.quantidade}× ` : ''
       linhas.push(`${i.comprado ? '✅' : '•'} ${qtd}${i.descricao}${i.origem === 'estoque' ? ' (do estoque)' : ` — ${moeda(subtotal(i))}`}`)
+      if (i.observacao) linhas.push(`_Obs.: ${i.observacao}_`)
       if (i.link && !i.comprado) linhas.push(i.link)
+      if (i.link_similar && !i.comprado) linhas.push(`Parecido: ${i.link_similar}`)
     }
   }
   linhas.push('', `Já comprado: ${moeda(t.pago)} · *Falta: ${moeda(t.faltaComprar)}*`, '_Preços estimados, sem frete._')
