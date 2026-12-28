@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sugerirFuncoes } from './funcoes'
+import { alternarFuncao, separarFuncoes, sugerirFuncoes } from './funcoes'
 
 describe('funções sugeridas', () => {
   it('escolhe pelo ministério e põe as já usadas primeiro, sem repetir', () => {
@@ -9,5 +9,13 @@ describe('funções sugeridas', () => {
   })
   it('ministério novo recebe as gerais', () => {
     expect(sugerirFuncoes('Casais', [])).toContain('Secretário(a)')
+  })
+})
+
+describe('várias funções', () => {
+  it('separa, marca e desmarca', () => {
+    expect(separarFuncoes(' Câmera, Áudio,,Câmera ')).toEqual(['Câmera', 'Áudio'])
+    expect(alternarFuncao('Câmera', 'Áudio')).toBe('Câmera, Áudio')
+    expect(alternarFuncao('Câmera, Áudio', 'Câmera')).toBe('Áudio')
   })
 })

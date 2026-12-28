@@ -15,3 +15,12 @@ export function sugerirFuncoes(ministerio: string, usadas: (string | null | unde
   const prontas = POR_MINISTERIO.find(([r]) => r.test(nome))?.[1] ?? GERAIS
   return [...new Set([...usadas.map(f => f?.trim()).filter(Boolean) as string[], ...prontas])]
 }
+
+/** O campo guarda várias funções separadas por vírgula. */
+export const separarFuncoes = (texto: string | null | undefined): string[] =>
+  [...new Set((texto ?? '').split(',').map(f => f.trim()).filter(Boolean))]
+
+export function alternarFuncao(texto: string, funcao: string): string {
+  const atuais = separarFuncoes(texto)
+  return (atuais.includes(funcao) ? atuais.filter(f => f !== funcao) : [...atuais, funcao]).join(', ')
+}

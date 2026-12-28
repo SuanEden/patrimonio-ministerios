@@ -24,7 +24,7 @@ export function EditarPessoa({ ctx, m, fechar }: { ctx: Contexto; m: Membro; fec
   async function salvar(ev: FormEvent) {
     ev.preventDefault()
     const { error } = await cliente().from('membros').update({ funcao: funcao.trim() || null, area: area.trim() || null, permissoes: perm }).eq('id', m.id)
-    if (error) return setErro('Não foi possível salvar.')
+    if (error) return setErro(error.message.includes('membros_funcao_check') ? 'Funções demais: falta rodar no Supabase a atualização de várias funções.' : 'Não foi possível salvar.')
     await ctx.recarregar(); avisar('Salvo'); fechar()
   }
 

@@ -14,6 +14,7 @@ const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 function traduzir(msg: string): string {
   if (msg.includes('ao menos um administrador')) return 'O ministério precisa ter ao menos um líder ativo.'
   if (msg.includes('membros_email_unico')) return 'Já existe um membro com esse e-mail neste ministério.'
+  if (msg.includes('membros_funcao_check')) return 'Funções demais: falta rodar no Supabase a atualização de várias funções.'
   if (msg.includes('membros_email_check')) return 'E-mail inválido.'
   return 'Não foi possível salvar. Confira os dados e tente de novo.'
 }

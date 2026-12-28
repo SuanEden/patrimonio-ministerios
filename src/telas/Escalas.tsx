@@ -3,6 +3,7 @@ import type { Contexto } from '../lib/contexto'
 import { carregarEventos, cliente } from '../lib/dados'
 import { diaHora, mensagemEscala, meus, participacao, proximos, sobre, TIPOS_EVENTO, type Escalado, type Evento } from '../lib/escalas'
 import { linkWhatsApp } from '../lib/orcamento'
+import { separarFuncoes } from '../lib/funcoes'
 import { avisar, confirmar } from '../lib/interacao'
 import { CampoData } from './Data'
 import { Seletor } from './Seletor'
@@ -103,8 +104,8 @@ function Montar({ ctx, eventos, atual, voltar, salvo }: { ctx: Contexto; eventos
   const ativos = ctx.membros.filter(m => m.ativo)
   const inicio = dia && hora ? new Date(`${dia}T${hora}:00`).toISOString() : ''
 
-  const funcaoDe = (f: string | null | undefined) => f?.trim() || 'Sem função'
-  const funcoes = [...new Set([...ativos.map(m => funcaoDe(m.funcao)), ...escolhidos.map(s => s.funcao)])].sort((a, b) => Number(a === 'Sem função') - Number(b === 'Sem função') || a.localeCompare(b))
+  const funcoesDe = (f: string | null | undefined) => { const l = separarFuncoes(f); return l.length ? l : ['Sem função'] }
+  const funcoes = [...new Set([...ativos.flatMap(m => funcoesDe(m.funcao)), ...escolhidos.map(s => s.funcao)])].sort((a, b) => Number(a === 'Sem função') - Number(b === 'Sem função') || a.localeCompare(b))
   const tem = (membro: string, funcao: string) => escolhidos.some(s => s.membro_id === membro && s.funcao === funcao)
   const alternar = (membro_id: string, funcao: string) => setEscolhidos(l => tem(membro_id, funcao) ? l.filter(s => !(s.membro_id === membro_id && s.funcao === funcao)) : [...l, { membro_id, funcao }])
 
@@ -147,7 +148,7 @@ function Montar({ ctx, eventos, atual, voltar, salvo }: { ctx: Contexto; eventos
           </div>
         </div>
         {funcoes.map(f => {
-          const gente = ativos.filter(m => funcaoDe(m.funcao) === f || tem(m.id, f))
+          const gente = ativos.filter(m => funcoesDe(m.funcao).includes(f) || tem(m.id, f))
           return (
             <fieldset key={f} className="funcao">
               <legend>{f}</legend>
