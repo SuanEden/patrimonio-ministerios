@@ -246,3 +246,22 @@ dialog.leitor::backdrop { background: rgba(10, 8, 30, .6); backdrop-filter: blur
 .vinculo { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
 .vinculo > button:first-child { flex: 1; display: grid; text-align: left; border: 0; background: none; color: var(--text); font: inherit; min-height: 44px; cursor: pointer; }
 .acoes .btn.perigo { color: var(--danger, #e5484d); }
+/* etiquetas no padrão da igreja */
+.etiqueta-exemplo { max-width: 420px; }
+.etiqueta-exemplo svg { display: block; width: 100%; height: auto; }
+.escolher-etiquetas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.escolher-etiquetas label { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 14px; cursor: pointer; }
+.escolher-etiquetas label.marcada { border-color: var(--primary); background: var(--primary-soft); }
+.escolher-etiquetas label > span { display: grid; }
+.escolher-etiquetas input { width: 20px; height: 20px; min-height: 0; flex: none; }
+.folhas { display: none; }
+@media print {
+  .folhas { display: block; }
+  .folhas, .folhas * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body, .shell, .conteudo { background: #fff; background-image: none; animation: none; }
+  .conteudo, .conteudo > .tela { margin: 0; max-width: none; zoom: 1; }
+  .tela > * + * { margin-top: 0; }
+  .folha-a4 { display: grid; grid-template-columns: repeat(3, 60mm); grid-auto-rows: 25mm; gap: 2mm; align-content: start; padding: 10mm 13mm 0; width: 210mm; height: 296mm; overflow: hidden; break-after: page; }
+  .folha-a4:last-child { break-after: auto; }
+  .folha-a4 svg { width: 60mm; height: 25mm; }
+}

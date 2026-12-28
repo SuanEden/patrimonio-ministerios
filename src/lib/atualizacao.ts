@@ -4,6 +4,7 @@ import { comemorar } from './efeitos'
 const NOVIDADES = [
   'Tudo dos equipamentos agora fica dentro do Estoque',
   'Leitor de QR em janela, itens vinculados e lugar exato',
+  'Etiquetas no padrão da igreja, 30 por folha A4',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

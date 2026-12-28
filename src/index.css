@@ -112,17 +112,11 @@ input[type='file'] { padding: 8px 10px; }
 .lateral select { background: #25264a; color: #fff; border-color: #3a3b66; }
 .lateral .muted { color: #a9aad0; }
 .folha { display: flex; flex-wrap: wrap; gap: 8px; }
-.etiqueta { margin: 0; display: grid; justify-items: center; gap: 2px; padding: 6px; border: 1px dashed var(--border); border-radius: 6px; background: #fff; color: #111; break-inside: avoid; }
-.etiqueta figcaption { display: grid; text-align: center; font-size: 11px; line-height: 1.2; }
-.etiqueta small { font-size: 9px; color: #444; }
-.folha-m .etiqueta { width: 4cm; } .folha-m img { width: 3.2cm; }
-.folha-p .etiqueta { width: 3cm; } .folha-p img { width: 2.4cm; }
 @media (min-width: 761px) { .detalhe { grid-template-columns: 280px 1fr; } .topo { grid-template-columns: 1fr minmax(260px, 380px); align-items: center; } }
 @media print {
   .no-print, .lateral, .barra { display: none !important; }
   .shell { display: block; }
   body, .conteudo { background: #fff; padding: 0; }
-  .etiqueta { border-color: #bbb; }
 }
 
 /* ---- Etapa 2: membros, movimentação, histórico ---- */
