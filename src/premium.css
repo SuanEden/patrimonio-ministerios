@@ -124,3 +124,19 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   .lateral .rodape { border-top: 1px solid rgba(255, 255, 255, .09); padding-top: 10px; }
   .lateral .usuario { background: rgba(255, 255, 255, .06); border-radius: 16px; padding: 8px 10px; }
 }
+
+/* 3.4.2: barra de rolagem discreta e ficha do item em duas colunas */
+html, .lateral, .conteudo, textarea { scrollbar-color: color-mix(in srgb, var(--muted) 35%, transparent) transparent; scrollbar-width: thin; }
+.lateral { scrollbar-width: none; }
+.colunas { display: grid; gap: 12px; }
+.colunas > div { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.colunas .card { margin: 0; }
+.ficha .acoes { margin: 12px 0 0; }
+.ficha .uso { max-width: 420px; margin-bottom: 0; }
+@media (min-width: 761px) {
+  .tela:has(> .detalhe) > .colunas { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .colunas > div { gap: 16px; }
+  .ficha { gap: 22px; }
+  .ficha .foto { height: 100%; min-height: 220px; max-height: 320px; object-fit: cover; }
+}
+@media (min-width: 761px) { .conteudo > .topo { background: color-mix(in srgb, var(--bg) 45%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 0 0 18px 18px; box-shadow: none; } }

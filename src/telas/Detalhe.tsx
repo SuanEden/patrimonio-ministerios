@@ -111,7 +111,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           ? <img className="foto" src={foto} alt={`Foto de ${e.nome}`} />
           : <div className="foto foto-vazia" style={{ ['--cat' as string]: corDe(e.categoria) }} aria-hidden="true"><Icone nome={iconeDe(e.categoria, e.tipo)} /></div>}
         <div>
-          <p className="muted">{e.codigo ?? 'Consumível'}</p>
+          <p className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}</p>
           <h1>{e.nome}</h1>
           <p className="muted onde"><Icone nome="local" tamanho={15} />{[e.local ?? 'Sem local', e.categoria, e.conservacao !== 'nao_informado' ? CONSERVACAO[e.conservacao] : null].filter(Boolean).join(' · ')}</p>
           <p className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} /><SeloManutencao e={e} />{e.emprestavel && <span className="selo selo-info">Emprestável</span>}
@@ -127,15 +127,24 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
               {emprestimo.devolucao_prevista && ` · devolução prevista ${dataBR(emprestimo.devolucao_prevista.slice(0, 10))}${emAtraso(emprestimo.devolucao_prevista) ? ' (em atraso)' : ''}`}
             </p>
           )}
+          {podeMexer && e.tipo === 'patrimonio' && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean' && (
+            <div className="uso" role="group" aria-label="Guardado ou em uso">
+              <button aria-pressed={!e.no_uso} onClick={() => void marcarUso(false)}>Guardado</button>
+              <button aria-pressed={e.no_uso} onClick={() => void marcarUso(true)}>Em uso</button>
+            </div>
+          )}
+          {podeMexer && (
+            <div className="acoes">
+              <button className="btn" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>
+              {e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Anexar item</button>}
+              {!e.foto_path && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', id: e.id })}>Adicionar foto</button>}
+            </div>
+          )}
         </div>
       </div>
 
-      {podeMexer && e.tipo === 'patrimonio' && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean' && (
-        <div className="uso" role="group" aria-label="Guardado ou em uso">
-          <button aria-pressed={!e.no_uso} onClick={() => void marcarUso(false)}>Guardado</button>
-          <button aria-pressed={e.no_uso} onClick={() => void marcarUso(true)}>Em uso</button>
-        </div>
-      )}
+      <div className="colunas">
+      <div>
       <Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} />
       {e.limpeza_cada_dias && e.situacao !== 'baixado' && (
         <section className={`card limpeza limpeza-${limpeza.tipo}`} aria-labelledby="h-limpeza">
@@ -146,20 +155,13 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           {podeMexer && <button className="btn btn-sec" onClick={() => void limpou()}>Marquei a limpeza</button>}
         </section>
       )}
-      <div className="card">
-        <div>
+      {(linhas.some(([, v]) => v !== '—') || e.link || e.observacoes) && (
+        <section className="card" aria-label="Informações">
           {linhas.some(([, v]) => v !== '—') && <dl className="dados">{linhas.filter(([, v]) => v !== '—').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
           {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
           {e.observacoes && <p>{e.observacoes}</p>}
-          <div className="acoes">
-            {podeMexer && <button className="btn" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>}
-            {podeMexer && e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Anexar item</button>}
-          </div>
-        </div>
-      </div>
-
-      <Recolher titulo="Reservar" icone="agenda"><ReservasEquipamento ctx={ctx} e={e} /></Recolher>
-
+        </section>
+      )}
       {(kit || anexos.length > 0) && (
         <section className="card" aria-labelledby="h-kit">
           <h2 id="h-kit">Kit</h2>
@@ -169,6 +171,10 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
               <span className="linha-corpo"><strong>{a.nome}</strong><span className="muted">{a.codigo ?? `${a.quantidade} un.`}</span></span></button></li>))}</ul>}
         </section>
       )}
+
+      </div>
+      <div>
+      <Recolher titulo="Reservar" icone="agenda"><ReservasEquipamento ctx={ctx} e={e} /></Recolher>
 
       <Recolher titulo={docs?.length ? `Documentos (${docs.length})` : 'Documentos'} icone="documento">
       <section className="card" aria-labelledby="h-docs">
@@ -200,6 +206,8 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
       </section>
       </Recolher>
       <Recolher titulo="Histórico" icone="inventario"><Historico ctx={ctx} e={e} versao={versao} /></Recolher>
+      </div>
+      </div>
       {ctx.ehAdmin && <button className="excluir-item" onClick={excluir}>Excluir este item</button>}
       {erro && <p className="erro" role="alert">{erro}</p>}
     </>

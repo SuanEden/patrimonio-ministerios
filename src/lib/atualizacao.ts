@@ -2,8 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Marcar o item como Guardado ou Em uso',
-  'Formulário e menu lateral mais bonitos',
+  'Ficha do item reorganizada',
+  'Menu lateral sem sobreposição e barras de rolagem discretas',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
