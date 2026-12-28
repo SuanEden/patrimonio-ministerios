@@ -11,7 +11,6 @@ import { Seletor } from './Seletor'
 import { Barras } from './Barras'
 import { avisar, confirmar } from '../lib/interacao'
 import { CampoData } from './Data'
-import { ImportarOrcamento } from './ImportarOrcamento'
 
 const COLUNAS_ITEM = 'id, orcamento_id, origem, equipamento_id, descricao, quantidade, valor_unit_centavos, prioridade, link, comprado, grupo, ordem'
 const COLUNAS_DETALHE = ', link_similar, observacao, motivo'
@@ -68,7 +67,6 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
           <div className="acoes"><button className="btn">Criar</button></div>
         </form>
       )}
-      {ctx.podeOrcar && orcs && <ImportarOrcamento ministerioId={m} nomes={orcs.map(o => o.nome)} aoImportar={async id => { await carregar(); setAberto(id) }} />}
       {orcs?.length === 0 && <div className="card"><p className="muted">Nenhum orçamento ainda.</p></div>}
       <ul className="lista">{orcs?.map(o => {
         const t = totais(itens.filter(i => i.orcamento_id === o.id))
