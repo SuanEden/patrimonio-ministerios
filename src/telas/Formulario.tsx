@@ -13,7 +13,7 @@ import { CampoData } from './Data'
 
 type Campos = {
   tipo: 'patrimonio' | 'consumivel'; codigo: string; nome: string; categoria: string; marca: string; modelo: string
-  numero_serie: string; conservacao: Conservacao; local: string; anexado_a: string; quantidade: string
+  numero_serie: string; conservacao: Conservacao; local: string; ponto: string; anexado_a: string; quantidade: string
   quantidade_minima: string; valor: string; link: string; observacoes: string; data_compra: string; garantia_ate: string
   manutencao_cada_dias: string; ultima_manutencao: string; emprestavel: boolean
   origem: '' | 'comprado' | 'doado'; doador: string; limpeza_cada_dias: string; ultima_limpeza: string
@@ -23,7 +23,7 @@ function iniciais(e: Equipamento | undefined, codigo: string, anexarA: string): 
   return {
     tipo: e?.tipo ?? 'patrimonio', codigo: e?.codigo ?? codigo, nome: e?.nome ?? '', categoria: e?.categoria ?? '',
     marca: e?.marca ?? '', modelo: e?.modelo ?? '', numero_serie: e?.numero_serie ?? '', conservacao: e?.conservacao ?? 'nao_informado',
-    local: e?.local ?? '', anexado_a: e?.anexado_a ?? anexarA, quantidade: String(e?.quantidade ?? 1),
+    local: e?.local ?? '', ponto: e?.ponto ?? '', anexado_a: e?.anexado_a ?? anexarA, quantidade: String(e?.quantidade ?? 1),
     quantidade_minima: e?.quantidade_minima == null ? '' : String(e.quantidade_minima), valor: centavosParaTexto(e?.valor_centavos ?? null),
     link: e?.link ?? '', observacoes: e?.observacoes ?? '', data_compra: e?.data_compra ?? '', garantia_ate: e?.garantia_ate ?? '',
     manutencao_cada_dias: e?.manutencao_cada_dias == null ? '' : String(e.manutencao_cada_dias), ultima_manutencao: e?.ultima_manutencao ?? '', emprestavel: e?.emprestavel ?? false,
@@ -111,6 +111,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     const linha = {
       tipo: patrimonio ? 'patrimonio' as const : 'consumivel' as const, codigo: patrimonio ? vazio(c.codigo.toUpperCase()) : null, nome: c.nome.trim(), categoria: vazio(c.categoria),
       marca: vazio(c.marca), modelo: vazio(c.modelo), numero_serie: vazio(c.numero_serie), conservacao: c.conservacao,
+      ...(c.ponto.trim() || editando?.ponto ? { ponto: vazio(c.ponto) } : {}),
       local: vazio(c.local), anexado_a: c.anexado_a || null, quantidade: qtd, quantidade_minima: patrimonio ? null : min,
       valor_centavos: valor, link: vazio(c.link), observacoes: vazio(c.observacoes),
       data_compra: c.data_compra || null, garantia_ate: c.garantia_ate || null,
@@ -191,6 +192,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
           <Sugestoes opcoes={usados('categoria', CATEGORIAS)} atual={c.categoria} escolher={v => set('categoria', v)} /></label>
         <label>Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} />
           <Sugestoes opcoes={usados('local', [])} atual={c.local} escolher={v => set('local', v)} /></label>
+        <label>Lugar exato (opcional)<input maxLength={80} value={c.ponto} placeholder="Armário A, prateleira 2…" onChange={e => set('ponto', e.target.value)} /></label>
         <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
       </div>
       {obrigatorio && <p className="aviso-regra" role="status"><strong>A partir de {moeda(ctx.limite)} é patrimônio.</strong> Precisa de etiqueta e foto.</p>}
@@ -231,12 +233,12 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
         {patrimonio && <label>Última manutenção<CampoData value={c.ultima_manutencao} onChange={e => set('ultima_manutencao', e.target.value)} /></label>}
         {patrimonio && <label>Limpeza a cada (dias)<input inputMode="numeric" placeholder="ex.: 30" value={c.limpeza_cada_dias} onChange={e => set('limpeza_cada_dias', e.target.value)} /></label>}
         {patrimonio && <label>Última limpeza<CampoData value={c.ultima_limpeza} onChange={e => set('ultima_limpeza', e.target.value)} /></label>}
-        <label>Fica dentro de outro item?
+        <label>Vinculado a outro item?
           <Seletor value={c.anexado_a} disabled={temAnexos} onChange={e => set('anexado_a', e.target.value)}>
             <option value="">Não, é um item principal</option>
             {principais.map(p => <option key={p.id} value={p.id}>{p.codigo ? `${p.codigo} · ` : ''}{p.nome}</option>)}
           </Seletor>
-          {temAnexos && <small className="muted">Este item já tem outros dentro, então não pode ficar dentro de outro.</small>}
+          {temAnexos && <small className="muted">Este item já tem outros vinculados, então não pode ser vinculado a outro.</small>}
         </label>
         <label>Link (loja ou manual)<input type="url" maxLength={300} value={c.link} placeholder="https://" onChange={e => set('link', e.target.value)} /></label>
       </div>

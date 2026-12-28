@@ -2,8 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Toque em Guardado ou Em uso no Estoque para trocar',
-  'Barra do topo e títulos corrigidos',
+  'Tudo dos equipamentos agora fica dentro do Estoque',
+  'Leitor de QR em janela, itens vinculados e lugar exato',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

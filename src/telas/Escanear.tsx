@@ -132,8 +132,8 @@ export function Escanear({ siglaPadrao, aoLer, continuo = false, titulo = true }
             </div>
           </>
         ) : <button className="btn" onClick={() => { setAviso(''); setAtiva(true) }}>Abrir câmera</button>}
-        <label>Ou tire/escolha uma foto do QR
-          <input type="file" accept="image/*" capture="environment" onChange={e => { void daFoto(e.target.files?.[0]); e.target.value = '' }} />
+        <label className="btn btn-sec usar-foto"><Icone nome="imagem" tamanho={18} />Usar foto do QR
+          <input className="so-leitor" type="file" accept="image/*" capture="environment" onChange={e => { void daFoto(e.target.files?.[0]); e.target.value = '' }} />
         </label>
         <form onSubmit={digitado} className="com-botao">
           <input aria-label="Digitar o código da etiqueta" placeholder={`${siglaPadrao}-0014 ou só 14`} value={texto} onChange={e => setTexto(e.target.value)} />

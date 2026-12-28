@@ -12,7 +12,7 @@ import { Marca } from './Marca'
 import { Deslizar } from './Deslizar'
 import { Tabela } from './Tabela'
 import { Detalhe } from './Detalhe'
-import { emArvore } from '../lib/ligados'
+import { emArvore, onde } from '../lib/ligados'
 import { alternarUso, podeAlternar } from '../lib/uso'
 import { Formulario } from './Formulario'
 import { SeloGarantia, SeloSituacao } from './Selos'
@@ -121,7 +121,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
                   <span className="bolinha" style={{ ['--cat' as string]: corDe(e.categoria) }}><Icone nome={iconeDe(e.categoria, e.tipo)} tamanho={20} /></span>
                   <span className="linha-corpo">
                     <strong>{e.nome}</strong>
-                    <span className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}{e.marca ? ` · ${e.marca}` : ''}{e.anexado_a && nomes.get(e.anexado_a) ? ` · dentro de ${nomes.get(e.anexado_a)!.nome}` : ''}</span>
+                    <span className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}{e.marca ? ` · ${e.marca}` : ''}{e.anexado_a && nomes.get(e.anexado_a) ? ` · vinculado a ${nomes.get(e.anexado_a)!.nome}` : ''}</span>
                     <SeloGarantiaPerto e={e} />
                   </span>
                   <span className="linha-fim">
@@ -132,11 +132,11 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
               </Deslizar>
               {trocarUso(e) && <button className="troca-uso troca-celular" aria-label={`${e.nome}: ${e.no_uso ? 'em uso, marcar como guardado' : 'guardado, marcar como em uso'}`} onClick={trocarUso(e)}><SeloSituacao e={e} /> ⇄</button>}
               {filhos.length > 0 && <button className="abre-dentro" aria-expanded={ver} onClick={() => alternar(e.id)}>
-                <Icone nome="abrir" tamanho={18} />{filhos.length === 1 ? '1 item dentro' : `${filhos.length} itens dentro`}</button>}
-              {ver && filhos.length > 0 && <ul className="dentro" aria-label={`Dentro de ${e.nome}`}>{filhos.map(f => (
+                <Icone nome="abrir" tamanho={18} />{filhos.length === 1 ? '1 vinculado' : `${filhos.length} vinculados`}</button>}
+              {ver && filhos.length > 0 && <ul className="dentro" aria-label={`Vinculados a ${e.nome}`}>{filhos.map(f => (
                 <li key={f.id}><button onClick={() => setVista({ t: 'detalhe', id: f.id })}>
                   <Icone nome={iconeDe(f.categoria, f.tipo)} tamanho={18} />
-                  <span className="linha-corpo"><strong>{f.nome}</strong><span className="muted">{f.codigo ?? (f.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}</span></span>
+                  <span className="linha-corpo"><strong>{f.nome}</strong><span className="muted">{f.codigo ?? (f.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')} · {onde(f)}</span></span>
                   <span className="linha-fim"><Estado e={f} /></span>
                 </button></li>
               ))}</ul>}

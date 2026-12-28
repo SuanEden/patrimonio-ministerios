@@ -53,6 +53,7 @@ export function Emprestimos({ ctx }: { ctx: Contexto }) {
   return (
     <>
       <h1>Empréstimos entre ministérios</h1>
+      <p className="muted">Aqui um ministério pede um item de outro. Só dá para pedir quando outro ministério tem algum item marcado como "Pode ser emprestado". Para entregar um item a uma pessoa, abra o item no estoque e use a retirada.</p>
       {erro && <p className="erro" role="alert">{erro}</p>}
       {msg && <p className="ok" role="status">{msg}</p>}
       <section className="card" aria-labelledby="h-rec">

@@ -18,13 +18,14 @@ import { Inicio } from './Inicio'
 import { Membros } from './Membros'
 import { Seletor } from './Seletor'
 import { Senha } from './Senha'
+import { AbasEstoque, ROTAS_ESTOQUE, type AbaEstoque } from './AbasEstoque'
 import { AvisosCelular, ValorPatrimonio } from './Ajustes'
 import { supabase } from '../lib/supabase'
 import { LIMITE_PATRIMONIO } from '../lib/equipamentos'
 import { categoriaDoKit, podeEquipamento } from '../lib/permissoes'
 
 const Ministerios = lazy(() => import('./Ministerios').then(m => ({ default: m.Ministerios })))
-const Escanear = lazy(() => import('./Escanear').then(m => ({ default: m.Escanear })))
+const LeitorJanela = lazy(() => import('./LeitorJanela'))
 const Etiquetas = lazy(() => import('./Etiquetas').then(m => ({ default: m.Etiquetas })))
 const Inventarios = lazy(() => import('./Inventario').then(m => ({ default: m.Inventarios })))
 const Orcamentos = lazy(() => import('./Orcamentos').then(m => ({ default: m.Orcamentos })))
@@ -58,9 +59,8 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
 ]
 
 /** O que se usa todo dia fica solto; o resto, em pastas. O "Mais" do celular usa as mesmas pastas. */
-const PRINCIPAIS: Rota[] = ['inicio', 'estoque', 'escanear']
+const PRINCIPAIS: Rota[] = ['inicio', 'estoque']
 const PASTAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
-  { titulo: 'Equipamentos', icone: 'estoque', rotas: ['emprestimos', 'agenda', 'inventario', 'etiquetas', 'completar', 'importar'] },
   { titulo: 'Pessoas', icone: 'membros', rotas: ['membros', 'escalas', 'ministerios'] },
   { titulo: 'Dinheiro', icone: 'orcamentos', rotas: ['caixa', 'orcamentos'] },
   { titulo: 'Análises', icone: 'relatorios', rotas: ['relatorios'] },
@@ -154,7 +154,10 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
     window.scrollTo(0, 0) // tela nova começa do topo
   }, [])
   const navegar = useCallback((r: Rota, v: Vista) => { void podeSair().then(sim => { if (sim) mostrar(r, v) }) }, [mostrar])
-  const ir = useCallback((r: Rota) => navegar(r, r === 'estoque' ? { t: 'lista' } : posicao.current.vista), [navegar])
+  const [leitor, setLeitor] = useState(false)
+  const leitorAberto = useRef(false)
+  useEffect(() => { leitorAberto.current = leitor }, [leitor])
+  const ir = useCallback((r: Rota) => r === 'escanear' ? setLeitor(true) : navegar(r, r === 'estoque' ? { t: 'lista' } : posicao.current.vista), [navegar])
   const abrir = useCallback((v: Vista) => navegar('estoque', v), [navegar])
 
   // Histórico do navegador: o "voltar" do Android volta uma tela em vez de sair do app.
@@ -172,6 +175,8 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
     const voltar = (e: PopStateEvent) => {
       const p = e.state?.p as { rota: Rota; vista: Vista } | undefined
       if (!p) return
+      // "Voltar" com o leitor aberto só fecha o leitor.
+      if (leitorAberto.current) { setLeitor(false); return history.pushState({ p: posicao.current }, '') }
       const tinha = temDigitado()
       void podeSair().then(sim => {
         if (!sim) return history.pushState({ p: posicao.current }, '')
@@ -210,7 +215,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const rotulo = (id: Rota) => ROTAS.find(r => r.id === id)!.rotulo
   const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor) && (id !== 'caixa' || atual.papel !== 'leitor'))
   const itemLateral = (id: Rota) => (
-    <button key={id} aria-current={rota === id ? 'page' : undefined} onClick={() => ir(id)}>
+    <button key={id} aria-current={rota === id || (id === 'estoque' && ROTAS_ESTOQUE.includes(rota as AbaEstoque)) ? 'page' : undefined} onClick={() => ir(id)}>
       <Icone nome={id as NomeIcone} tamanho={19} />{rotulo(id)}
     </button>
   )
@@ -255,6 +260,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           <BuscaGlobal itens={equipamentos} aoEscolher={id => abrir({ t: 'detalhe', id })} />
           <div className="topo-acoes">
             <button className="btn btn-sec" aria-label="Alternar tema claro/escuro" title="Tema claro/escuro" onClick={ev => trocarTema({ x: ev.clientX, y: ev.clientY })}><Icone nome="tema" tamanho={18} /></button>
+            <button className="btn btn-sec ler-qr" onClick={() => setLeitor(true)}><Icone nome="escanear" tamanho={18} />Ler QR</button>
             {ctx.algumEquip && <button className="btn" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" tamanho={18} />Novo equipamento</button>}
           </div>
         </div>
@@ -264,13 +270,13 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {aviso && <p className="erro" role="alert">{aviso}</p>}
         {!carregado && !erro && <div className="esqueleto" role="status"><span className="so-leitor">Carregando estoque…</span><i /><i /><i /></div>}
         <div className="tela" data-dir={dir} key={rota === 'estoque' ? `estoque-${vista.t}` : rota}>
+        {ROTAS_ESTOQUE.includes(rota as AbaEstoque) && (rota !== 'estoque' || vista.t === 'lista') && <AbasEstoque rota={rota} ir={ir} podeImportar={ctx.ehAdmin} />}
         {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} />}
         {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} />}
         {rota === 'completar' && <Completar ctx={ctx} abrir={abrir} />}
         {rota === 'membros' && <Membros ctx={ctx} />}
         <Suspense fallback={<p className="muted" role="status">Carregando…</p>}>
           {rota === 'ministerios' && pastor && <Ministerios vinculos={vinculos} meuNome={eu?.nome ?? 'Pastor'} aoMudar={aoMudar} abrir={id => { trocar(id); mostrar('inicio', { t: 'lista' }) }} />}
-          {rota === 'escanear' && <Escanear siglaPadrao={atual.ministerio.sigla} aoLer={abrirCodigo} />}
           {rota === 'etiquetas' && <Etiquetas ctx={ctx} />}
           {rota === 'inventario' && !offline && <Inventarios ctx={ctx} />}
           {rota === 'agenda' && <AgendaTela ctx={ctx} abrir={abrir} />}
@@ -316,11 +322,12 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         )}
         </div>
       </main>
+      {leitor && <Suspense fallback={null}><LeitorJanela siglaPadrao={atual.ministerio.sigla} fechar={() => setLeitor(false)} aoLer={c => { setLeitor(false); abrirCodigo(c) }} /></Suspense>}
       <nav className="barra no-print" aria-label="Navegação principal">
         <Marca />
         {ROTAS.filter(r => r.barra).map(r => (
           <button key={r.id} className={r.id === 'escanear' ? 'fab' : undefined} aria-label={r.rotulo}
-            aria-current={rota === r.id ? 'page' : undefined} onClick={() => ir(r.id)}>
+            aria-current={rota === r.id || (r.id === 'estoque' && ROTAS_ESTOQUE.includes(rota as AbaEstoque)) ? 'page' : undefined} onClick={() => ir(r.id)}>
             <Icone nome={r.id as NomeIcone} tamanho={r.id === 'escanear' ? 28 : 22} />{r.id !== 'escanear' && r.rotulo}
           </button>
         ))}

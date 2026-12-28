@@ -32,6 +32,8 @@ export interface Equipamento {
   conservacao: Conservacao
   situacao: Situacao
   local: string | null
+  /** Lugar exato dentro do local. Ausente em banco sem a atualização. */
+  ponto?: string | null
   anexado_a: string | null
   quantidade: number
   quantidade_minima: number | null

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { estoqueBaixo, moeda } from '../lib/formato'
 import type { Equipamento } from '../lib/tipos'
 import { recentes } from '../lib/efeitos'
+import { onde } from '../lib/ligados'
 import { Icone } from '../lib/icones'
 import { SeloGarantia, SeloSituacao } from './Selos'
 
@@ -19,10 +20,10 @@ export function Tabela({ itens, trocarUso, dentro, aberto, alternar, aoAbrir }: 
   const linha = (e: Equipamento, filhos: number, ligado: boolean) => (
     <tr key={e.id} className={[recentes.has(e.id) && 'novo', ligado && 'ligado'].filter(Boolean).join(' ') || undefined} onClick={() => aoAbrir(e.id)}>
       <td><button onClick={ev => { ev.stopPropagation(); aoAbrir(e.id) }}>{e.nome}</button>{e.marca && <span className="muted">{e.marca}</span>}
-        {filhos > 0 && <button className="abre-dentro" aria-expanded={aberto(e.id)} onClick={ev => { ev.stopPropagation(); alternar(e.id) }}><Icone nome="abrir" tamanho={16} />{filhos === 1 ? '1 item dentro' : `${filhos} itens dentro`}</button>}</td>
+        {filhos > 0 && <button className="abre-dentro" aria-expanded={aberto(e.id)} onClick={ev => { ev.stopPropagation(); alternar(e.id) }}><Icone nome="abrir" tamanho={16} />{filhos === 1 ? '1 vinculado' : `${filhos} vinculados`}</button>}</td>
       <td>{e.codigo ?? `${e.quantidade} un.`}</td>
       <td>{e.categoria ?? '—'}</td>
-      <td>{e.local ?? '—'}</td>
+      <td>{e.local || e.ponto ? onde(e) : '—'}</td>
       <td className="valor">{moeda(e.valor_centavos)}</td>
       <td><span className="selos">{trocarUso(e) ? <button className="troca-uso" title="Toque para trocar" onClick={ev => { ev.stopPropagation(); trocarUso(e)!() }}><SeloSituacao e={e} /> ⇄</button> : <SeloSituacao e={e} />}<SeloGarantia e={e} />{estoqueBaixo(e) && <span className="selo selo-aviso">Estoque baixo</span>}</span></td>
     </tr>

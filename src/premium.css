@@ -228,3 +228,21 @@ html, .lateral, .conteudo, textarea { scrollbar-color: color-mix(in srgb, var(--
 .troca-celular { margin: 4px 0 0 56px; }
 .com-troca .linha-fim small { display: none; }
 @media (max-width: 760px) { .titulo-inicio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* estoque único */
+.abas-estoque { display: flex; gap: 6px; overflow-x: auto; padding: 5px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); scrollbar-width: none; }
+.abas-estoque button { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 12px; background: none; color: var(--muted); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.abas-estoque button[aria-current='page'] { background: var(--primary); color: var(--on-primary, #fff); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--primary) 70%, transparent); }
+:root[data-tema='escuro'] .abas-estoque button[aria-current='page'] { color: #111225; }
+.lateral .pasta-itens button { border-radius: 10px; }
+/* leitor em janela */
+dialog.leitor { width: min(440px, calc(100vw - 24px)); max-height: calc(100svh - 24px); padding: 16px; border: 1px solid var(--border); border-radius: 24px; background: var(--bg); color: var(--text); box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .6); }
+dialog.leitor::backdrop { background: rgba(10, 8, 30, .6); backdrop-filter: blur(4px); }
+@media (min-width: 761px) { dialog.leitor { margin: 76px 32px auto auto; } }
+.leitor-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.leitor .card { border: 0; padding: 0; background: none; box-shadow: none; }
+.leitor .visor, .leitor .visor .camera { min-height: 260px; max-height: 46svh; }
+.leitor label.usar-foto, .usar-foto { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 8px; cursor: pointer; }
+/* vínculos */
+.vinculo { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.vinculo > button:first-child { flex: 1; display: grid; text-align: left; border: 0; background: none; color: var(--text); font: inherit; min-height: 44px; cursor: pointer; }
+.acoes .btn.perigo { color: var(--danger, #e5484d); }

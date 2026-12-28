@@ -12,6 +12,7 @@ import { Icone } from '../lib/icones'
 import { corDe } from '../lib/cores'
 import { iconeDe } from '../lib/aparencia'
 import { Seletor } from './Seletor'
+import { onde } from '../lib/ligados'
 import { avisar, confirmar } from '../lib/interacao'
 
 export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void }) {
@@ -32,8 +33,17 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
   async function ligar(id: string) {
     setErro('')
     const { data, error } = await cliente().from('equipamentos').update({ anexado_a: e.id, emprestavel: false }).eq('id', id).select('id')
-    if (error || !data?.length) return setErro('Não foi possível colocar esse item aqui.')
-    avisar('Item colocado dentro')
+    if (error || !data?.length) return setErro('Não foi possível vincular esse item.')
+    avisar('Item vinculado')
+    await ctx.recarregar()
+  }
+
+  async function desvincular(x: typeof e) {
+    if (!await confirmar(`Desvincular "${x.nome}"? Ele continua cadastrado, só fica separado.`, 'Desvincular')) return
+    setErro('')
+    const { data, error } = await cliente().from('equipamentos').update({ anexado_a: null }).eq('id', x.id).select('id')
+    if (error || !data?.length) return setErro('Não foi possível desvincular.')
+    avisar('Item desvinculado')
     await ctx.recarregar()
   }
 
@@ -123,7 +133,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
         <div>
           <p className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}</p>
           <h1>{e.nome}</h1>
-          <p className="muted onde"><Icone nome="local" tamanho={15} />{[e.local ?? 'Sem local', e.categoria, e.conservacao !== 'nao_informado' ? CONSERVACAO[e.conservacao] : null].filter(Boolean).join(' · ')}</p>
+          <p className="muted onde"><Icone nome="local" tamanho={15} />{[onde(e), e.categoria, e.conservacao !== 'nao_informado' ? CONSERVACAO[e.conservacao] : null].filter(Boolean).join(' · ')}</p>
           <p className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} /><SeloManutencao e={e} />{e.emprestavel && <span className="selo selo-info">Emprestável</span>}
             {e.tipo === 'consumivel' && <span className="selo selo-neutro">{e.quantidade} em estoque{e.quantidade_minima != null ? ` (mín. ${e.quantidade_minima})` : ''}</span>}</p>
           <div className="numeros">
@@ -146,7 +156,8 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           {podeMexer && (
             <div className="acoes">
               <button className="btn" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>
-              {e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Anexar item</button>}
+              {e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Cadastrar item vinculado</button>}
+              {ctx.ehAdmin && <button className="btn btn-sec perigo" onClick={excluir}>Excluir</button>}
               {!e.foto_path && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', id: e.id })}>Adicionar foto</button>}
             </div>
           )}
@@ -155,6 +166,21 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
 
       <div className="colunas">
       <div>
+      {(kit || anexos.length > 0 || (podeMexer && soltos.length > 0)) && (
+        <section className="card vinculos" aria-labelledby="h-kit">
+          <h2 id="h-kit">{kit ? 'Vinculado a' : `Itens vinculados${anexos.length ? ` (${anexos.length})` : ''}`}</h2>
+          {kit && <div className="vinculo"><button onClick={() => setVista({ t: 'detalhe', id: kit.id })}><strong>{kit.codigo ? `${kit.codigo} · ` : ''}{kit.nome}</strong><span className="muted">{onde(kit)}</span></button>
+            {podeMexer && <button className="btn btn-sec" onClick={() => void desvincular(e)}>Desvincular</button>}</div>}
+          {anexos.map(a => (
+            <div key={a.id} className="vinculo"><button onClick={() => setVista({ t: 'detalhe', id: a.id })}><strong>{a.nome}</strong><span className="muted">{a.codigo ?? `${a.quantidade} un.`} · {onde(a)}</span></button>
+              {podeMexer && ctx.podeItem(a) && <button className="btn btn-sec" onClick={() => void desvincular(a)}>Desvincular</button>}</div>))}
+          {podeMexer && soltos.length > 0 && <label>Vincular um item que já existe
+            <Seletor value="" onChange={ev => { if (ev.target.value) void ligar(ev.target.value) }}>
+              <option value="">Escolher…</option>
+              {soltos.map(x => <option key={x.id} value={x.id}>{x.codigo ? `${x.codigo} · ` : ''}{x.nome}</option>)}
+            </Seletor></label>}
+        </section>
+      )}
       <Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} />
       {e.limpeza_cada_dias && e.situacao !== 'baixado' && (
         <section className={`card limpeza limpeza-${limpeza.tipo}`} aria-labelledby="h-limpeza">
@@ -170,20 +196,6 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           {linhas.some(([, v]) => v !== '—') && <dl className="dados">{linhas.filter(([, v]) => v !== '—').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
           {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
           {e.observacoes && <p>{e.observacoes}</p>}
-        </section>
-      )}
-      {(kit || anexos.length > 0 || (podeMexer && soltos.length > 0)) && (
-        <section className="card" aria-labelledby="h-kit">
-          <h2 id="h-kit">{kit ? 'Onde fica' : 'Dentro deste item'}</h2>
-          {kit && <p>Dentro de <button className="link" onClick={() => setVista({ t: 'detalhe', id: kit.id })}>{kit.codigo ? `${kit.codigo} · ` : ''}{kit.nome}</button></p>}
-          {anexos.length > 0 && <ul className="lista">{anexos.map(a => (
-            <li key={a.id}><button className="linha" onClick={() => setVista({ t: 'detalhe', id: a.id })}>
-              <span className="linha-corpo"><strong>{a.nome}</strong><span className="muted">{a.codigo ?? `${a.quantidade} un.`}</span></span></button></li>))}</ul>}
-          {podeMexer && soltos.length > 0 && <label>Colocar aqui um item que já existe
-            <Seletor value="" onChange={ev => { if (ev.target.value) void ligar(ev.target.value) }}>
-              <option value="">Escolher…</option>
-              {soltos.map(x => <option key={x.id} value={x.id}>{x.codigo ? `${x.codigo} · ` : ''}{x.nome}</option>)}
-            </Seletor></label>}
         </section>
       )}
 
@@ -223,7 +235,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
       <Recolher titulo="Histórico" icone="inventario"><Historico ctx={ctx} e={e} versao={versao} /></Recolher>
       </div>
       </div>
-      {ctx.ehAdmin && <button className="excluir-item" onClick={excluir}>Excluir este item</button>}
+      {ctx.ehAdmin && !podeMexer && <button className="excluir-item" onClick={excluir}>Excluir este item</button>}
       {erro && <p className="erro" role="alert">{erro}</p>}
     </>
   )

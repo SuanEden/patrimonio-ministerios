@@ -15,7 +15,8 @@ const COLUNAS =
 export async function carregarEquipamentos(ministerioId: string): Promise<Equipamento[]> {
   const buscar = (colunas: string) => cliente().from('equipamentos').select(colunas)
     .eq('ministerio_id', ministerioId).order('nome').limit(5000)
-  let { data, error } = await buscar(`${COLUNAS}, no_uso`)
+  let { data, error } = await buscar(`${COLUNAS}, no_uso, ponto`)
+  if (error && /ponto/.test(error.message)) ({ data, error } = await buscar(`${COLUNAS}, no_uso`))
   // Banco ainda sem a coluna de guardado/em uso: segue sem ela, e a opção não aparece.
   if (error && /no_uso/.test(error.message)) ({ data, error } = await buscar(COLUNAS))
   if (error) throw error

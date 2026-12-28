@@ -12,11 +12,11 @@ Antes de reformular telas, mostrar exemplos. Publicar só com autorização.
 - [x] Relatórios: "por local" soma unidades (30) e o total mostra itens (25)
 
 ## B. Estoque único
-- Juntar Equipamentos e Estoque; subpastas mais bonitas
-- Abas internas: Reservas e empréstimos, Inventário, Etiquetas, Completar, Importar
-- Ler QR em janela no topo, ao lado do tema (computador), com tela mais bonita
-- "Vinculado a" (não "dentro"): vincular e desvincular; cada item com o seu local
-- Local exato (local > ambiente > ponto)
+- [x] Juntar Equipamentos e Estoque; subpastas mais bonitas
+- [x] Abas internas: Reservas e empréstimos, Inventário, Etiquetas, Completar, Importar
+- [x] Ler QR em janela no topo, ao lado do tema (computador), com tela mais bonita
+- [x] "Vinculado a" (não "dentro"): vincular e desvincular; cada item com o seu local
+- [x] Local exato (local > ambiente > ponto)
 - Pedidos de empréstimo visíveis
 - Etiquetas: perguntar qual é o padrão usado
 
