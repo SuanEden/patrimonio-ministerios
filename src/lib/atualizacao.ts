@@ -2,8 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Orçamento com justificativa, parecido, edição de item e relatório em PDF',
-  'Relatórios com gráficos de equipamentos, dinheiro e pessoas',
+  'Criar senha nova para uma pessoa e apagar pessoas',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

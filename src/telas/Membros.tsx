@@ -10,6 +10,7 @@ import { EditarPessoa } from './EditarPessoa'
 import { CampoFuncao } from './CampoFuncao'
 import { TambemEm } from './TambemEm'
 import { gerarSenha } from '../lib/senha'
+import { avisar, confirmar } from '../lib/interacao'
 
 // Cargos da liderança geral: só o primeiro pastor dá (o banco confere).
 const GERAL: Record<string, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral' }
@@ -48,7 +49,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
   const [destino, setDestino] = useState(ctx.vinculo.ministerio.id)
   const [souDono, setSouDono] = useState(false)
   const [gerais, setGerais] = useState<Map<string, string>>(new Map())
-  const [acesso, setAcesso] = useState<{ email: string; senha: string; telefone: string } | null>(null)
+  const [acesso, setAcesso] = useState<{ email: string; senha: string; telefone: string; nova?: boolean } | null>(null)
 
   useEffect(() => {
     void (async () => {
@@ -107,6 +108,30 @@ export function Membros({ ctx }: { ctx: Contexto }) {
     await ctx.recarregar()
   }
 
+  async function novaSenha(m: Membro) {
+    if (!await confirmar(`Criar uma senha nova para ${m.nome}? A senha atual deixa de funcionar.`, 'Criar senha', false)) return
+    setErro(''); setRecado(''); setAcesso(null)
+    const inicial = gerarSenha()
+    const r = await cliente().functions.invoke('adicionar-pessoa', { body: { acao: 'resetar', membro: m.id, senha: inicial } })
+    if (r.error || !r.data?.trocada) {
+      const corpo = await (r.error as { context?: Response } | null)?.context?.json?.().catch(() => null) as { erro?: string } | null | undefined
+      const msg = corpo?.erro ?? ''
+      return setErro(/^(Só|Essa|A sua|Não foi)/.test(msg) ? msg : 'Não foi possível trocar. Se é a primeira vez, atualize a função "adicionar-pessoa" no Supabase.')
+    }
+    setAcesso({ email: r.data.email as string, senha: inicial, telefone: m.telefone ?? '', nova: true })
+  }
+
+  async function apagar(m: Membro) {
+    const comEle = ctx.emprestimos.filter(e => e.membro_id === m.id).length
+    if (comEle) return setErro(`${m.nome} está com ${comEle === 1 ? '1 item emprestado' : `${comEle} itens emprestados`}. Registre a devolução antes de apagar.`)
+    if (!await confirmar(`Apagar ${m.nome} deste ministério? Some das escalas e equipes e não dá para desfazer. Para guardar o histórico, use Desativar.`, 'Apagar', true)) return
+    setErro(''); setRecado(''); setAcesso(null)
+    const { data, error } = await cliente().from('membros').delete().eq('id', m.id).select('id')
+    if (error || !data?.length) setErro(error ? traduzir(error.message) : 'Não foi possível apagar.')
+    else avisar('Pessoa apagada')
+    await ctx.recarregar()
+  }
+
   async function mudar(m: Membro, campos: Partial<Pick<Membro, 'papel' | 'ativo'>>) {
     setErro('')
     const { error } = await cliente().from('membros').update(campos).eq('id', m.id)
@@ -130,7 +155,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
       {erro && <p className="erro" role="alert">{erro}</p>}
       {recado && <p className="ok" role="status">{recado}</p>}
       {acesso && <div className="card" role="status" ref={d => d?.scrollIntoView({ block: 'center' })}>
-        <p><strong>Pessoa cadastrada.</strong> Passe estes dados para ela. A senha só aparece agora e será trocada no primeiro acesso.</p>
+        <p><strong>{acesso.nova ? 'Senha nova criada.' : 'Pessoa cadastrada.'}</strong> Passe estes dados para ela. A senha só aparece agora e será trocada no primeiro acesso.</p>
         <p>E-mail: <strong>{acesso.email}</strong><br />Senha: <strong>{acesso.senha}</strong></p>
         <div className="acoes">
           <a className="btn" target="_blank" rel="noopener noreferrer" href={linkWhatsApp(acesso)}>Mandar no WhatsApp</a>
@@ -157,6 +182,8 @@ export function Membros({ ctx }: { ctx: Contexto }) {
                 </Seletor>}
                 <button className="btn btn-sec" aria-expanded={editando === m.id} onClick={() => setEditando(editando === m.id ? '' : m.id)}>{ctx.ehLider ? 'Função e permissões' : 'Função'}</button>
                 {ctx.ehLider && <button className="btn btn-sec" onClick={() => void mudar(m, { ativo: !m.ativo })}>{m.ativo ? 'Desativar' : 'Reativar'}</button>}
+                {ctx.ehLider && m.email && m.id !== ctx.vinculo.membroId && <button className="btn btn-sec" onClick={() => void novaSenha(m)}>Nova senha</button>}
+                {ctx.ehLider && m.id !== ctx.vinculo.membroId && <button className="btn btn-perigo" onClick={() => void apagar(m)}>Apagar</button>}
               </div>
             )}
             {ctx.ehAdmin && editando === m.id && <EditarPessoa ctx={ctx} m={m} fechar={() => setEditando('')} />}
