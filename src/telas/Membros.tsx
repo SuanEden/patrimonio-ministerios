@@ -146,7 +146,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
 
   return (
     <>
-      <h1>Pessoas</h1>
+      <h1>Membros</h1>
       <div className="chips" role="group" aria-label="Como ver">{([['lista', 'Lista'], ['organograma', 'Organograma']] as const).map(([k, r]) => <button key={k} className="chip" aria-pressed={ver === k} onClick={() => setVer(k)}>{r}</button>)}</div>
       {ver === 'organograma' ? <Organograma membros={ctx.membros} /> : <>
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}

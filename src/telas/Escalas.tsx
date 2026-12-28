@@ -4,6 +4,8 @@ import { carregarEventos, cliente } from '../lib/dados'
 import { diaHora, mensagemEscala, meus, participacao, proximos, sobre, TIPOS_EVENTO, type Escalado, type Evento } from '../lib/escalas'
 import { linkWhatsApp } from '../lib/orcamento'
 import { separarFuncoes } from '../lib/funcoes'
+import { iniciais } from '../lib/comQuem'
+import { corDe } from '../lib/cores'
 import { avisar, confirmar } from '../lib/interacao'
 import { CampoData } from './Data'
 import { Seletor } from './Seletor'
@@ -65,10 +67,17 @@ export function Escalas({ ctx }: { ctx: Contexto }) {
   const futuros = proximos(eventos)
   const minhas = meus(futuros, eu)
   const funcoes = (e: Evento) => e.escalas.filter(s => s.membro_id === eu).map(s => s.funcao).join(', ')
-  const linha = (e: Evento, direita: string) => (
-    <li key={e.id}><button className="linha" onClick={() => ir({ t: 'ver', id: e.id })}>
-      <span className="linha-corpo"><strong>{e.nome}</strong><span className="muted">{diaHora(e.inicio)}</span></span><span className="linha-fim">{direita}</span></button></li>
-  )
+  const linha = (e: Evento, direita: string) => {
+    const d = new Date(e.inicio)
+    const gente = [...new Set(e.escalas.map(s => s.membro_id))]
+    return (
+      <li key={e.id}><button className="evento" onClick={() => ir({ t: 'ver', id: e.id })}>
+        <span className="evento-data" aria-hidden="true"><b>{d.getDate()}</b><small>{d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small></span>
+        <span className="linha-corpo"><strong>{e.nome}</strong><span className="muted">{diaHora(e.inicio)}</span>
+          {gente.length > 0 && <span className="evento-gente" aria-hidden="true">{gente.slice(0, 5).map(id => <i key={id} style={{ ['--cat' as string]: corDe(nomes.get(id)) }}>{iniciais(nomes.get(id) ?? '?')}</i>)}{gente.length > 5 && <i>+{gente.length - 5}</i>}</span>}</span>
+        <span className="linha-fim">{direita}</span></button></li>
+    )
+  }
   const pessoas = (e: Evento) => { const n = new Set(e.escalas.map(s => s.membro_id)).size; return n === 1 ? '1 pessoa' : `${n} pessoas` }
   const passados = eventos.filter(e => !futuros.includes(e)).sort((a, b) => b.inicio.localeCompare(a.inicio)).slice(0, 10)
 
@@ -193,9 +202,15 @@ function Participacao({ ctx, eventos, voltar }: { ctx: Contexto; eventos: Evento
         <div className="card"><small>Pessoas</small><b>{ativos.length}</b></div>
         <div className="card"><small>Sem servir</small><b>{p.semServir}</b></div>
       </div>
-      <ul className="card barras">{p.linhas.map(l => (
-        <li key={l.membro_id}><span>{nome(l.membro_id)}</span><i aria-hidden="true"><u style={{ width: `${(l.vezes / max) * 100}%` }} /></i><b>{l.vezes}×</b></li>
-      ))}</ul>
+      <ol className="ranking">{p.linhas.map((l, i) => (
+        <li key={l.membro_id} className={l.vezes === 0 ? 'parado' : undefined}>
+          <span className="posicao" aria-hidden="true">{l.vezes > 0 ? i + 1 : '–'}</span>
+          <span className="iniciais" style={{ ['--cat' as string]: corDe(nome(l.membro_id)) }} aria-hidden="true">{iniciais(nome(l.membro_id))}</span>
+          <span className="ranking-corpo"><strong>{nome(l.membro_id)}</strong>
+            <small>{l.diasSem == null ? 'nunca foi escalado(a)' : l.diasSem === 0 ? 'serviu hoje' : `última vez há ${l.diasSem} ${l.diasSem === 1 ? 'dia' : 'dias'}`}</small>
+            <i aria-hidden="true"><b style={{ width: `${(l.vezes / max) * 100}%`, background: corDe(nome(l.membro_id)) }} /></i></span>
+          <b>{l.vezes}×</b></li>
+      ))}</ol>
       {parado && <p className="aviso-regra"><strong>{nome(parado.membro_id)}</strong> {parado.diasSem == null ? 'ainda não foi escalado(a)' : `não serve há ${parado.diasSem} dias`}. Que tal no próximo?</p>}
       <a className="btn btn-sec" href={linkWhatsApp([`*Participação · ${ctx.vinculo.ministerio.nome}*`, `Últimos ${dias} dias · ${p.eventos} eventos`, '', ...p.linhas.map(l => `• ${nome(l.membro_id)}: ${l.vezes}×`)].join('\n'))} target="_blank" rel="noopener noreferrer">Enviar resumo no WhatsApp</a>
     </>

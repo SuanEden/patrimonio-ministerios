@@ -27,10 +27,10 @@ Antes de reformular telas, mostrar exemplos. Publicar só com autorização.
 - Acabamento premium geral
 
 ## D. Pessoas
-- Menu: pasta com o nome do ministério; item "Membros"
-- Organograma como o do Teams, com arrastar e zoom
-- Ministérios: cartões
-- Escalas e participação: analisar antes de desenhar
+- [x] Menu: pasta com o nome do ministério; item "Membros"
+- [x] Organograma como o do Teams, com arrastar e zoom
+- [x] Ministérios: cartões
+- [x] Escalas e participação: analisar antes de desenhar
 
 ## E. Dinheiro
 - Orçamentos e PDF com gráficos

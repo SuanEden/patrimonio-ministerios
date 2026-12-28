@@ -43,7 +43,7 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'inicio', rotulo: 'Início', barra: true },
   { id: 'estoque', rotulo: 'Estoque', barra: true },
   { id: 'escanear', rotulo: 'Escanear', barra: true },
-  { id: 'membros', rotulo: 'Pessoas', barra: true },
+  { id: 'membros', rotulo: 'Membros', barra: true },
   { id: 'ministerios', rotulo: 'Ministérios', barra: false },
   { id: 'escalas', rotulo: 'Escalas', barra: false },
   { id: 'caixa', rotulo: 'Caixa', barra: false },
@@ -235,7 +235,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           return (
             <div key={p.titulo} className="pasta">
               <button className={tem ? 'pasta-titulo ativa' : 'pasta-titulo'} aria-expanded={aberta} onClick={() => setPastas({ [p.titulo]: !aberta })}>
-                <Icone nome={p.icone} tamanho={19} />{p.titulo}<Icone nome="abrir" tamanho={16} />
+                <Icone nome={p.icone} tamanho={19} />{p.titulo === 'Pessoas' ? atual.ministerio.nome : p.titulo}<Icone nome="abrir" tamanho={16} />
               </button>
               {aberta && <div className="pasta-itens">{permitidas(p.rotas).map(id => itemLateral(id))}</div>}
             </div>
@@ -293,7 +293,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
             <h1>{computador ? 'Ajustes' : 'Mais'}</h1>
             {!computador && PASTAS.filter(p => permitidas(p.rotas).some(id => !noBarra.includes(id))).map(p => (
               <section key={p.titulo} aria-label={p.titulo}>
-                <h2 className="secao-titulo menu-grupo">{p.titulo}</h2>
+                <h2 className="secao-titulo menu-grupo">{p.titulo === 'Pessoas' ? atual.ministerio.nome : p.titulo}</h2>
                 <ul className="menu-blocos">{permitidas(p.rotas).filter(id => !noBarra.includes(id)).map(id => <li key={id}><button className="linha" onClick={() => ir(id)}>
                   <span className="icone-caixa"><Icone nome={id as NomeIcone} /></span><strong>{rotulo(id)}</strong></button></li>)}</ul>
               </section>

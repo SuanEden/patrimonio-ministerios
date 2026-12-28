@@ -106,24 +106,19 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
         {projetos && <div><small>Projetos abertos</small><b>{projetos.length}</b></div>}
       </div>}
       {somas && <div className="acoes no-print"><button className="btn btn-sec" onClick={() => window.print()}>Relatório geral (PDF)</button></div>}
-      {somas && totalGeral > 0 && vinculos.length > 1 && <section className="card comparar" aria-label="Valor por ministério">
-        <h2>Valor por ministério</h2>
-        <ul>{[...vinculos].sort((a, b) => (somas.get(b.ministerio.id)?.valor ?? 0) - (somas.get(a.ministerio.id)?.valor ?? 0)).map(v => {
-          const valor = somas.get(v.ministerio.id)?.valor ?? 0
-          return <li key={v.ministerio.id}><span>{v.ministerio.nome}</span>
-            <i aria-hidden="true"><b style={{ width: `${Math.round((valor / maior) * 100)}%`, background: corDe(v.ministerio.nome) }} /></i>
-            <strong className="valor">{moeda(valor)}</strong></li>
-        })}</ul>
-      </section>}
-      <ul className="lista">{vinculos.map(v => {
+      <ul className="ministerios">{vinculos.map(v => {
         const r = resumo.find(x => x.id === v.ministerio.id)
+        const valor = somas?.get(v.ministerio.id)?.valor ?? 0
         return (
-          <li key={v.ministerio.id} className="linha-com-acao">
-            <button className="linha" onClick={() => abrir(v.ministerio.id)}>
-              <span className="bolinha sigla" style={{ ['--cat' as string]: corDe(v.ministerio.nome) }}>{v.ministerio.nome.slice(0, 2)}</span>
-              <span className="linha-corpo"><strong>{v.ministerio.nome}</strong>
-                {r && <span className="muted">{r.itens} {r.itens === 1 ? 'item' : 'itens'} · {r.pessoas} {r.pessoas === 1 ? 'pessoa' : 'pessoas'}</span>}</span>
-              <Icone nome="abrir" tamanho={16} />
+          <li key={v.ministerio.id} style={{ ['--cat' as string]: corDe(v.ministerio.nome) }}>
+            <button className="ministerio" onClick={() => abrir(v.ministerio.id)}>
+              <span className="ministerio-topo"><i aria-hidden="true">{v.ministerio.nome.slice(0, 2)}</i><strong>{v.ministerio.nome}</strong><Icone nome="abrir" tamanho={18} /></span>
+              <span className="ministerio-numeros">
+                <span><b>{r?.pessoas ?? '—'}</b><small>{Number(r?.pessoas) === 1 ? 'pessoa' : 'pessoas'}</small></span>
+                <span><b>{r?.itens ?? '—'}</b><small>{Number(r?.itens) === 1 ? 'item' : 'itens'}</small></span>
+                {caixas && <span><b>{moeda(caixas.get(v.ministerio.id) ?? 0)}</b><small>em caixa</small></span>}
+              </span>
+              {somas && <span className="ministerio-valor"><small>Patrimônio</small><b className="valor">{moeda(valor)}</b><i aria-hidden="true"><b style={{ width: `${Math.round((valor / maior) * 100)}%` }} /></i></span>}
             </button>
             {r && Number(r.itens) === 0 && vinculos.length > 1 && <button className="apagar" aria-label={`Apagar ${v.ministerio.nome}`} onClick={() => void apagar(v)}>Apagar</button>}
           </li>
@@ -146,13 +141,13 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
           {souDono && pastores.length > 1 && p.user_id !== eu && <div className="acoes"><button className="btn btn-sec" onClick={() => void mudarPastor('remover_pastor', { p_user: p.user_id })}>Remover</button></div>}
         </li>
       ))}</ul>
-      {souDono && <form className="card form-grande" onSubmit={e => { e.preventDefault(); void mudarPastor('tornar_pastor', geral ? { p_email: email, p_cargo: cargoNovo } : { p_email: email }) }}>
+      {souDono && <details className="card dar-cargo"><summary>Dar um cargo geral a alguém</summary><form className="form-grande" onSubmit={e => { e.preventDefault(); void mudarPastor('tornar_pastor', geral ? { p_email: email, p_cargo: cargoNovo } : { p_email: email }) }}>
         <label>E-mail de quem já tem conta<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
         {geral && <label>Cargo<Seletor value={cargoNovo} onChange={e => setCargoNovo(e.target.value)}>
           {Object.entries(CARGO_GERAL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </Seletor></label>}
         <button className="btn btn-sec">Dar o cargo</button>
-      </form>}
+      </form></details>}
       </div>
       <article className="so-impressao">
         <div className="pdf-cabecalho"><span>Relatório geral dos ministérios</span><span>{new Date().toLocaleDateString('pt-BR')}</span></div>
