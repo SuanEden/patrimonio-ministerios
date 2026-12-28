@@ -45,8 +45,6 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
   useEffect(() => { void carregar() }, [carregar])
 
   // O dono é o primeiro pastor: só ele nomeia pastor e coordenador geral.
-  const meuCargo = geral?.find(g => g.eu)?.cargo ?? 'pastor'
-  const souPastor = meuCargo === 'pastor'
   const cargoDe = (id: string) => CARGO_GERAL[geral?.find(g => g.user_id === id)?.cargo ?? 'pastor']
   const souDono = !geral || pastores.find(p => cargoDe(p.user_id) === CARGO_GERAL.pastor)?.user_id === eu
   const nomes = vinculos.map(v => v.ministerio.nome)
@@ -112,11 +110,11 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
                 {r && <span className="muted">{r.itens} {r.itens === 1 ? 'item' : 'itens'} · {r.pessoas} {r.pessoas === 1 ? 'pessoa' : 'pessoas'}</span>}</span>
               <Icone nome="abrir" tamanho={16} />
             </button>
-            {souPastor && r && Number(r.itens) === 0 && vinculos.length > 1 && <button className="apagar" aria-label={`Apagar ${v.ministerio.nome}`} onClick={() => void apagar(v)}>Apagar</button>}
+            {r && Number(r.itens) === 0 && vinculos.length > 1 && <button className="apagar" aria-label={`Apagar ${v.ministerio.nome}`} onClick={() => void apagar(v)}>Apagar</button>}
           </li>
         )
       })}</ul>
-      {!souPastor ? null : !novo ? <button className="btn btn-sec" onClick={() => setNovo(true)}>+ Novo ministério</button> : (
+      {!novo ? <button className="btn btn-sec" onClick={() => setNovo(true)}>+ Novo ministério</button> : (
         <form className="card form-grande" onSubmit={criar}>
           <h2>Novo ministério</h2>
           {faltam.length > 0 && <div className="sugestoes">{faltam.map(n => <button type="button" key={n} className="chip" onClick={() => escolher(n)}>{n}</button>)}</div>}

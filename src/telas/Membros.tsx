@@ -83,7 +83,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
       <div className="card">
         <p className="muted">
-          {ctx.ehAdmin
+          {ctx.ehLider
             ? 'Cadastre quem participa do ministério. Com uma senha inicial, a pessoa já consegue entrar.'
             : 'Só o líder cadastra pessoas. Você pode consultar quem participa.'}
         </p>
@@ -104,18 +104,18 @@ export function Membros({ ctx }: { ctx: Contexto }) {
             </div>
             {ctx.ehAdmin && (
               <div className="acoes">
-                <Seletor aria-label={`Cargo de ${m.nome}`} value={m.papel} onChange={e => void mudar(m, { papel: e.target.value as Papel })}>
+                {ctx.ehLider && <Seletor aria-label={`Cargo de ${m.nome}`} value={m.papel} onChange={e => void mudar(m, { papel: e.target.value as Papel })}>
                   {Object.entries(PAPEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </Seletor>
-                <button className="btn btn-sec" aria-expanded={editando === m.id} onClick={() => setEditando(editando === m.id ? '' : m.id)}>Função e permissões</button>
-                <button className="btn btn-sec" onClick={() => void mudar(m, { ativo: !m.ativo })}>{m.ativo ? 'Desativar' : 'Reativar'}</button>
+                </Seletor>}
+                <button className="btn btn-sec" aria-expanded={editando === m.id} onClick={() => setEditando(editando === m.id ? '' : m.id)}>{ctx.ehLider ? 'Função e permissões' : 'Função'}</button>
+                {ctx.ehLider && <button className="btn btn-sec" onClick={() => void mudar(m, { ativo: !m.ativo })}>{m.ativo ? 'Desativar' : 'Reativar'}</button>}
               </div>
             )}
             {ctx.ehAdmin && editando === m.id && <EditarPessoa ctx={ctx} m={m} fechar={() => setEditando('')} />}
           </li>
         ))}
       </ul>
-      {ctx.ehAdmin && (
+      {ctx.ehLider && (
         <form className="card form-grande" onSubmit={adicionar}>
           <h2>Adicionar pessoa</h2>
           <div className="grade">
@@ -134,7 +134,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
             </label>
           </div>
           <TambemEm opcoes={lidero.filter(v => v.ministerio.id !== destino)} marcados={tambem} mudar={setTambem} />
-          <p className="muted">Líder: tudo no ministério, inclusive pessoas. Coordenador: cadastra, movimenta e orça. Liderado: consulta e escaneia.</p>
+          <p className="muted">Líder: tudo no ministério, inclusive pessoas. Coordenador: ajuda o líder em tudo, menos colocar e apagar pessoas. Liderado: consulta e escaneia.</p>
           <div className="acoes"><button className="btn" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Adicionar'}</button></div>
         </form>
       )}

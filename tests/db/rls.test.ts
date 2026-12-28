@@ -68,14 +68,14 @@ describe('papéis', () => {
       db.query(`insert into equipamentos (ministerio_id, nome) values ($1, 'Cabo')`, [midia]))).rejects.toThrow()
   })
 
-  it('dado editor, quando cadastra, então grava; quando exclui, então nada é excluído', async () => {
+  it('dado editor, quando cadastra, então grava; quando exclui um item, então também pode (ajuda o líder)', async () => {
     await como(db, LUCAS, null, () => db.query(`insert into equipamentos (ministerio_id, nome) values ($1, 'Tripé')`, [midia]))
     await como(db, LUCAS, null, () => db.query(`delete from equipamentos`))
-    expect((await um<{ n: number }>('select count(*)::int as n from equipamentos'))!.n).toBe(1)
+    expect((await um<{ n: number }>('select count(*)::int as n from equipamentos'))!.n).toBe(0)
   })
 
   it('dado editor, quando tenta virar admin, então é recusado', async () => {
-    await como(db, LUCAS, null, () => db.query(`update membros set papel = 'admin' where user_id = $1`, [LUCAS]))
+    await expect(como(db, LUCAS, null, () => db.query(`update membros set papel = 'admin' where user_id = $1`, [LUCAS]))).rejects.toThrow('Só o líder')
     expect((await um<{ papel: string }>('select papel from membros where user_id = $1', [LUCAS]))!.papel).toBe('editor')
   })
 

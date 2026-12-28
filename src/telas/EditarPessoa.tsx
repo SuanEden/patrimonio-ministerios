@@ -7,7 +7,7 @@ import type { Membro } from '../lib/tipos'
 import { CampoFuncao } from './CampoFuncao'
 import { TambemEm } from './TambemEm'
 
-/** Função, área e, para liderados, o que a pessoa pode mudar. Só o líder e o pastor veem. */
+/** Função, área e, para liderados, o que a pessoa pode mudar. Líder e coordenadores; permissões só o líder muda. */
 export function EditarPessoa({ ctx, m, fechar }: { ctx: Contexto; m: Membro; fechar: () => void }) {
   const [funcao, setFuncao] = useState(m.funcao ?? '')
   const [area, setArea] = useState(m.area ?? '')
@@ -25,7 +25,7 @@ export function EditarPessoa({ ctx, m, fechar }: { ctx: Contexto; m: Membro; fec
 
   async function salvar(ev: FormEvent) {
     ev.preventDefault()
-    const { error } = await cliente().from('membros').update({ funcao: funcao.trim() || null, area: area.trim() || null, permissoes: perm }).eq('id', m.id)
+    const { error } = await cliente().from('membros').update({ funcao: funcao.trim() || null, area: area.trim() || null, ...(ctx.ehLider ? { permissoes: perm } : {}) }).eq('id', m.id)
     if (error) return setErro(error.message.includes('membros_funcao_check') ? 'Funções demais: falta rodar no Supabase a atualização de várias funções.' : 'Não foi possível salvar.')
     const falhas: string[] = []
     let jaEstava = false
@@ -45,14 +45,14 @@ export function EditarPessoa({ ctx, m, fechar }: { ctx: Contexto; m: Membro; fec
         <label>Área (para o organograma)<input maxLength={60} list="areas" placeholder="Som, Transmissão…" value={area} onChange={e => setArea(e.target.value)} /></label>
         <datalist id="areas">{areas.map(a => <option key={a} value={a} />)}</datalist>
       </div>
-      {m.papel === 'leitor' ? <>
+      {!ctx.ehLider ? null : m.papel === 'leitor' ? <>
         <p className="muted">O que essa pessoa pode mudar. Sem marcar nada, ela só vê.</p>
         {opcoes.map(([k, t, s]) => (
           <label key={k} className="chave"><span><strong>{t}</strong><small>{s}</small></span>
             <input type="checkbox" role="switch" checked={perm.includes(k)} onChange={e => setPerm(e.target.checked ? [...perm, k] : perm.filter(x => x !== k))} /></label>
         ))}
-      </> : <p className="muted">Quem é líder ou "liderado que edita" já pode mudar o ministério. As permissões separadas valem para liderados.</p>}
-      {m.email ? <TambemEm opcoes={ctx.outrosQueLidero} marcados={tambem} mudar={setTambem} />
+      </> : <p className="muted">Líder e coordenador já podem mudar o ministério. As permissões separadas valem para liderados.</p>}
+      {!ctx.ehLider ? null : m.email ? <TambemEm opcoes={ctx.outrosQueLidero} marcados={tambem} mudar={setTambem} />
         : ctx.outrosQueLidero.length > 0 && <p className="muted">Para colocar em outro ministério, a pessoa precisa de e-mail.</p>}
       {erro && <p className="erro" role="alert">{erro}</p>}
       <div className="acoes"><button className="btn">Salvar</button><button type="button" className="btn btn-sec" onClick={fechar}>Cancelar</button></div>

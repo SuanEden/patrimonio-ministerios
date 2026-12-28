@@ -16,7 +16,10 @@ export interface Contexto {
   algumEquip: boolean
   podeOrcar: boolean
   podeEscalar: boolean
+  /** Líder ou coordenador do ministério. */
   ehAdmin: boolean
+  /** Só o líder (e pastor/coordenador geral): coloca pessoas e muda cargos. */
+  ehLider: boolean
 }
 
 export type Vista =
