@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import type { Contexto } from '../lib/contexto'
 import { cliente } from '../lib/dados'
 import { PAPEL } from '../lib/formato'
@@ -9,6 +9,10 @@ import { Organograma } from './Organograma'
 import { EditarPessoa } from './EditarPessoa'
 import { CampoFuncao } from './CampoFuncao'
 import { TambemEm } from './TambemEm'
+import { gerarSenha } from '../lib/senha'
+
+// Cargos da liderança geral: só o primeiro pastor dá (o banco confere).
+const GERAL: Record<string, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral' }
 
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
@@ -20,12 +24,20 @@ function traduzir(msg: string): string {
   return 'Não foi possível salvar. Confira os dados e tente de novo.'
 }
 
+const textoAcesso = (a: { email: string; senha: string }) =>
+  `Seu acesso ao sistema:\n${location.origin}${location.pathname}\nE-mail: ${a.email}\nSenha provisória: ${a.senha}\nNo primeiro acesso você cria a sua.`
+// Com DDD e sem código do país, assume Brasil; sem telefone, a pessoa escolhe o contato no WhatsApp.
+function linkWhatsApp(a: { email: string; senha: string; telefone: string }) {
+  const n = a.telefone.replace(/\D/g, '')
+  return `https://wa.me/${n.length === 10 || n.length === 11 ? '55' + n : n.length > 11 ? n : ''}?text=${encodeURIComponent(textoAcesso(a))}`
+}
+
 export function Membros({ ctx }: { ctx: Contexto }) {
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [funcao, setFuncao] = useState('')
   const [telefone, setTelefone] = useState('')
-  const [papel, setPapel] = useState<Papel>('leitor')
+  const [papel, setPapel] = useState<Papel | 'pastor' | 'coordenador'>('leitor')
   const [erro, setErro] = useState('')
   const [senha, setSenha] = useState('')
   const [recado, setRecado] = useState('')
@@ -34,26 +46,52 @@ export function Membros({ ctx }: { ctx: Contexto }) {
   const [editando, setEditando] = useState('')
   const [tambem, setTambem] = useState<string[]>([])
   const [destino, setDestino] = useState(ctx.vinculo.ministerio.id)
+  const [souDono, setSouDono] = useState(false)
+  const [gerais, setGerais] = useState<Map<string, string>>(new Map())
+  const [acesso, setAcesso] = useState<{ email: string; senha: string; telefone: string } | null>(null)
+
+  useEffect(() => {
+    void (async () => {
+      const [g, p] = await Promise.all([cliente().rpc('lideranca_geral'), cliente().from('pastores').select('user_id, email')])
+      const lideres = Array.isArray(g.data) ? (g.data as { user_id: string; cargo: string; eu: boolean }[]) : []
+      setSouDono(lideres[0]?.eu === true && lideres[0].cargo === 'pastor')
+      const emails = Array.isArray(p.data) ? (p.data as { user_id: string; email: string | null }[]) : []
+      setGerais(new Map(emails.flatMap(x => {
+        const cargo = lideres.find(l => l.user_id === x.user_id)?.cargo
+        return x.email && cargo ? [[x.email.toLowerCase(), GERAL[cargo]] as [string, string]] : []
+      })))
+    })()
+  }, [ctx.membros])
 
   const lidero = [ctx.vinculo, ...ctx.outrosQueLidero]
 
   async function adicionar(ev: FormEvent) {
     ev.preventDefault()
-    setErro(''); setRecado('')
+    setErro(''); setRecado(''); setAcesso(null)
+    const geral = papel === 'pastor' || papel === 'coordenador' ? papel : null
+    const mail = email.trim().toLowerCase()
+    if (geral && !mail) return setErro(`Para ${GERAL[geral]}, informe o e-mail.`)
     setOcupado(true)
     // A conta é criada por uma função no servidor; o cadastro na equipe vale com ou sem ela.
-    let conta = ''
-    if (senha && email.trim()) {
-      const r = await cliente().functions.invoke('adicionar-pessoa', { body: { email: email.trim(), senha, ministerio: destino } })
-      conta = r.error ? 'Pessoa cadastrada, mas a conta com senha não foi criada (função ainda não instalada ou sem conexão).'
-        : r.data?.jaExistia ? 'Pessoa cadastrada. Esse e-mail já tinha conta: a senha dela continua a mesma.'
-          : 'Pessoa cadastrada. Passe o e-mail e a senha inicial para ela.'
-    }
+    let conta = '', novoAcesso: typeof acesso = null, temConta = false
+    if (mail) {
+      const inicial = senha || gerarSenha()
+      const r = await cliente().functions.invoke('adicionar-pessoa', { body: { email: mail, senha: inicial, ministerio: destino } })
+      temConta = !r.error
+      if (r.error) conta = 'Pessoa cadastrada, mas a conta com senha não foi criada (função ainda não instalada ou sem conexão).'
+      else if (r.data?.jaExistia) conta = 'Pessoa cadastrada. Esse e-mail já tinha conta: a senha dela continua a mesma.'
+      else novoAcesso = { email: mail, senha: inicial, telefone }
+    } else conta = 'Pessoa cadastrada sem acesso: para ela entrar, é preciso um e-mail.'
     const { error } = await cliente().from('membros').insert({
-      ministerio_id: destino, nome: nome.trim(), email: vazio(email)?.toLowerCase() ?? null,
-      funcao: vazio(funcao), telefone: vazio(telefone), papel,
+      ministerio_id: destino, nome: nome.trim(), email: vazio(mail), funcao: vazio(funcao), telefone: vazio(telefone), papel: geral ? 'leitor' : papel,
     })
-    if (error) { setOcupado(false); return setErro(traduzir(error.message)) }
+    // A conta já pode ter sido criada: a senha aparece mesmo que o cadastro na equipe falhe.
+    if (error) { setOcupado(false); setAcesso(novoAcesso); return setErro(traduzir(error.message)) }
+    let semCargo = ''
+    if (geral) {
+      const r = temConta ? await cliente().rpc('tornar_pastor', { p_email: mail, p_cargo: geral }) : null
+      if (!r || r.error) semCargo = `O cargo de ${GERAL[geral]} não foi dado. Dê o cargo em Ministérios.`
+    }
     // Mesma pessoa nos outros ministérios marcados; a conta é uma só, ligada pelo e-mail.
     const falhas: string[] = []
     for (const id of tambem.filter(x => x !== destino)) {
@@ -63,8 +101,9 @@ export function Membros({ ctx }: { ctx: Contexto }) {
       if (r.error && !r.error.message.includes('membros_email_unico')) falhas.push(lidero.find(v => v.ministerio.id === id)!.ministerio.nome)
     }
     setOcupado(false); setTambem([])
-    if (falhas.length) setErro(`Não entrou em: ${falhas.join(', ')}.`)
-    setRecado(conta); setSenha(''); setNome(''); setEmail(''); setFuncao(''); setTelefone(''); setPapel('leitor')
+    const avisos = [falhas.length ? `Não entrou em: ${falhas.join(', ')}.` : '', semCargo].filter(Boolean)
+    if (avisos.length) setErro(avisos.join(' '))
+    setRecado(conta); setAcesso(novoAcesso); setSenha(''); setNome(''); setEmail(''); setFuncao(''); setTelefone(''); setPapel('leitor')
     await ctx.recarregar()
   }
 
@@ -84,12 +123,21 @@ export function Membros({ ctx }: { ctx: Contexto }) {
       <div className="card">
         <p className="muted">
           {ctx.ehLider
-            ? 'Cadastre quem participa do ministério. Com uma senha inicial, a pessoa já consegue entrar.'
+            ? 'Cadastre quem participa do ministério. Com um e-mail, a pessoa já consegue entrar.'
             : 'Só o líder cadastra pessoas. Você pode consultar quem participa.'}
         </p>
       </div>
       {erro && <p className="erro" role="alert">{erro}</p>}
       {recado && <p className="ok" role="status">{recado}</p>}
+      {acesso && <div className="card" role="status" ref={d => d?.scrollIntoView({ block: 'center' })}>
+        <p><strong>Pessoa cadastrada.</strong> Passe estes dados para ela. A senha só aparece agora e será trocada no primeiro acesso.</p>
+        <p>E-mail: <strong>{acesso.email}</strong><br />Senha: <strong>{acesso.senha}</strong></p>
+        <div className="acoes">
+          <a className="btn" target="_blank" rel="noopener noreferrer" href={linkWhatsApp(acesso)}>Mandar no WhatsApp</a>
+          <button type="button" className="btn btn-sec" onClick={() => void navigator.clipboard.writeText(textoAcesso(acesso))}>Copiar</button>
+          <button type="button" className="btn btn-sec" onClick={() => setAcesso(null)}>Já passei</button>
+        </div>
+      </div>}
       <ul className="lista">
         {ctx.membros.map(m => (
           <li key={m.id} className="card membro">
@@ -98,7 +146,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
               <span className="muted">{[m.funcao, m.email, m.telefone].filter(Boolean).join(' · ') || 'Sem contato'}</span>
               <span className="selos">
                 <span className={`selo ${m.ativo ? 'selo-ok' : 'selo-neutro'}`}>{m.ativo ? 'Ativo' : 'Inativo'}</span>
-                <span className="selo selo-info">{PAPEL[m.papel]}</span>
+                <span className="selo selo-info">{gerais.get(m.email?.toLowerCase() ?? '') ?? PAPEL[m.papel]}</span>
                 {!m.user_id && <span className="selo selo-aviso">Aguardando primeiro acesso</span>}
               </span>
             </div>
@@ -119,22 +167,22 @@ export function Membros({ ctx }: { ctx: Contexto }) {
         <form className="card form-grande" onSubmit={adicionar}>
           <h2>Adicionar pessoa</h2>
           <div className="grade">
+            <label>Nome<input required minLength={2} maxLength={120} value={nome} onChange={e => setNome(e.target.value)} /></label>
+            <label>Telefone<input maxLength={30} inputMode="tel" value={telefone} onChange={e => setTelefone(e.target.value)} /></label>
+            <label>E-mail (usado para entrar)<input type="email" maxLength={200} value={email} onChange={e => setEmail(e.target.value)} /></label>
+            <label>Senha (vazio: o sistema cria uma)<input minLength={8} maxLength={72} autoComplete="off" value={senha} onChange={e => setSenha(e.target.value)} /></label>
             <label>Ministério<Seletor value={destino} onChange={e => setDestino(e.target.value)}>
               {lidero.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
             </Seletor></label>
-            <label>Nome<input required minLength={2} maxLength={120} value={nome} onChange={e => setNome(e.target.value)} /></label>
-            <label>E-mail (usado para entrar)<input type="email" maxLength={200} value={email} onChange={e => setEmail(e.target.value)} /></label>
-            <label>Senha inicial (opcional, 8 ou mais)<input minLength={8} maxLength={72} autoComplete="off" value={senha} onChange={e => setSenha(e.target.value)} /></label>
-            <CampoFuncao ctx={ctx} valor={funcao} mudar={setFuncao} />
-            <label>Telefone<input maxLength={30} inputMode="tel" value={telefone} onChange={e => setTelefone(e.target.value)} /></label>
             <label>Cargo
-              <Seletor value={papel} onChange={e => setPapel(e.target.value as Papel)}>
-                {Object.entries(PAPEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              <Seletor value={papel} onChange={e => setPapel(e.target.value as typeof papel)}>
+                {Object.entries(souDono ? { ...GERAL, ...PAPEL } : PAPEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </Seletor>
             </label>
+            <CampoFuncao ctx={ctx} valor={funcao} mudar={setFuncao} />
           </div>
           <TambemEm opcoes={lidero.filter(v => v.ministerio.id !== destino)} marcados={tambem} mudar={setTambem} />
-          <p className="muted">Líder: tudo no ministério, inclusive pessoas. Coordenador: ajuda o líder em tudo, menos colocar e apagar pessoas. Liderado: consulta e escaneia.</p>
+          <p className="muted">{souDono ? 'Pastor e coordenador geral: todos os ministérios. ' : ''}Líder: tudo no ministério, inclusive pessoas. Coordenador: ajuda o líder em tudo, menos colocar e apagar pessoas. Liderado: consulta e escaneia.</p>
           <div className="acoes"><button className="btn" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Adicionar'}</button></div>
         </form>
       )}
