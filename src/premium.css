@@ -141,3 +141,9 @@ html, .lateral, .conteudo, textarea { scrollbar-color: color-mix(in srgb, var(--
 }
 @media (min-width: 761px) { .conteudo > .topo { background: color-mix(in srgb, var(--bg) 45%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 0 0 18px 18px; box-shadow: none; } }
 .tambem-em { border: 0; padding: 0; margin: 0; min-width: 0; } .tambem-em legend { padding: 0 0 6px; font-weight: 600; } .tambem-em .chips { flex-wrap: wrap; }
+.campo-funcao { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.campo-funcao > span { font-size: 14px; font-weight: 600; color: var(--muted); }
+.nova-funcao { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px; background: var(--surface); border-top: 1px solid var(--border); }
+.nova-funcao input { flex: 1; min-width: 0; }
+.folha-opcoes .nova-funcao button { width: auto; justify-content: center; flex: none; }
+.folha-opcoes .nova-funcao .btn:not(.btn-sec) { background: var(--primary); color: var(--surface); }

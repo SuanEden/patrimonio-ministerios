@@ -2,6 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
+  'Função escolhida numa janela, como o cargo',
   'Colocar a mesma pessoa em vários ministérios de uma vez',
 ]
 
