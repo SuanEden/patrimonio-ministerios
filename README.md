@@ -38,7 +38,7 @@ npm run dev
 
 1. Crie o projeto no [Supabase](https://supabase.com) (plano gratuito atende).
 2. Aplique as migrações em ordem, pelo SQL Editor ou pela CLI (`supabase db push`):
-   `supabase/migrations/*.sql` (ordem dos prefixos 20261220, 20261221, 20261222, 20261223, 20261227, 20261228, 20261229, 20261230, 20261231, 20270101, 20270102, 20270103).
+   `supabase/migrations/*.sql` (ordem dos prefixos 20261220, 20261221, 20261222, 20261223, 20261227, 20261228, 20261229, 20261230, 20261231, 20270101, 20270102, 20270103, 20270104).
 3. Em Authentication → Sign In / Providers, **desative "Allow new users to sign up"**. Novos membros entram por
    convite (Authentication → Users → Invite) e são cadastrados no ministério pelo administrador com o mesmo e-mail.
 4. Em Authentication → URL Configuration, adicione o endereço do app (local e GitHub Pages) em Redirect URLs.

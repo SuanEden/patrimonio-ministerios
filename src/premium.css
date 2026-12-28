@@ -147,3 +147,28 @@ html, .lateral, .conteudo, textarea { scrollbar-color: color-mix(in srgb, var(--
 .nova-funcao input { flex: 1; min-width: 0; }
 .folha-opcoes .nova-funcao button { width: auto; justify-content: center; flex: none; }
 .folha-opcoes .nova-funcao .btn:not(.btn-sec) { background: var(--primary); color: var(--surface); }
+/* caixa */
+.caixa-mes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.caixa-mes > div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 18px; background: var(--surface); box-shadow: var(--sombra); min-width: 0; }
+.caixa-mes small, .caixa-rotulo { font-size: 13px; color: var(--muted); }
+.caixa-rotulo { display: block; margin-bottom: 6px; font-weight: 600; }
+.caixa-mes b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.caixa-mais { color: var(--success); }
+.caixa-menos { color: var(--warning); }
+.caixa-dia { display: flex; justify-content: space-between; gap: 8px; margin: 14px 4px 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.caixa-valor { font: 800 28px/1.2 Manrope, sans-serif; text-align: center; }
+.caixa-dados { margin: 0; }
+.caixa-dados > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.caixa-dados > div:last-child { border-bottom: 0; }
+.caixa-dados dt { color: var(--muted); } .caixa-dados dd { margin: 0; font-weight: 700; text-align: right; }
+.caixa-categoria { display: flex; align-items: center; gap: 12px; }
+.caixa-categoria i { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.caixa-categoria .linha-corpo { flex: 1; }
+.caixa-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.caixa-botoes .btn { justify-content: center; margin: 0; }
+.caixa-filtro { display: grid; gap: 6px; }
+.caixa-filtro > span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.caixa-anel .anel b { font-size: 22px; }
+.caixa-nota { display: flex; align-items: center; gap: 6px; }
+.caixa-nota .svg { flex: none; }
+.caixa-dados a { color: var(--primary); }

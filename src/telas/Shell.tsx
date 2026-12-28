@@ -30,9 +30,10 @@ const Emprestimos = lazy(() => import('./Emprestimos').then(m => ({ default: m.E
 const Completar = lazy(() => import('./Completar').then(m => ({ default: m.Completar })))
 const Importar = lazy(() => import('./Importar').then(m => ({ default: m.Importar })))
 const Escalas = lazy(() => import('./Escalas').then(m => ({ default: m.Escalas })))
+const Caixa = lazy(() => import('./Caixa').then(m => ({ default: m.Caixa })))
 const AgendaTela = lazy(() => import('./Reservas').then(m => ({ default: m.Agenda })))
 
-type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'completar' | 'ministerios' | 'escalas' | 'mais'
+type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'completar' | 'ministerios' | 'escalas' | 'caixa' | 'mais'
 
 const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'inicio', rotulo: 'Início', barra: true },
@@ -41,6 +42,7 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'membros', rotulo: 'Pessoas', barra: true },
   { id: 'ministerios', rotulo: 'Ministérios', barra: false },
   { id: 'escalas', rotulo: 'Escalas', barra: false },
+  { id: 'caixa', rotulo: 'Caixa', barra: false },
   { id: 'orcamentos', rotulo: 'Orçamentos', barra: false },
   { id: 'etiquetas', rotulo: 'Etiquetas QR', barra: false },
   { id: 'inventario', rotulo: 'Inventário', barra: false },
@@ -57,11 +59,11 @@ const PRINCIPAIS: Rota[] = ['inicio', 'estoque', 'escanear']
 const PASTAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
   { titulo: 'Equipamentos', icone: 'estoque', rotas: ['emprestimos', 'agenda', 'inventario', 'etiquetas', 'completar', 'importar'] },
   { titulo: 'Pessoas', icone: 'membros', rotas: ['membros', 'escalas', 'ministerios'] },
-  { titulo: 'Dinheiro', icone: 'orcamentos', rotas: ['orcamentos'] },
+  { titulo: 'Dinheiro', icone: 'orcamentos', rotas: ['caixa', 'orcamentos'] },
   { titulo: 'Análises', icone: 'relatorios', rotas: ['relatorios'] },
 ]
 
-const ORDEM: Rota[] = ['ministerios', 'inicio', 'estoque', 'escanear', 'membros', 'escalas', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'importar', 'completar', 'mais']
+const ORDEM: Rota[] = ['ministerios', 'inicio', 'estoque', 'escanear', 'membros', 'escalas', 'caixa', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'importar', 'completar', 'mais']
 const nivel = (r: Rota, v: Vista) => ORDEM.indexOf(r) * 10 + (r !== 'estoque' || v.t === 'lista' ? 0 : v.t === 'detalhe' ? 1 : 2)
 
 interface Pacote { equipamentos: Equipamento[]; membros: Membro[]; emprestimos: Emprestimo[]; reservas: Reserva[] }
@@ -194,7 +196,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const titulo = ROTAS.find(r => r.id === rota)?.rotulo ?? ''
   const noBarra = ['inicio', 'estoque', 'escanear', 'membros', 'mais']
   const rotulo = (id: Rota) => ROTAS.find(r => r.id === id)!.rotulo
-  const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor))
+  const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor) && (id !== 'caixa' || atual.papel !== 'leitor'))
   const itemLateral = (id: Rota) => (
     <button key={id} aria-current={rota === id ? 'page' : undefined} onClick={() => ir(id)}>
       <Icone nome={id as NomeIcone} tamanho={19} />{rotulo(id)}
@@ -263,9 +265,10 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           {rota === 'emprestimos' && !offline && <Emprestimos ctx={ctx} />}
           {rota === 'relatorios' && <Relatorios ctx={ctx} />}
           {rota === 'escalas' && !offline && <Escalas ctx={ctx} />}
+          {rota === 'caixa' && !offline && atual.papel !== 'leitor' && <Caixa key={atual.ministerio.id} ctx={ctx} />}
           {rota === 'orcamentos' && !offline && <Orcamentos ctx={ctx} />}
           {rota === 'importar' && !offline && <Importar ctx={ctx} />}
-          {['inventario', 'emprestimos', 'orcamentos', 'importar', 'escalas'].includes(rota) && offline && <><h1>{titulo}</h1><div className="card"><p>Esta área precisa de conexão.</p></div></>}
+          {['inventario', 'emprestimos', 'orcamentos', 'importar', 'escalas', 'caixa'].includes(rota) && offline && <><h1>{titulo}</h1><div className="card"><p>Esta área precisa de conexão.</p></div></>}
         </Suspense>
         {rota === 'mais' && (
           <>

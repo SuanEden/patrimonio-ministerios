@@ -2,8 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Cargos: Pastor, Coordenador geral, Líder, Coordenador do ministério e Liderado',
-  'Escolher o ministério ao cadastrar uma pessoa',
+  'Caixa do ministério: entradas, gastos com comprovante, repasses e resumo',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
