@@ -5,6 +5,8 @@ import { PAPEL } from '../lib/formato'
 import type { Membro, Papel } from '../lib/tipos'
 import { Seletor } from './Seletor'
 import { Pedidos } from './Acessos'
+import { Organograma } from './Organograma'
+import { EditarPessoa } from './EditarPessoa'
 
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
@@ -25,6 +27,8 @@ export function Membros({ ctx }: { ctx: Contexto }) {
   const [senha, setSenha] = useState('')
   const [recado, setRecado] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  const [ver, setVer] = useState<'lista' | 'organograma'>('lista')
+  const [editando, setEditando] = useState('')
 
   async function adicionar(ev: FormEvent) {
     ev.preventDefault()
@@ -58,6 +62,8 @@ export function Membros({ ctx }: { ctx: Contexto }) {
   return (
     <>
       <h1>Pessoas</h1>
+      <div className="chips" role="group" aria-label="Como ver">{([['lista', 'Lista'], ['organograma', 'Organograma']] as const).map(([k, r]) => <button key={k} className="chip" aria-pressed={ver === k} onClick={() => setVer(k)}>{r}</button>)}</div>
+      {ver === 'organograma' ? <Organograma membros={ctx.membros} /> : <>
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
       <div className="card">
         <p className="muted">
@@ -85,9 +91,11 @@ export function Membros({ ctx }: { ctx: Contexto }) {
                 <Seletor aria-label={`Cargo de ${m.nome}`} value={m.papel} onChange={e => void mudar(m, { papel: e.target.value as Papel })}>
                   {Object.entries(PAPEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </Seletor>
+                <button className="btn btn-sec" aria-expanded={editando === m.id} onClick={() => setEditando(editando === m.id ? '' : m.id)}>Função e permissões</button>
                 <button className="btn btn-sec" onClick={() => void mudar(m, { ativo: !m.ativo })}>{m.ativo ? 'Desativar' : 'Reativar'}</button>
               </div>
             )}
+            {ctx.ehAdmin && editando === m.id && <EditarPessoa ctx={ctx} m={m} fechar={() => setEditando('')} />}
           </li>
         ))}
       </ul>
@@ -110,6 +118,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
           <div className="acoes"><button className="btn" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Adicionar'}</button></div>
         </form>
       )}
+      </>}
     </>
   )
 }

@@ -42,7 +42,7 @@ export function Movimentar({ ctx, e, aoRegistrar }: { ctx: Contexto; e: Equipame
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
-  if (!ctx.podeEditar || acoes.length === 0) return null
+  if (!ctx.podeItem(e) || acoes.length === 0) return null
   const ativos = ctx.membros.filter(m => m.ativo)
   const emprestimo = ctx.emprestimos.find(x => x.equipamento_id === e.id)
   const vaiJunto = ctx.equipamentos.filter(x => x.anexado_a === e.id).map(x => x.nome)

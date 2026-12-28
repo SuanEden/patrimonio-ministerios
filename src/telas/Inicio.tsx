@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Grupos } from './Grupos'
+import { ProximaEscala } from './ProximaEscala'
 import { Painel } from './Painel'
 import { OutrosMinisterios, Pedidos } from './Acessos'
 import type { Contexto, Vista } from '../lib/contexto'
@@ -12,7 +13,7 @@ import { alternarValores, useComputador, useContador, valoresOcultos } from '../
 
 interface Alerta { chave: string; id: string; icone: NomeIcone; nome: string; texto: string; selo: string; tom: 'perigo' | 'aviso' }
 
-export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'estoque' | 'emprestimos' | 'inventario' | 'completar') => void }) {
+export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'estoque' | 'emprestimos' | 'inventario' | 'completar' | 'escalas') => void }) {
   const computador = useComputador()
   const todos = ctx.equipamentos
   const faltando = incompletos(todos).length
@@ -83,10 +84,12 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         </div>
       </section>
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
+      {!ctx.offline && ctx.vinculo.membroId && <ProximaEscala ctx={ctx} abrir={() => ir('escalas')} />}
       <div className="acoes-rapidas">
-        {ctx.podeEditar
+        {ctx.algumEquip
           ? <button className="acao" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" />Cadastrar</button>
           : <button className="acao" onClick={() => ir('estoque')}><Icone nome="estoque" />Estoque</button>}
+        <button className="acao" onClick={() => ir('escalas')}><Icone nome="escalas" />Escalas</button>
         <button className="acao" onClick={() => ir('emprestimos')}><Icone nome="emprestimos" />Empréstimos</button>
         <button className="acao" onClick={() => ir('inventario')}><Icone nome="inventario" />Inventário</button>
       </div>

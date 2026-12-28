@@ -67,3 +67,39 @@
 .limpeza-vencida progress, .limpeza-vencendo progress { accent-color: #b7740f; }
 .patrimoniar summary { cursor: pointer; display: grid; gap: 2px; min-height: 44px; align-content: center; }
 .patrimoniar[open] summary { margin-bottom: 8px; }
+
+/* Etapa 3: escalas, organograma e permissões */
+.proxima-escala { display: grid; gap: 4px; width: 100%; text-align: left; border: 0; border-radius: 24px; padding: 18px; background: #111225; color: #fff; font: inherit; cursor: pointer; margin: 12px 0; }
+.proxima-escala small { color: #b4a9ff; }
+.proxima-escala b { font-size: 24px; }
+.proxima-escala span { color: #c9c9e0; }
+.mensagem-zap { white-space: pre-wrap; font: inherit; margin: 0; line-height: 1.5; }
+.passados summary, .funcao legend, .editar-pessoa strong { font-weight: 700; }
+.passados summary, .card > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.funcao { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+.funcao legend { padding: 0 0 6px; }
+.marca-escala { font-size: 20px; font-weight: 800; }
+.funcao .linha[aria-pressed='true'] { outline: 2px solid #5146a8; outline-offset: -2px; }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.tres .card { margin: 0; padding: 12px 14px; }
+.tres small { display: block; }
+.tres b { font-size: 24px; }
+.barras { list-style: none; display: grid; gap: 12px; }
+.barras li { display: grid; grid-template-columns: minmax(70px, 30%) 1fr 34px; gap: 10px; align-items: center; }
+.barras span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barras i { height: 10px; border-radius: 9px; background: color-mix(in srgb, #5146a8 14%, transparent); }
+.barras u { display: block; height: 100%; border-radius: 9px; background: #6c63d0; }
+.barras b { text-align: right; }
+.organograma, .organograma section { display: grid; gap: 8px; }
+.org-caixa { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 11px 13px; }
+.org-caixa strong, .org-caixa small { display: block; }
+.editar-pessoa { width: 100%; }
+.chave { display: flex !important; flex-direction: row !important; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; }
+.chave span { display: grid; }
+.chave small { font-weight: 400; opacity: .7; }
+.chave input { appearance: none; width: 46px; height: 28px; min-height: 28px; flex: none; border-radius: 99px; padding: 0; border: 0; background: color-mix(in srgb, currentColor 22%, transparent); position: relative; cursor: pointer; }
+.chave input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .15s; }
+.chave input:checked { background: #5146a8; }
+.chave input:checked::after { left: 21px; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.acoes-rapidas { grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)) !important; }

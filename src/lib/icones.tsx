@@ -7,6 +7,7 @@ const CAMINHOS = {
   etiquetas: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01',
   inventario: 'M9 4h6v3H9zM9 5.5H6V21h12V5.5h-3M9 14l2 2 4-4',
   agenda: 'M4 5.5h16V21H4zM4 10h16M8 3v5M16 3v5',
+  escalas: 'M4 5.5h16V21H4zM4 10h16M8 3v5M16 3v5M8.5 15.5l2.2 2.2 4.8-4.8',
   emprestimos: 'M4 8h14l-4-4M20 16H6l4 4',
   relatorios: 'M4 20h16M7 20v-7M12 20V5M17 20v-10',
   ministerios: 'M4 21V9l8-6 8 6v12M9 21v-6h6v6',

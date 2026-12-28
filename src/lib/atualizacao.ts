@@ -2,11 +2,10 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'A partir de R$ 100 o item precisa de etiqueta e foto',
-  'Doação com nome de quem doou e termo',
-  'Limpeza com aviso e botão de marcar',
-  'Emprestar pede foto; dá para repassar sem devolver',
-  'Orçamentos com pastas e importação por CSV',
+  'Eventos e escalas, com mensagem pronta para o grupo',
+  'Organograma do ministério',
+  'Permissões por pessoa',
+  'Gráfico de quem serviu mais e menos',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

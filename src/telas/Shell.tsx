@@ -17,6 +17,7 @@ import { Inicio } from './Inicio'
 import { Membros } from './Membros'
 import { Seletor } from './Seletor'
 import { Senha } from './Senha'
+import { categoriaDoKit, podeEquipamento } from '../lib/permissoes'
 
 const Ministerios = lazy(() => import('./Ministerios').then(m => ({ default: m.Ministerios })))
 const Escanear = lazy(() => import('./Escanear').then(m => ({ default: m.Escanear })))
@@ -27,9 +28,10 @@ const Relatorios = lazy(() => import('./Relatorios').then(m => ({ default: m.Rel
 const Emprestimos = lazy(() => import('./Emprestimos').then(m => ({ default: m.Emprestimos })))
 const Completar = lazy(() => import('./Completar').then(m => ({ default: m.Completar })))
 const Importar = lazy(() => import('./Importar').then(m => ({ default: m.Importar })))
+const Escalas = lazy(() => import('./Escalas').then(m => ({ default: m.Escalas })))
 const AgendaTela = lazy(() => import('./Reservas').then(m => ({ default: m.Agenda })))
 
-type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'completar' | 'ministerios' | 'mais'
+type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'completar' | 'ministerios' | 'escalas' | 'mais'
 
 const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'inicio', rotulo: 'Início', barra: true },
@@ -37,6 +39,7 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'escanear', rotulo: 'Escanear', barra: true },
   { id: 'membros', rotulo: 'Pessoas', barra: true },
   { id: 'ministerios', rotulo: 'Ministérios', barra: false },
+  { id: 'escalas', rotulo: 'Escalas', barra: false },
   { id: 'orcamentos', rotulo: 'Orçamentos', barra: false },
   { id: 'etiquetas', rotulo: 'Etiquetas QR', barra: false },
   { id: 'inventario', rotulo: 'Inventário', barra: false },
@@ -53,12 +56,12 @@ const PAPEL = { admin: 'Líder', editor: 'Liderado que edita', leitor: 'Liderado
 const PRINCIPAIS: Rota[] = ['inicio', 'estoque', 'escanear']
 const PASTAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
   { titulo: 'Equipamentos', icone: 'estoque', rotas: ['emprestimos', 'agenda', 'inventario', 'etiquetas', 'completar', 'importar'] },
-  { titulo: 'Pessoas', icone: 'membros', rotas: ['membros', 'ministerios'] },
+  { titulo: 'Pessoas', icone: 'membros', rotas: ['membros', 'escalas', 'ministerios'] },
   { titulo: 'Dinheiro', icone: 'orcamentos', rotas: ['orcamentos'] },
   { titulo: 'Análises', icone: 'relatorios', rotas: ['relatorios'] },
 ]
 
-const ORDEM: Rota[] = ['ministerios', 'inicio', 'estoque', 'escanear', 'membros', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'importar', 'completar', 'mais']
+const ORDEM: Rota[] = ['ministerios', 'inicio', 'estoque', 'escanear', 'membros', 'escalas', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'importar', 'completar', 'mais']
 const nivel = (r: Rota, v: Vista) => ORDEM.indexOf(r) * 10 + (r !== 'estoque' || v.t === 'lista' ? 0 : v.t === 'detalhe' ? 1 : 2)
 
 interface Pacote { equipamentos: Equipamento[]; membros: Membro[]; emprestimos: Emprestimo[]; reservas: Reserva[] }
@@ -116,9 +119,16 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
     return () => window.removeEventListener('online', voltou)
   }, [recarregar])
 
-  const ctx: Contexto = useMemo(() => ({
-    vinculo: atual, equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar, ehAdmin: atual.papel === 'admin' && !offline,
-  }), [atual, equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar])
+  const ctx: Contexto = useMemo(() => {
+    const perm = offline ? [] : membros.find(m => m.id === atual.membroId)?.permissoes ?? []
+    return {
+      vinculo: atual, equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar, ehAdmin: atual.papel === 'admin' && !offline,
+      podeItem: e => podeEditar || podeEquipamento(perm, categoriaDoKit(e, equipamentos)),
+      algumEquip: podeEditar || perm.some(p => p.startsWith('equip:')),
+      podeOrcar: podeEditar || perm.includes('orcamentos'),
+      podeEscalar: podeEditar || perm.includes('escalas'),
+    }
+  }, [atual, equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar])
 
   const [dir, setDir] = useState<'frente' | 'volta'>('frente')
   const posicao = useRef({ rota, vista })
@@ -163,10 +173,10 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const abrirCodigo = useCallback((codigo: string) => {
     const e = equipamentos.find(x => x.codigo === codigo)
     if (e) return abrir({ t: 'detalhe', id: e.id })
-    if (podeEditar) return abrir({ t: 'form', codigo })
+    if (ctx.algumEquip) return abrir({ t: 'form', codigo })
     setRota('inicio')
     setAviso(`A etiqueta ${codigo} ainda não está cadastrada.`)
-  }, [equipamentos, podeEditar, abrir])
+  }, [equipamentos, ctx.algumEquip, abrir])
 
   // Link de etiqueta: abre o equipamento assim que o estoque carregou.
   useEffect(() => {
@@ -232,7 +242,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           <BuscaGlobal itens={equipamentos} aoEscolher={id => abrir({ t: 'detalhe', id })} />
           <div className="topo-acoes">
             <button className="btn btn-sec" aria-label="Alternar tema claro/escuro" title="Tema claro/escuro" onClick={ev => trocarTema({ x: ev.clientX, y: ev.clientY })}><Icone nome="tema" tamanho={18} /></button>
-            {podeEditar && <button className="btn" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" tamanho={18} />Novo equipamento</button>}
+            {ctx.algumEquip && <button className="btn" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" tamanho={18} />Novo equipamento</button>}
           </div>
         </div>
         {pastor && rota === 'inicio' && <button className="link voltar-ministerios" onClick={() => ir('ministerios')}>‹ Todos os ministérios</button>}
@@ -253,9 +263,10 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           {rota === 'agenda' && <AgendaTela ctx={ctx} abrir={abrir} />}
           {rota === 'emprestimos' && !offline && <Emprestimos ctx={ctx} />}
           {rota === 'relatorios' && <Relatorios ctx={ctx} />}
+          {rota === 'escalas' && !offline && <Escalas ctx={ctx} />}
           {rota === 'orcamentos' && !offline && <Orcamentos ctx={ctx} />}
           {rota === 'importar' && !offline && <Importar ctx={ctx} />}
-          {['inventario', 'emprestimos', 'orcamentos', 'importar'].includes(rota) && offline && <><h1>{titulo}</h1><div className="card"><p>Esta área precisa de conexão.</p></div></>}
+          {['inventario', 'emprestimos', 'orcamentos', 'importar', 'escalas'].includes(rota) && offline && <><h1>{titulo}</h1><div className="card"><p>Esta área precisa de conexão.</p></div></>}
         </Suspense>
         {rota === 'mais' && (
           <>

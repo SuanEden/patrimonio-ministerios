@@ -67,6 +67,8 @@ export interface Membro {
   email: string | null
   telefone: string | null
   funcao: string | null
+  area?: string | null
+  permissoes?: string[]
   papel: Papel
   ativo: boolean
 }

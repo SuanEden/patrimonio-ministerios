@@ -1,0 +1,49 @@
+export interface Escalado { id?: string; membro_id: string; funcao: string }
+export interface Evento { id: string; nome: string; inicio: string; recado: string | null; escalas: Escalado[] }
+
+export const TIPOS_EVENTO = ['Culto domingo', 'Culto jovem', 'Ensaio', 'Outro']
+
+export const diaHora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/\./g, '')
+const mesmoDia = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString()
+
+/** Eventos de hoje em diante, do mais próximo ao mais distante. */
+export function proximos(eventos: Evento[], agora = new Date()): Evento[] {
+  const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime()
+  return eventos.filter(e => new Date(e.inicio).getTime() >= hoje).sort((a, b) => a.inicio.localeCompare(b.inicio))
+}
+
+export const meus = (eventos: Evento[], membroId: string) => eventos.filter(e => e.escalas.some(s => s.membro_id === membroId))
+
+/** Quantos eventos cada pessoa serviu no período (só os que já aconteceram) e há quantos dias foi a última vez. */
+export function participacao(eventos: Evento[], membros: string[], dias: number, agora = new Date()) {
+  const passados = eventos.filter(e => new Date(e.inicio) <= agora)
+  const desde = agora.getTime() - dias * 864e5
+  const noPeriodo = passados.filter(e => new Date(e.inicio).getTime() >= desde)
+  const linhas = membros.map(id => {
+    const ultima = meus(passados, id).map(e => new Date(e.inicio).getTime()).sort((a, b) => b - a)[0]
+    return { membro_id: id, vezes: meus(noPeriodo, id).length, diasSem: ultima === undefined ? null : Math.floor((agora.getTime() - ultima) / 864e5) }
+  }).sort((a, b) => b.vezes - a.vezes)
+  return { eventos: noPeriodo.length, linhas, semServir: linhas.filter(l => l.vezes === 0).length }
+}
+
+/** Aviso sobre a pessoa na hora de escalar. */
+export function sobre(eventos: Evento[], membroId: string, inicio: string, ignorar?: string): string {
+  const outro = eventos.find(e => e.id !== ignorar && mesmoDia(e.inicio, inicio) && e.escalas.some(s => s.membro_id === membroId))
+  if (outro) return `já está em ${outro.nome} neste dia`
+  const vezes = meus(eventos.filter(e => e.id !== ignorar && Math.abs(new Date(e.inicio).getTime() - new Date(inicio).getTime()) <= 30 * 864e5), membroId).length
+  return vezes === 0 ? 'sem escala nos últimos 30 dias' : `${vezes}× em 30 dias`
+}
+
+export function mensagemEscala(e: Evento, nomes: Map<string, string>, ministerio: string): string {
+  const funcoes = new Map<string, string[]>()
+  for (const s of e.escalas) funcoes.set(s.funcao, [...(funcoes.get(s.funcao) ?? []), nomes.get(s.membro_id) ?? 'Alguém'])
+  const d = new Date(e.inicio)
+  const linhas = [
+    `*📅 Escala · ${e.nome}*`,
+    `${d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`,
+    `Ministério: ${ministerio}`, '',
+    ...[...funcoes].map(([f, n]) => `• ${f}: ${n.join(', ')}`),
+    ...(e.recado ? ['', e.recado] : []),
+  ]
+  return linhas.join('\n')
+}

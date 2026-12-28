@@ -53,7 +53,7 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
     <>
       <h1>Orçamentos</h1>
       {erro && <p className="erro" role="alert">{erro}</p>}
-      {ctx.podeEditar && (
+      {ctx.podeOrcar && (
         <form className="card form-grande" onSubmit={criar}>
           <h2>Novo orçamento</h2>
           <div className="grade">
@@ -63,7 +63,7 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
           <div className="acoes"><button className="btn">Criar</button></div>
         </form>
       )}
-      {ctx.podeEditar && orcs && <ImportarOrcamento ministerioId={m} nomes={orcs.map(o => o.nome)} aoImportar={async id => { await carregar(); setAberto(id) }} />}
+      {ctx.podeOrcar && orcs && <ImportarOrcamento ministerioId={m} nomes={orcs.map(o => o.nome)} aoImportar={async id => { await carregar(); setAberto(id) }} />}
       {orcs?.length === 0 && <div className="card"><p className="muted">Nenhum orçamento ainda.</p></div>}
       <ul className="lista">{orcs?.map(o => {
         const t = totais(itens.filter(i => i.orcamento_id === o.id))
@@ -152,7 +152,7 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
   const pastas = grupos.map(g => g.grupo).filter(Boolean)
   const membrosLivres = ctx.membros.filter(m => m.ativo && !equipe.some(e => e.membro_id === m.id))
   const nomeMembro = (id: string) => ctx.membros.find(m => m.id === id)?.nome ?? 'Membro'
-  const editar = ctx.podeEditar
+  const editar = ctx.podeOrcar
   const texto = textoWhatsApp(o, itens, ctx.vinculo.ministerio.nome)
 
   return (

@@ -53,7 +53,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
   const principais = ctx.equipamentos.filter(e => !e.anexado_a && e.id !== editando?.id)
 
   // Item novo já vem com a próxima etiqueta (a consulta não reserva número). Não conta como "digitado".
-  const semEtiqueta = !vista.id && !vista.codigo && ctx.podeEditar
+  const semEtiqueta = !vista.id && !vista.codigo && ctx.algumEquip
   useEffect(() => {
     if (!semEtiqueta) return
     let vivo = true
@@ -66,7 +66,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
   const usados = (k: 'categoria' | 'local', extras: string[]) => [...new Set([...ctx.equipamentos.map(e => e[k]).filter(Boolean) as string[], ...extras])].slice(0, 6)
 
   if (vista.id && !editando) return <div className="card"><p>Equipamento não encontrado.</p></div>
-  if (!ctx.podeEditar) return <div className="card"><p>Seu papel neste ministério só permite consultar.</p></div>
+  if (editando ? !ctx.podeItem(editando) : !ctx.algumEquip) return <div className="card"><p>Você não tem permissão para mudar este item.</p></div>
 
   async function gerarEtiqueta() {
     const { data, error } = await cliente().rpc('proxima_etiqueta', { m: ctx.vinculo.ministerio.id })
@@ -105,6 +105,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     if (rev !== null && (!Number.isInteger(rev) || rev < 1 || rev > 3650)) return setErro('Intervalo de revisão inválido (1 a 3650 dias).')
     if (c.link && !/^https?:\/\/\S+$/i.test(c.link)) return setErro('O link precisa começar com http:// ou https://.')
 
+    if (!ctx.podeItem({ categoria: vazio(c.categoria), anexado_a: c.anexado_a || null })) return setErro('Sua permissão não vale para essa categoria. Escolha uma categoria liberada para você.')
     const id = editando?.id ?? crypto.randomUUID()
     const m = ctx.vinculo.ministerio
     const linha = {

@@ -9,6 +9,11 @@ export interface Contexto {
   offline: boolean
   recarregar: () => Promise<void>
   podeEditar: boolean
+  /** Pode mexer neste item (pelo cargo ou por permissão dada à pessoa). */
+  podeItem: (e: { categoria: string | null; anexado_a: string | null }) => boolean
+  algumEquip: boolean
+  podeOrcar: boolean
+  podeEscalar: boolean
   ehAdmin: boolean
 }
 

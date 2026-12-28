@@ -15,6 +15,7 @@ import { Seletor } from './Seletor'
 import { avisar, confirmar } from '../lib/interacao'
 
 export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void }) {
+  const podeMexer = ctx.podeItem(e)
   const [foto, setFoto] = useState<string | null>(null)
   const [docs, setDocs] = useState<Documento[] | null>(null)
   const [erro, setErro] = useState('')
@@ -127,7 +128,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           <p><strong>{limpeza.dias == null ? '—' : limpeza.dias < 0 ? `Atrasada há ${-limpeza.dias} ${limpeza.dias === -1 ? 'dia' : 'dias'}` : limpeza.dias === 0 ? 'É hoje' : `Em ${limpeza.dias} ${limpeza.dias === 1 ? 'dia' : 'dias'}`}</strong></p>
           <progress max={e.limpeza_cada_dias} value={Math.min(e.limpeza_cada_dias, Math.max(0, e.limpeza_cada_dias - (limpeza.dias ?? 0)))} aria-label="Tempo até a próxima limpeza" />
           <p className="muted">A cada {e.limpeza_cada_dias} dias · última: {e.ultima_limpeza ? dataBR(e.ultima_limpeza) : 'nunca marcada'}</p>
-          {ctx.podeEditar && <button className="btn btn-sec" onClick={() => void limpou()}>Marquei a limpeza</button>}
+          {podeMexer && <button className="btn btn-sec" onClick={() => void limpou()}>Marquei a limpeza</button>}
         </section>
       )}
       <div className="card">
@@ -136,8 +137,8 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
           {e.observacoes && <p>{e.observacoes}</p>}
           <div className="acoes">
-            {ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>}
-            {ctx.podeEditar && e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Anexar item</button>}
+            {podeMexer && <button className="btn" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>}
+            {podeMexer && e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Anexar item</button>}
           </div>
         </div>
       </div>
@@ -165,9 +166,9 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
               <span className="icone-caixa"><Icone nome={d.mime === 'application/pdf' ? 'documento' : 'imagem'} /></span>
               <span className="linha-corpo"><strong>{d.nome}</strong><span className="muted">{CATEGORIA_DOC[d.categoria]} · {tamanhoLegivel(d.tamanho)} · {new Date(d.criado_em).toLocaleDateString('pt-BR')}</span></span>
             </button>
-            {ctx.podeEditar && <button className="btn btn-sec" aria-label={`Excluir ${d.nome}`} onClick={() => void removerDoc(d)}>Excluir</button>}
+            {podeMexer && <button className="btn btn-sec" aria-label={`Excluir ${d.nome}`} onClick={() => void removerDoc(d)}>Excluir</button>}
           </li>))}</ul>}
-        {ctx.podeEditar && (
+        {podeMexer && (
           <div className="envio">
             <label>Tipo do documento
               <Seletor value={categoria} onChange={ev => setCategoria(ev.target.value as Documento['categoria'])}>

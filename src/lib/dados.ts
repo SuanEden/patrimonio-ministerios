@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import type { Reserva, Alteracao, Documento, Emprestimo, Equipamento, Membro, Movimentacao, TipoMovimentacao, Conservacao } from './tipos'
 import { nomeSeguro } from './formato'
+import type { Evento } from './escalas'
 
 export function cliente(): SupabaseClient {
   if (!supabase) throw new Error('Supabase não configurado')
@@ -98,7 +99,7 @@ export async function limparArquivos(e: Equipamento): Promise<void> {
 
 export async function carregarMembros(ministerioId: string): Promise<Membro[]> {
   const { data, error } = await cliente().from('membros')
-    .select('id, user_id, nome, email, telefone, funcao, papel, ativo').eq('ministerio_id', ministerioId).order('nome')
+    .select('id, user_id, nome, email, telefone, funcao, area, permissoes, papel, ativo').eq('ministerio_id', ministerioId).order('nome')
   if (error) throw error
   return data as unknown as Membro[]
 }
@@ -168,4 +169,12 @@ export async function carregarReservas(ministerioId: string): Promise<Reserva[]>
     .eq('ministerio_id', ministerioId).eq('cancelada', false).gte('fim', desde).order('inicio').limit(1000)
   if (error) throw error
   return data as unknown as Reserva[]
+}
+
+export async function carregarEventos(ministerioId: string): Promise<Evento[]> {
+  const desde = new Date(Date.now() - 180 * 864e5).toISOString()
+  const { data, error } = await cliente().from('eventos').select('id, nome, inicio, recado, escalas(id, membro_id, funcao)')
+    .eq('ministerio_id', ministerioId).gte('inicio', desde).order('inicio').limit(1000)
+  if (error) throw error
+  return data as unknown as Evento[]
 }
