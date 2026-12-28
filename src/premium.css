@@ -402,3 +402,27 @@ dialog.leitor::backdrop { background: rgba(10, 8, 30, .6); backdrop-filter: blur
 .dobra[open] > summary { margin-bottom: 10px; }
 .so-impressao .pdf-pasta th { background: #eeecfb; }
 @media print { .so-impressao .pdf-pasta th { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+/* completar cadastro */
+.completo { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.completo .anel { width: 150px; flex: none; }
+.completo h2 { margin: 0 0 4px; }
+.faltas { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; }
+.faltas button { display: grid; justify-items: start; gap: 2px; min-height: 66px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.faltas button b { font-size: 24px; color: var(--text-strong); }
+.faltas button[aria-pressed='true'] { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 1px var(--primary); }
+.completar-topo { display: flex; gap: 12px; align-items: center; }
+.completar-topo > span:last-child { display: grid; justify-items: start; min-width: 0; }
+.selos-falta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.selos-falta span { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, #f59e0b 18%, transparent); color: var(--text); }
+/* importar planilha */
+.passos-importar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.passos-importar li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 13px; color: var(--muted); }
+.passos-importar b { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--border); }
+.passos-importar li[aria-current] { color: var(--text-strong); font-weight: 800; }
+.passos-importar li[aria-current] b { background: var(--primary); border-color: var(--primary); color: #fff; }
+:root[data-tema='escuro'] .passos-importar li[aria-current] b { color: #111225; }
+label.soltar { display: grid; justify-items: center; gap: 6px; padding: 32px 16px; text-align: center; border: 2px dashed var(--primary); border-radius: 22px; background: var(--primary-soft); color: var(--primary); cursor: pointer; position: relative; }
+label.soltar strong { color: var(--text-strong); font-size: 18px; overflow-wrap: anywhere; }
+label.soltar input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+label.soltar:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
+.tabela-conferir th, .tabela-conferir td { text-align: left !important; }

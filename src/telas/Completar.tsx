@@ -7,6 +7,10 @@ import { Icone } from '../lib/icones'
 import { comprimirFoto } from '../lib/imagem'
 import { comemorar } from '../lib/efeitos'
 import { avisar } from '../lib/interacao'
+import { corDe } from '../lib/cores'
+import { Anel } from './Anel'
+
+const FALTAS: [Falta, string][] = [['valor', 'Sem valor'], ['local', 'Sem local'], ['categoria', 'Sem categoria'], ['foto', 'Sem foto']]
 
 /** Preencher valor, local e foto de vários itens sem abrir um por um. */
 export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => void }) {
@@ -17,6 +21,9 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
   const [erro, setErro] = useState('')
 
   const pendentes = incompletos(ctx.equipamentos)
+  const total = ctx.equipamentos.filter(e => e.situacao !== 'baixado').length
+  const prontos = total - pendentes.length
+  const feito = total ? Math.round((prontos / total) * 100) : 100
   const lista = filtro === 'tudo' ? pendentes : pendentes.filter(e => falta(e, filtro))
   const locais = [...new Set(ctx.equipamentos.map(e => e.local).filter(Boolean) as string[])].sort()
   const semLocal = pendentes.filter(e => falta(e, 'local'))
@@ -37,14 +44,14 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
   async function salvar(ev: FormEvent) {
     ev.preventDefault()
     setErro('')
-    const prontos = mexidos.map(([id, r]) => ({ id, ...mudancas(r) }))
-    const ruim = prontos.find(p => p.erro)
+    const lote = mexidos.map(([id, r]) => ({ id, ...mudancas(r) }))
+    const ruim = lote.find(p => p.erro)
     if (ruim) return setErro(`${ctx.equipamentos.find(e => e.id === ruim.id)?.nome}: ${ruim.erro}`)
     setOcupado('salvar')
     let feitos = 0
-    for (const p of prontos) {
+    for (const p of lote) {
       const { error } = await cliente().from('equipamentos').update(p.dados).eq('id', p.id)
-      if (error) { setErro(`Salvei ${feitos} de ${prontos.length}. Tente de novo os que ficaram.`); break }
+      if (error) { setErro(`Salvei ${feitos} de ${lote.length}. Tente de novo os que ficaram.`); break }
       feitos++
       setRascunhos(x => Object.fromEntries(Object.entries(x).filter(([id]) => id !== p.id)))
     }
@@ -77,10 +84,15 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
         <div className="card linha-vazia"><span className="icone-caixa"><Icone nome="certo" /></span><p>Todos os itens têm valor, local, categoria e foto.</p></div>
       ) : (
         <>
-          <div className="chips" role="group" aria-label="Mostrar">
-            {([['tudo', 'Tudo'], ['valor', 'Sem valor'], ['local', 'Sem local'], ['categoria', 'Sem categoria'], ['foto', 'Sem foto']] as const).map(([k, r]) => (
-              <button key={k} className="chip" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>
-                {r} ({k === 'tudo' ? pendentes.length : pendentes.filter(e => falta(e, k)).length})
+          <section className="card completo" aria-label="Quanto já está completo">
+            <Anel fatias={[{ cor: '#2dd4bf', peso: prontos }, { cor: 'var(--primary-soft)', peso: pendentes.length }]} numero={`${feito}%`} legenda="completo" />
+            <div><h2>{pendentes.length === 1 ? 'Falta 1 item' : `Faltam ${pendentes.length} itens`}</h2>
+              <p className="muted">{prontos} de {total} já têm valor, local, categoria e foto.</p></div>
+          </section>
+          <div className="faltas" role="group" aria-label="Mostrar">
+            {([['tudo', 'Tudo'], ...FALTAS] as [Falta | 'tudo', string][]).map(([k, r]) => (
+              <button key={k} aria-pressed={filtro === k} onClick={() => setFiltro(k)}>
+                <b>{k === 'tudo' ? pendentes.length : pendentes.filter(e => falta(e, k)).length}</b><span>{r}</span>
               </button>
             ))}
           </div>
@@ -104,8 +116,12 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
           <form onSubmit={salvar} noValidate>
             <ul className="completar">{lista.map(e => (
               <li key={e.id} className="card">
-                <button type="button" className="link" onClick={() => abrir({ t: 'detalhe', id: e.id })}>{e.nome}</button>
-                <small className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? `${e.quantidade} un.` : 'sem etiqueta')}</small>
+                <div className="completar-topo">
+                  <span className="bolinha sigla" style={{ ['--cat' as string]: corDe(e.categoria) }} aria-hidden="true">{e.nome.slice(0, 2)}</span>
+                  <span><button type="button" className="link" onClick={() => abrir({ t: 'detalhe', id: e.id })}>{e.nome}</button>
+                    <small className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? `${e.quantidade} un.` : 'sem etiqueta')}</small></span>
+                </div>
+                <p className="selos-falta">{FALTAS.filter(([k]) => falta(e, k)).map(([k, r]) => <span key={k}>{r}</span>)}</p>
                 <div className="campos">
                   {falta(e, 'valor') && <input inputMode="decimal" aria-label={`Valor de ${e.nome}`} placeholder={e.tipo === 'consumivel' ? 'Valor por unidade' : 'Valor (R$)'}
                     value={rascunhos[e.id]?.valor ?? ''} onChange={ev => escrever(e.id, { valor: ev.target.value })} />}

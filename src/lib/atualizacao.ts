@@ -2,7 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Ministério virou uma pasta no menu, como Dinheiro',
+  'Completar cadastro mostra quanto falta, item por item',
+  'Importar planilha em 3 passos',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

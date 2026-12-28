@@ -4,6 +4,7 @@ import { converterLinha, lerCSV, mapearColunas, type CampoImport, type ItemImpor
 import { cliente } from '../lib/dados'
 import { Seletor } from './Seletor'
 import { confirmar } from '../lib/interacao'
+import { Icone } from '../lib/icones'
 
 const CAMPOS: [CampoImport, string][] = [
   ['codigo', 'Etiqueta (MID-0001)'], ['nome', 'Nome'], ['categoria', 'Categoria'], ['marca', 'Marca'], ['modelo', 'Modelo'],
@@ -94,13 +95,20 @@ export function Importar({ ctx }: { ctx: Contexto }) {
   return (
     <>
       <h1>Importar planilha</h1>
-      <div className="card form-grande">
-        <p className="muted">Exporte sua planilha como CSV (no Google Planilhas: Arquivo → Fazer download → .csv). A primeira linha precisa ter os nomes das colunas.
-          Os códigos de etiqueta já impressos ({sigla}-0001…) são mantidos. Itens sem código e com quantidade maior que 1 viram consumíveis.</p>
-        <label>Arquivo CSV<input type="file" accept=".csv,text/csv,text/plain" onChange={e => { void escolher(e.target.files?.[0]); e.target.value = '' }} /></label>
-        {erro && <p className="erro" role="alert">{erro}</p>}
-        {msg && <p className="ok" role="status">{msg}</p>}
-      </div>
+      <ol className="passos-importar" aria-label="Passos">
+        {['Escolher o arquivo', 'Conferir as colunas', 'Importar'].map((p, i) => <li key={p} aria-current={(linhas ? (mapa.nome === undefined ? 1 : 2) : 0) === i ? 'step' : undefined}><b aria-hidden="true">{i + 1}</b>{p}</li>)}
+      </ol>
+      <label className="soltar" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); void escolher(e.dataTransfer.files[0]) }}>
+        <Icone nome="importar" tamanho={34} />
+        <strong>{linhas ? `Arquivo: ${arquivo}` : 'Toque para escolher a planilha'}</strong>
+        <span className="muted">{linhas ? 'Toque para trocar' : 'Arquivo .csv, até 5 MB. No computador, pode arrastar para cá.'}</span>
+        <input type="file" aria-label="Arquivo CSV" accept=".csv,text/csv,text/plain" onChange={e => { void escolher(e.target.files?.[0]); e.target.value = '' }} />
+      </label>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      {msg && <p className="ok" role="status">{msg}</p>}
+      {!linhas && <details className="card dobra"><summary>Como preparar a planilha</summary>
+        <p className="muted">No Google Planilhas: Arquivo → Fazer download → .csv. A primeira linha precisa ter os nomes das colunas.
+          Os códigos de etiqueta já impressos ({sigla}-0001…) são mantidos. Itens sem código e com quantidade maior que 1 viram consumíveis.</p></details>}
       {linhas && analise && (
         <>
           <section className="card form-grande" aria-labelledby="h-map">
@@ -115,9 +123,13 @@ export function Importar({ ctx }: { ctx: Contexto }) {
           </section>
           <section className="card" aria-labelledby="h-prev">
             <h2 id="h-prev">Conferência antes de importar</h2>
-            <p><strong>{analise.novos.length}</strong> itens novos · <strong>{analise.jaExistem.length}</strong> já existem (ignorados) · <strong className={analise.problemas.length ? 'texto-perigo' : ''}>{analise.problemas.length}</strong> com problema (ignorados)</p>
+            <div className="tres">
+              <div className="card"><small>Itens novos</small><b>{analise.novos.length}</b></div>
+              <div className="card"><small>Já existem (ignorados)</small><b>{analise.jaExistem.length}</b></div>
+              <div className="card"><small>Com problema</small><b className={analise.problemas.length ? 'texto-perigo' : ''}>{analise.problemas.length}</b></div>
+            </div>
             {analise.problemas.length > 0 && <ul>{analise.problemas.slice(0, 15).map(p => <li key={p.linha}>Linha {p.linha}: {p.motivo}</li>)}{analise.problemas.length > 15 && <li>… e mais {analise.problemas.length - 15}</li>}</ul>}
-            <table className="tabela"><thead><tr><th>Linha</th><th>Etiqueta</th><th>Nome</th><th>Tipo</th></tr></thead>
+            <table className="tabela tabela-conferir"><thead><tr><th>Linha</th><th>Etiqueta</th><th>Nome</th><th>Tipo</th></tr></thead>
               <tbody>{analise.novos.slice(0, 8).map(n => <tr key={n.linha}><td>{n.linha}</td><td>{n.codigo ?? '—'}</td><td>{n.nome}</td><td>{n.tipo === 'consumivel' ? `Consumível ×${n.quantidade}` : 'Patrimônio'}</td></tr>)}</tbody></table>
             <div className="acoes">
               <button className="btn" disabled={!analise.novos.length || mapa.nome === undefined || progresso !== null} onClick={() => void importar()}>{progresso ?? `Importar ${analise.novos.length} itens`}</button>
