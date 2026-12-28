@@ -2,7 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Criar senha nova para uma pessoa e apagar pessoas',
+  'Cartões de Pessoas mais organizados e troca da sua própria senha',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

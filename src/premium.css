@@ -197,3 +197,19 @@ html, .lateral, .conteudo, textarea { scrollbar-color: color-mix(in srgb, var(--
 .doc.item-orc > .marcar .linha-corpo { flex: 1; }
 .doc.item-orc .item-acoes { justify-content: flex-end; }
 @media print { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* cartão de pessoa */
+.membro.pessoa { display: flex; flex-direction: column; gap: 12px; }
+.pessoa-topo { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.pessoa-letras { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #14142b; }
+.pessoa-topo .linha-corpo { gap: 6px; }
+.pessoa-topo strong { font-size: 17px; }
+.pessoa-dados { display: grid; gap: 6px; font-size: 14px; overflow-wrap: anywhere; justify-items: start; }
+.pessoa-dados a { color: var(--primary); text-decoration: none; }
+.pessoa-funcoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.pessoa-funcoes span { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); font-size: 13px; font-weight: 600; }
+.pessoa-acoes { display: grid; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+.pessoa-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pessoa-botoes .btn { justify-content: center; text-align: center; margin: 0; padding-inline: 8px; }
+.pessoa-botoes .btn:first-child:last-child, .pessoa-botoes .btn:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+.pessoa-apagar { justify-self: center; min-height: 40px; padding: 0 12px; border: 0; background: none; color: var(--danger, #c2415b); font: inherit; font-weight: 700; cursor: pointer; }
+.card .pessoa-acoes .seletor, .pessoa-acoes .seletor { max-width: none; }

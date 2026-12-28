@@ -10,11 +10,15 @@ import { EditarPessoa } from './EditarPessoa'
 import { CampoFuncao } from './CampoFuncao'
 import { TambemEm } from './TambemEm'
 import { gerarSenha } from '../lib/senha'
+import { Senha } from './Senha'
+import { corDe } from '../lib/cores'
+import { separarFuncoes } from '../lib/funcoes'
 import { avisar, confirmar } from '../lib/interacao'
 
 // Cargos da liderança geral: só o primeiro pastor dá (o banco confere).
 const GERAL: Record<string, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral' }
 
+const iniciais = (nome: string) => { const p = nome.trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)); return ((p[0]?.[0] ?? '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() }
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
 function traduzir(msg: string): string {
@@ -45,6 +49,7 @@ export function Membros({ ctx }: { ctx: Contexto }) {
   const [ocupado, setOcupado] = useState(false)
   const [ver, setVer] = useState<'lista' | 'organograma'>('lista')
   const [editando, setEditando] = useState('')
+  const [minhaSenha, setMinhaSenha] = useState(false)
   const [tambem, setTambem] = useState<string[]>([])
   const [destino, setDestino] = useState(ctx.vinculo.ministerio.id)
   const [souDono, setSouDono] = useState(false)
@@ -165,27 +170,39 @@ export function Membros({ ctx }: { ctx: Contexto }) {
       </div>}
       <ul className="lista">
         {ctx.membros.map(m => (
-          <li key={m.id} className="card membro">
-            <div className="linha-corpo">
-              <strong>{m.nome}{m.id === ctx.vinculo.membroId ? ' (você)' : ''}</strong>
-              <span className="muted">{[m.funcao, m.email, m.telefone].filter(Boolean).join(' · ') || 'Sem contato'}</span>
-              <span className="selos">
-                <span className={`selo ${m.ativo ? 'selo-ok' : 'selo-neutro'}`}>{m.ativo ? 'Ativo' : 'Inativo'}</span>
-                <span className="selo selo-info">{gerais.get(m.email?.toLowerCase() ?? '') ?? PAPEL[m.papel]}</span>
-                {!m.user_id && <span className="selo selo-aviso">Aguardando primeiro acesso</span>}
-              </span>
+          <li key={m.id} className="card membro pessoa">
+            <div className="pessoa-topo">
+              <span className="pessoa-letras" style={{ background: corDe(m.nome) }} aria-hidden="true">{iniciais(m.nome)}</span>
+              <div className="linha-corpo">
+                <strong>{m.nome}{m.id === ctx.vinculo.membroId ? ' (você)' : ''}</strong>
+                <span className="selos">
+                  <span className="selo selo-info">{gerais.get(m.email?.toLowerCase() ?? '') ?? PAPEL[m.papel]}</span>
+                  {!m.ativo && <span className="selo selo-neutro">Inativo</span>}
+                  {!m.user_id && <span className="selo selo-aviso">Aguardando primeiro acesso</span>}
+                </span>
+              </div>
             </div>
-            {ctx.ehAdmin && (
-              <div className="acoes">
+            <div className="pessoa-dados">
+              {separarFuncoes(m.funcao).length > 0 && <div className="pessoa-funcoes">{separarFuncoes(m.funcao).map(f => <span key={f}>{f}</span>)}</div>}
+              {m.email && <span className="muted">{m.email}</span>}
+              {m.telefone && <a href={`tel:${m.telefone.replace(/[^\d+]/g, '')}`}>{m.telefone}</a>}
+              {!m.email && !m.telefone && <span className="muted">Sem contato</span>}
+            </div>
+            {(ctx.ehAdmin || m.id === ctx.vinculo.membroId) && (
+              <div className="pessoa-acoes">
                 {ctx.ehLider && <Seletor aria-label={`Cargo de ${m.nome}`} value={m.papel} onChange={e => void mudar(m, { papel: e.target.value as Papel })}>
                   {Object.entries(PAPEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </Seletor>}
-                <button className="btn btn-sec" aria-expanded={editando === m.id} onClick={() => setEditando(editando === m.id ? '' : m.id)}>{ctx.ehLider ? 'Função e permissões' : 'Função'}</button>
-                {ctx.ehLider && <button className="btn btn-sec" onClick={() => void mudar(m, { ativo: !m.ativo })}>{m.ativo ? 'Desativar' : 'Reativar'}</button>}
-                {ctx.ehLider && m.email && m.id !== ctx.vinculo.membroId && <button className="btn btn-sec" onClick={() => void novaSenha(m)}>Nova senha</button>}
-                {ctx.ehLider && m.id !== ctx.vinculo.membroId && <button className="btn btn-perigo" onClick={() => void apagar(m)}>Apagar</button>}
+                <div className="pessoa-botoes">
+                  {ctx.ehAdmin && <button className="btn btn-sec" aria-expanded={editando === m.id} onClick={() => setEditando(editando === m.id ? '' : m.id)}>{ctx.ehLider ? 'Função e permissões' : 'Função'}</button>}
+                  {m.id === ctx.vinculo.membroId && <button className="btn btn-sec" aria-expanded={minhaSenha} onClick={() => setMinhaSenha(!minhaSenha)}>Trocar minha senha</button>}
+                  {ctx.ehLider && m.email && m.id !== ctx.vinculo.membroId && <button className="btn btn-sec" onClick={() => void novaSenha(m)}>Nova senha</button>}
+                  {ctx.ehLider && m.id !== ctx.vinculo.membroId && <button className="btn btn-sec" onClick={() => void mudar(m, { ativo: !m.ativo })}>{m.ativo ? 'Desativar' : 'Reativar'}</button>}
+                </div>
+                {ctx.ehLider && m.id !== ctx.vinculo.membroId && <button className="pessoa-apagar" onClick={() => void apagar(m)}>Apagar pessoa</button>}
               </div>
             )}
+            {m.id === ctx.vinculo.membroId && minhaSenha && <Senha />}
             {ctx.ehAdmin && editando === m.id && <EditarPessoa ctx={ctx} m={m} fechar={() => setEditando('')} />}
           </li>
         ))}
