@@ -1,3 +1,4 @@
+import { MenuSecao } from './MenuSecao'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CARGO_GERAL, PAPEL } from '../lib/formato'
 import { APP_URL } from '../lib/app'
@@ -43,7 +44,7 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'inicio', rotulo: 'Início', barra: true },
   { id: 'estoque', rotulo: 'Estoque', barra: true },
   { id: 'escanear', rotulo: 'Escanear', barra: true },
-  { id: 'membros', rotulo: 'Membros', barra: true },
+  { id: 'membros', rotulo: 'Ministério', barra: true },
   { id: 'ministerios', rotulo: 'Ministérios', barra: false },
   { id: 'escalas', rotulo: 'Escalas', barra: false },
   { id: 'caixa', rotulo: 'Caixa', barra: false },
@@ -59,9 +60,10 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
 ]
 
 /** O que se usa todo dia fica solto; o resto, em pastas. O "Mais" do celular usa as mesmas pastas. */
-const PRINCIPAIS: Rota[] = ['inicio', 'estoque']
+const PRINCIPAIS: Rota[] = ['inicio', 'estoque', 'membros']
+/** Telas que ficam dentro de "Ministério", escolhidas pelo botão no canto direito. */
+const ROTAS_MINISTERIO: Rota[] = ['membros', 'escalas', 'ministerios']
 const PASTAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
-  { titulo: 'Pessoas', icone: 'membros', rotas: ['membros', 'escalas', 'ministerios'] },
   { titulo: 'Dinheiro', icone: 'orcamentos', rotas: ['caixa', 'orcamentos'] },
   { titulo: 'Análises', icone: 'relatorios', rotas: ['relatorios'] },
 ]
@@ -214,8 +216,9 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const noBarra = ['inicio', 'estoque', 'escanear', 'membros', 'mais']
   const rotulo = (id: Rota) => ROTAS.find(r => r.id === id)!.rotulo
   const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor) && (id !== 'caixa' || atual.papel !== 'leitor'))
+  const marcada = (id: Rota) => rota === id || (id === 'estoque' && ROTAS_ESTOQUE.includes(rota as AbaEstoque)) || (id === 'membros' && ROTAS_MINISTERIO.includes(rota))
   const itemLateral = (id: Rota) => (
-    <button key={id} aria-current={rota === id || (id === 'estoque' && ROTAS_ESTOQUE.includes(rota as AbaEstoque)) ? 'page' : undefined} onClick={() => ir(id)}>
+    <button key={id} aria-current={marcada(id) ? 'page' : undefined} onClick={() => ir(id)}>
       <Icone nome={id as NomeIcone} tamanho={19} />{rotulo(id)}
     </button>
   )
@@ -235,7 +238,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           return (
             <div key={p.titulo} className="pasta">
               <button className={tem ? 'pasta-titulo ativa' : 'pasta-titulo'} aria-expanded={aberta} onClick={() => setPastas({ [p.titulo]: !aberta })}>
-                <Icone nome={p.icone} tamanho={19} />{p.titulo === 'Pessoas' ? atual.ministerio.nome : p.titulo}<Icone nome="abrir" tamanho={16} />
+                <Icone nome={p.icone} tamanho={19} />{p.titulo}<Icone nome="abrir" tamanho={16} />
               </button>
               {aberta && <div className="pasta-itens">{permitidas(p.rotas).map(id => itemLateral(id))}</div>}
             </div>
@@ -271,6 +274,8 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {!carregado && !erro && <div className="esqueleto" role="status"><span className="so-leitor">Carregando estoque…</span><i /><i /><i /></div>}
         <div className="tela" data-dir={dir} key={rota === 'estoque' ? `estoque-${vista.t}` : rota}>
         {ROTAS_ESTOQUE.includes(rota as AbaEstoque) && (rota !== 'estoque' || vista.t === 'lista') && <AbasEstoque rota={rota} ir={ir} podeImportar={ctx.ehAdmin} />}
+        {ROTAS_MINISTERIO.includes(rota) && <MenuSecao nome="Menu do ministério" rota={rota} ir={ir}
+          opcoes={permitidas(ROTAS_MINISTERIO).map(id => ({ id, rotulo: id === 'membros' ? 'Membros' : id === 'ministerios' ? 'Todos os ministérios' : rotulo(id) }))} />}
         {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} />}
         {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} />}
         {rota === 'completar' && <Completar ctx={ctx} abrir={abrir} />}
@@ -293,7 +298,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
             <h1>{computador ? 'Ajustes' : 'Mais'}</h1>
             {!computador && PASTAS.filter(p => permitidas(p.rotas).some(id => !noBarra.includes(id))).map(p => (
               <section key={p.titulo} aria-label={p.titulo}>
-                <h2 className="secao-titulo menu-grupo">{p.titulo === 'Pessoas' ? atual.ministerio.nome : p.titulo}</h2>
+                <h2 className="secao-titulo menu-grupo">{p.titulo}</h2>
                 <ul className="menu-blocos">{permitidas(p.rotas).filter(id => !noBarra.includes(id)).map(id => <li key={id}><button className="linha" onClick={() => ir(id)}>
                   <span className="icone-caixa"><Icone nome={id as NomeIcone} /></span><strong>{rotulo(id)}</strong></button></li>)}</ul>
               </section>
@@ -327,7 +332,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         <Marca />
         {ROTAS.filter(r => r.barra).map(r => (
           <button key={r.id} className={r.id === 'escanear' ? 'fab' : undefined} aria-label={r.rotulo}
-            aria-current={rota === r.id || (r.id === 'estoque' && ROTAS_ESTOQUE.includes(rota as AbaEstoque)) ? 'page' : undefined} onClick={() => ir(r.id)}>
+            aria-current={marcada(r.id) ? 'page' : undefined} onClick={() => ir(r.id)}>
             <Icone nome={r.id as NomeIcone} tamanho={r.id === 'escanear' ? 28 : 22} />{r.id !== 'escanear' && r.rotulo}
           </button>
         ))}
