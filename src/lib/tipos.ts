@@ -43,6 +43,7 @@ export interface Equipamento {
   ultima_manutencao: string | null
   emprestavel: boolean
   criado_em?: string
+  no_uso?: boolean
   origem?: 'comprado' | 'doado' | null
   doador?: string | null
   limpeza_cada_dias?: number | null

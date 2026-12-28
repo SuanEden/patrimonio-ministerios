@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import type { Equipamento } from '../lib/tipos'
-import { combinaBusca, estadoGarantia, estoqueBaixo, moeda, SITUACAO } from '../lib/formato'
+import { combinaBusca, estadoGarantia, estoqueBaixo, moeda, rotuloSituacao, SITUACAO } from '../lib/formato'
 import { Icone } from '../lib/icones'
 import { useComputador } from '../lib/movimento'
 import { corDe } from '../lib/cores'
@@ -131,5 +131,5 @@ function SeloGarantiaPerto({ e }: { e: Equipamento }) {
 function Estado({ e }: { e: Equipamento }) {
   if (e.tipo === 'consumivel') return <small className={estoqueBaixo(e) ? 'tom-aviso' : undefined}>{e.quantidade} un.{estoqueBaixo(e) ? ' · repor' : ''}</small>
   if (e.situacao === 'disponivel') return <small>pronto</small>
-  return <small className={e.situacao === 'manutencao' ? 'tom-aviso' : e.situacao === 'em_uso' ? 'tom-info' : undefined}>{SITUACAO[e.situacao].toLowerCase()}</small>
+  return <small className={e.situacao === 'manutencao' ? 'tom-aviso' : e.situacao === 'em_uso' ? 'tom-info' : undefined}>{rotuloSituacao(e).toLowerCase()}</small>
 }

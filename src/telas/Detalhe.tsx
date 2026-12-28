@@ -84,6 +84,15 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
   }
   const limpeza = estadoLimpeza(e)
 
+  async function marcarUso(no_uso: boolean) {
+    if (no_uso === e.no_uso) return
+    const { error } = await cliente().from('equipamentos').update({ no_uso }).eq('id', e.id)
+    if (error) return setErro('Não foi possível salvar.')
+    await ctx.recarregar()
+    setVersao(v => v + 1)
+    avisar(no_uso ? 'Marcado como em uso' : 'Marcado como guardado')
+  }
+
   const linhas: [string, string][] = [
     ...(e.origem === 'doado' ? [['Doado por', e.doador ?? 'não informado'] as [string, string]] : e.origem === 'comprado' ? [['Como chegou', 'Comprado'] as [string, string]] : []),
     ['Marca', e.marca ?? '—'], ['Modelo', e.modelo ?? '—'],
@@ -121,6 +130,12 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
         </div>
       </div>
 
+      {podeMexer && e.tipo === 'patrimonio' && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean' && (
+        <div className="uso" role="group" aria-label="Guardado ou em uso">
+          <button aria-pressed={!e.no_uso} onClick={() => void marcarUso(false)}>Guardado</button>
+          <button aria-pressed={e.no_uso} onClick={() => void marcarUso(true)}>Em uso</button>
+        </div>
+      )}
       <Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} />
       {e.limpeza_cada_dias && e.situacao !== 'baixado' && (
         <section className={`card limpeza limpeza-${limpeza.tipo}`} aria-labelledby="h-limpeza">

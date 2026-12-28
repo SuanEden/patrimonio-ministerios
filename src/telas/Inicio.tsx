@@ -64,7 +64,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
     <>
       <h1 className="so-leitor">Início</h1>
       {computador && <div className="indicadores">
-        {([['Itens cadastrados', todos.length, 'estoque'], ['Disponíveis', disponiveis, 'certo'], ['Em uso', emUso, 'emprestimos'], ['Em manutenção', manutencao, 'inventario']] as const).map(([rotulo, n, icone]) => (
+        {([['Itens cadastrados', todos.length, 'estoque'], ['Disponíveis', disponiveis, 'certo'], ['Emprestados', emUso, 'emprestimos'], ['Em manutenção', manutencao, 'inventario']] as const).map(([rotulo, n, icone]) => (
           <button key={rotulo} className="card" onClick={() => ir('estoque')}><span className="icone-caixa"><Icone nome={icone} /></span><span><strong>{n}</strong><span className="muted">{rotulo}</span></span></button>
         ))}
       </div>}
@@ -79,7 +79,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         </div>
         <div className="situacoes">
           <button className="f-ok" onClick={() => abrir({ t: 'lista', situacao: 'disponivel' })}><b>{disponiveis} de {pat.length}</b><span>{pat.length === 1 ? 'item pronto' : 'itens prontos'} para usar</span></button>
-          <button className="f-uso" onClick={() => abrir({ t: 'lista', situacao: 'em_uso' })}><span>Em uso</span><b>{emUso}</b></button>
+          <button className="f-uso" onClick={() => abrir({ t: 'lista', situacao: 'em_uso' })}><span>Emprestados</span><b>{emUso}</b></button>
           <button className="f-man" onClick={() => abrir({ t: 'lista', situacao: 'manutencao' })}><span>Em manutenção</span><b>{manutencao}</b></button>
         </div>
       </section>

@@ -1,9 +1,9 @@
-import { estadoGarantia, estadoManutencao, SITUACAO, dataBR } from '../lib/formato'
+import { estadoGarantia, estadoManutencao, rotuloSituacao, dataBR } from '../lib/formato'
 import type { Equipamento } from '../lib/tipos'
 
 export function SeloSituacao({ e }: { e: Equipamento }) {
-  const cor = e.situacao === 'disponivel' ? 'ok' : e.situacao === 'em_uso' ? 'info' : e.situacao === 'manutencao' ? 'aviso' : 'neutro'
-  return <span className={`selo selo-${cor}`}>{SITUACAO[e.situacao]}</span>
+  const cor = e.situacao === 'disponivel' ? (e.no_uso ? 'info' : 'ok') : e.situacao === 'em_uso' ? 'info' : e.situacao === 'manutencao' ? 'aviso' : 'neutro'
+  return <span className={`selo selo-${cor}`}>{rotuloSituacao(e)}</span>
 }
 
 export function SeloGarantia({ e }: { e: Equipamento }) {

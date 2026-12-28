@@ -2,10 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Eventos e escalas, com mensagem pronta para o grupo',
-  'Organograma do ministério',
-  'Permissões por pessoa',
-  'Gráfico de quem serviu mais e menos',
+  'Marcar o item como Guardado ou Em uso',
+  'Formulário e menu lateral mais bonitos',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

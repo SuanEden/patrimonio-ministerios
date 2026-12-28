@@ -1,7 +1,13 @@
 import type { Conservacao, Equipamento, Situacao } from './tipos'
 
 export const SITUACAO: Record<Situacao, string> = {
-  disponivel: 'Disponível', em_uso: 'Em uso', manutencao: 'Em manutenção', baixado: 'Baixado',
+  disponivel: 'Disponível', em_uso: 'Emprestado', manutencao: 'Em manutenção', baixado: 'Baixado',
+}
+
+/** Item disponível aparece como "Guardado" ou "Em uso" (no próprio lugar); emprestado é outra coisa. */
+export function rotuloSituacao(e: { situacao: Situacao; tipo: string; no_uso?: boolean }): string {
+  if (e.situacao === 'disponivel' && e.tipo === 'patrimonio' && typeof e.no_uso === 'boolean') return e.no_uso ? 'Em uso' : 'Guardado'
+  return SITUACAO[e.situacao]
 }
 export const CONSERVACAO: Record<Conservacao, string> = {
   novo: 'Novo', bom: 'Bom', regular: 'Regular', danificado: 'Danificado', nao_informado: 'Não informado',
@@ -120,7 +126,7 @@ export const ROTULO_CAMPO: Record<string, string> = {
   conservacao: 'Conservação', situacao: 'Situação', local: 'Local', quantidade: 'Quantidade', quantidade_minima: 'Quantidade mínima',
   valor_centavos: 'Valor', link: 'Link', observacoes: 'Observações', data_compra: 'Data da compra', garantia_ate: 'Garantia até',
   manutencao_cada_dias: 'Revisão a cada (dias)', ultima_manutencao: 'Última manutenção', anexado_a: 'Kit', tipo: 'Tipo',
-  origem: 'Como chegou', doador: 'Doado por', limpeza_cada_dias: 'Limpeza a cada (dias)', ultima_limpeza: 'Última limpeza', foto_path: 'Foto', emprestavel: 'Emprestável', papel: 'Papel', ativo: 'Ativo', email: 'E-mail', telefone: 'Telefone', funcao: 'Função',
+  no_uso: 'Em uso no local', origem: 'Como chegou', doador: 'Doado por', limpeza_cada_dias: 'Limpeza a cada (dias)', ultima_limpeza: 'Última limpeza', foto_path: 'Foto', emprestavel: 'Emprestável', papel: 'Papel', ativo: 'Ativo', email: 'E-mail', telefone: 'Telefone', funcao: 'Função',
 }
 
 export function valorLegivel(campo: string, v: unknown): string {

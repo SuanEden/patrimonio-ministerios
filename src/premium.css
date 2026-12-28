@@ -103,3 +103,24 @@
 .chave input:checked::after { left: 21px; }
 a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .acoes-rapidas { grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)) !important; }
+
+/* 3.4.1: formulário, guardado/em uso e menu lateral */
+.grade { align-items: start; }
+.grade > label { align-content: start; }
+.uso { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 10px 0; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); }
+.uso button { border: 0; background: none; min-height: 44px; border-radius: 99px; font: 700 14px inherit; color: var(--muted); cursor: pointer; }
+.uso button[aria-pressed='true'] { background: #5146a8; color: #fff; }
+@media (min-width: 761px) {
+  .lateral { background: linear-gradient(185deg, #201f44, var(--sidebar) 45%, #121226); overflow-y: auto; scrollbar-width: none; border-right: 1px solid rgba(255, 255, 255, .06); }
+  .lateral::-webkit-scrollbar { display: none; }
+  .lateral > * { flex-shrink: 0; }
+  .lateral .marca { padding-bottom: 14px; margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, .09); font-size: 18px; }
+  .lateral .grupo, .lateral .pasta-itens { gap: 3px; }
+  .lateral button { border-radius: 12px; min-height: 40px; }
+  .lateral button[aria-current='page'], .lateral.com-marca button[aria-current='page'] { color: #fff; }
+  .lateral:not(.com-marca) button[aria-current='page'] { background: linear-gradient(90deg, rgba(124, 111, 230, .42), rgba(124, 111, 230, .14)); box-shadow: inset 3px 0 0 #a99cff; }
+  .lateral .marca-desliza { border-radius: 12px; background: linear-gradient(90deg, rgba(124, 111, 230, .42), rgba(124, 111, 230, .14)); box-shadow: inset 3px 0 0 #a99cff; }
+  .lateral .pasta-titulo { font-size: 13px; letter-spacing: .02em; }
+  .lateral .rodape { border-top: 1px solid rgba(255, 255, 255, .09); padding-top: 10px; }
+  .lateral .usuario { background: rgba(255, 255, 255, .06); border-radius: 16px; padding: 8px 10px; }
+}
