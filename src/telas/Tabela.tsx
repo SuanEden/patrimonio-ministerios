@@ -25,7 +25,7 @@ export function Tabela({ itens, trocarUso, dentro, aberto, alternar, aoAbrir }: 
       <td>{e.categoria ?? '—'}</td>
       <td>{e.local || e.ponto ? onde(e) : '—'}</td>
       <td className="valor">{moeda(e.valor_centavos)}</td>
-      <td><span className="selos">{trocarUso(e) ? <button className="troca-uso" title="Toque para trocar" onClick={ev => { ev.stopPropagation(); trocarUso(e)!() }}><SeloSituacao e={e} /> ⇄</button> : <SeloSituacao e={e} />}<SeloGarantia e={e} />{estoqueBaixo(e) && <span className="selo selo-aviso">Estoque baixo</span>}</span></td>
+      <td><span className="selos">{trocarUso(e) ? <button className="troca-uso" title="Toque para trocar" onClick={ev => { ev.stopPropagation(); trocarUso(e)!() }}><SeloSituacao e={e} /></button> : <SeloSituacao e={e} />}<SeloGarantia e={e} />{estoqueBaixo(e) && <span className="selo selo-aviso">Estoque baixo</span>}</span></td>
     </tr>
   )
   return (

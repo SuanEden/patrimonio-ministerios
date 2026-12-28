@@ -224,7 +224,9 @@ html, .lateral, .conteudo, textarea { scrollbar-color: color-mix(in srgb, var(--
 .grade-itens tr.ligado td { background: var(--primary-soft); }
 .grade-itens tr.ligado td:first-child { padding-left: 28px; border-left: 3px solid var(--primary); }
 /* guardado / em uso com um toque */
-.troca-uso { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--muted); font: inherit; cursor: pointer; }
+.troca-uso { display: inline-flex; align-items: center; min-height: 36px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.troca-uso .selo { padding: 6px 14px; }
+.troca-uso:hover .selo { filter: brightness(1.15); }
 .troca-celular { margin: 4px 0 0 56px; }
 .com-troca .linha-fim small { display: none; }
 @media (max-width: 760px) { .titulo-inicio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

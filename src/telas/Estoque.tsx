@@ -130,7 +130,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
                   </span>
                 </button>
               </Deslizar>
-              {trocarUso(e) && <button className="troca-uso troca-celular" aria-label={`${e.nome}: ${e.no_uso ? 'em uso, marcar como guardado' : 'guardado, marcar como em uso'}`} onClick={trocarUso(e)}><SeloSituacao e={e} /> ⇄</button>}
+              {trocarUso(e) && <button className="troca-uso troca-celular" aria-label={`${e.nome}: ${e.no_uso ? 'em uso, marcar como guardado' : 'guardado, marcar como em uso'}`} onClick={trocarUso(e)}><SeloSituacao e={e} /></button>}
               {filhos.length > 0 && <button className="abre-dentro" aria-expanded={ver} onClick={() => alternar(e.id)}>
                 <Icone nome="abrir" tamanho={18} />{filhos.length === 1 ? '1 vinculado' : `${filhos.length} vinculados`}</button>}
               {ver && filhos.length > 0 && <ul className="dentro" aria-label={`Vinculados a ${e.nome}`}>{filhos.map(f => (
