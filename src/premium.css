@@ -213,3 +213,13 @@ html, .lateral, .conteudo, textarea { scrollbar-color: color-mix(in srgb, var(--
 .pessoa-botoes .btn:first-child:last-child, .pessoa-botoes .btn:first-child:nth-last-child(3) { grid-column: 1 / -1; }
 .pessoa-apagar { justify-self: center; min-height: 40px; padding: 0 12px; border: 0; background: none; color: var(--danger, #c2415b); font: inherit; font-weight: 700; cursor: pointer; }
 .card .pessoa-acoes .seletor, .pessoa-acoes .seletor { max-width: none; }
+/* itens ligados */
+.abre-dentro { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.abre-dentro .svg { transition: rotate .2s ease; rotate: -90deg; }
+.abre-dentro[aria-expanded='true'] .svg { rotate: 0deg; }
+.dentro { list-style: none; margin: 0 0 4px 20px; padding: 0 0 0 10px; border-left: 3px solid var(--primary-soft); display: grid; gap: 6px; }
+.dentro button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.dentro .linha-corpo { flex: 1; }
+.grade-itens td .abre-dentro { display: flex; padding: 0; min-height: 32px; }
+.grade-itens tr.ligado td { background: var(--primary-soft); }
+.grade-itens tr.ligado td:first-child { padding-left: 28px; border-left: 3px solid var(--primary); }

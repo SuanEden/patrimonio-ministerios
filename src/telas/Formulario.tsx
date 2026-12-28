@@ -231,12 +231,12 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
         {patrimonio && <label>Última manutenção<CampoData value={c.ultima_manutencao} onChange={e => set('ultima_manutencao', e.target.value)} /></label>}
         {patrimonio && <label>Limpeza a cada (dias)<input inputMode="numeric" placeholder="ex.: 30" value={c.limpeza_cada_dias} onChange={e => set('limpeza_cada_dias', e.target.value)} /></label>}
         {patrimonio && <label>Última limpeza<CampoData value={c.ultima_limpeza} onChange={e => set('ultima_limpeza', e.target.value)} /></label>}
-        <label>Anexar a um kit
+        <label>Fica dentro de outro item?
           <Seletor value={c.anexado_a} disabled={temAnexos} onChange={e => set('anexado_a', e.target.value)}>
             <option value="">Não, é um item principal</option>
             {principais.map(p => <option key={p.id} value={p.id}>{p.codigo ? `${p.codigo} · ` : ''}{p.nome}</option>)}
           </Seletor>
-          {temAnexos && <small className="muted">Este item já é um kit, então não pode ser anexado a outro.</small>}
+          {temAnexos && <small className="muted">Este item já tem outros dentro, então não pode ficar dentro de outro.</small>}
         </label>
         <label>Link (loja ou manual)<input type="url" maxLength={300} value={c.link} placeholder="https://" onChange={e => set('link', e.target.value)} /></label>
       </div>

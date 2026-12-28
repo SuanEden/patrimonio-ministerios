@@ -2,19 +2,31 @@ import { useState } from 'react'
 import { estoqueBaixo, moeda } from '../lib/formato'
 import type { Equipamento } from '../lib/tipos'
 import { recentes } from '../lib/efeitos'
+import { Icone } from '../lib/icones'
 import { SeloGarantia, SeloSituacao } from './Selos'
 
 type Coluna = 'nome' | 'codigo' | 'categoria' | 'local' | 'valor_centavos'
 const COLUNAS: [Coluna, string][] = [['nome', 'Item'], ['codigo', 'Etiqueta'], ['categoria', 'Categoria'], ['local', 'Local'], ['valor_centavos', 'Valor']]
 
 /** Estoque em tabela, com ordenação por coluna (computador). */
-export function Tabela({ itens, aoAbrir }: { itens: Equipamento[]; aoAbrir: (id: string) => void }) {
+export function Tabela({ itens, dentro, aberto, alternar, aoAbrir }: { itens: Equipamento[]; dentro: (id: string) => Equipamento[]; aberto: (id: string) => boolean; alternar: (id: string) => void; aoAbrir: (id: string) => void }) {
   const [ordem, setOrdem] = useState<{ por: Coluna; sobe: boolean }>({ por: 'nome', sobe: true })
   const ordenados = [...itens].sort((a, b) => {
     const x = a[ordem.por] ?? '', y = b[ordem.por] ?? ''
     const r = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pt-BR', { numeric: true })
     return ordem.sobe ? r : -r
   })
+  const linha = (e: Equipamento, filhos: number, ligado: boolean) => (
+    <tr key={e.id} className={[recentes.has(e.id) && 'novo', ligado && 'ligado'].filter(Boolean).join(' ') || undefined} onClick={() => aoAbrir(e.id)}>
+      <td><button onClick={ev => { ev.stopPropagation(); aoAbrir(e.id) }}>{e.nome}</button>{e.marca && <span className="muted">{e.marca}</span>}
+        {filhos > 0 && <button className="abre-dentro" aria-expanded={aberto(e.id)} onClick={ev => { ev.stopPropagation(); alternar(e.id) }}><Icone nome="abrir" tamanho={16} />{filhos === 1 ? '1 item dentro' : `${filhos} itens dentro`}</button>}</td>
+      <td>{e.codigo ?? `${e.quantidade} un.`}</td>
+      <td>{e.categoria ?? '—'}</td>
+      <td>{e.local ?? '—'}</td>
+      <td className="valor">{moeda(e.valor_centavos)}</td>
+      <td><span className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} />{estoqueBaixo(e) && <span className="selo selo-aviso">Estoque baixo</span>}</span></td>
+    </tr>
+  )
   return (
     <div className="card tabela-caixa">
       <table className="grade-itens">
@@ -26,16 +38,10 @@ export function Tabela({ itens, aoAbrir }: { itens: Equipamento[]; aoAbrir: (id:
           ))}
           <th>Situação</th>
         </tr></thead>
-        <tbody>{ordenados.map(e => (
-          <tr key={e.id} className={recentes.has(e.id) ? 'novo' : undefined} onClick={() => aoAbrir(e.id)}>
-            <td><button onClick={ev => { ev.stopPropagation(); aoAbrir(e.id) }}>{e.nome}</button>{e.marca && <span className="muted">{e.marca}</span>}</td>
-            <td>{e.codigo ?? `${e.quantidade} un.`}</td>
-            <td>{e.categoria ?? '—'}</td>
-            <td>{e.local ?? '—'}</td>
-            <td className="valor">{moeda(e.valor_centavos)}</td>
-            <td><span className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} />{estoqueBaixo(e) && <span className="selo selo-aviso">Estoque baixo</span>}</span></td>
-          </tr>
-        ))}</tbody>
+        <tbody>{ordenados.flatMap(e => {
+          const filhos = dentro(e.id)
+          return [linha(e, filhos.length, false), ...(aberto(e.id) ? filhos.map(f => linha(f, 0, true)) : [])]
+        })}</tbody>
       </table>
     </div>
   )

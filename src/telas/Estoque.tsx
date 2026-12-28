@@ -12,6 +12,7 @@ import { Marca } from './Marca'
 import { Deslizar } from './Deslizar'
 import { Tabela } from './Tabela'
 import { Detalhe } from './Detalhe'
+import { emArvore } from '../lib/ligados'
 import { Formulario } from './Formulario'
 import { SeloGarantia } from './Selos'
 import { Seletor } from './Seletor'
@@ -51,7 +52,19 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
     (filtro === 'todos' || (filtro === 'baixo' ? estoqueBaixo(e) : ['vencendo', 'vencida'].includes(estadoGarantia(e.garantia_ate).tipo))))
 
   const total = valorEmEstoque(lista)
-  const grupos = agrupar(lista, 'local')
+  const { raizes, dentro } = emArvore(lista, todos)
+  const naLista = new Set(lista.map(e => e.id))
+  // Valor de cada local conta também o que está dentro dos itens principais.
+  const grupos = agrupar(raizes, 'local').map(g => ({ ...g, valor: valorEmEstoque(g.itens.flatMap(e => [e, ...dentro(e.id).filter(x => naLista.has(x.id))])) }))
+  const [abertos, setAbertos] = useState<Set<string>>(new Set())
+  const [fechados, setFechados] = useState<Set<string>>(new Set())
+  // Na busca, abre sozinho o principal que tem dentro algo que combinou.
+  const estaAberto = (id: string) => abertos.has(id) || (!!q && !fechados.has(id) && dentro(id).some(x => naLista.has(x.id)))
+  const alternar = (id: string) => {
+    const abrir = !estaAberto(id)
+    const troca = (s: Set<string>, por: boolean) => { const n = new Set(s); if (por) n.add(id); else n.delete(id); return n }
+    setAbertos(s => troca(s, abrir)); setFechados(s => troca(s, !abrir))
+  }
   const porCategoria = agrupar(todos, 'categoria').filter(g => g.nome)
   const filtrando = !!(q || tipo || situacao || categoria || local || filtro !== 'todos')
 
@@ -94,11 +107,11 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
       <p className="muted" role="status">{lista.length} {lista.length === 1 ? 'item' : 'itens'}{lista.length > 0 && <span> · valor <span className="valor">{moeda(total)}</span></span>}</p>
       {todos.length === 0 && <div className="card"><p>Nenhum equipamento cadastrado ainda.</p>{ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>Cadastrar o primeiro</button>}</div>}
       {todos.length > 0 && lista.length === 0 && <div className="card"><p>Nada encontrado com esses filtros.</p></div>}
-      {computador ? lista.length > 0 && <Tabela itens={lista} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : grupos.map(g => (
+      {computador ? lista.length > 0 && <Tabela itens={raizes} dentro={dentro} aberto={estaAberto} alternar={alternar} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : grupos.map(g => (
         <section key={g.nome} className="grupo-local" aria-label={g.nome || 'Sem local'}>
           {(grupos.length > 1 || g.nome) && <h2><span>{g.nome || 'Sem local'}</span>{g.valor > 0 && <span className="valor">{moeda(g.valor)}</span>}</h2>}
-          <ul className="lista">{g.itens.map(e => (
-            <li key={e.id}>
+          <ul className="lista">{g.itens.map(e => { const filhos = dentro(e.id), ver = estaAberto(e.id); return (
+            <li key={e.id} className={filhos.length ? 'com-dentro' : undefined}>
               <Deslizar
                 direita={ctx.podeEditar ? { rotulo: 'Editar', fazer: () => setVista({ t: 'form', id: e.id }) } : undefined}
                 esquerda={ctx.podeEditar ? { rotulo: 'Movimentar', fazer: () => { setVista({ t: 'detalhe', id: e.id }); setTimeout(() => document.getElementById('h-mov')?.scrollIntoView({ behavior: 'smooth' }), 400) } } : undefined}>
@@ -106,7 +119,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
                   <span className="bolinha" style={{ ['--cat' as string]: corDe(e.categoria) }}><Icone nome={iconeDe(e.categoria, e.tipo)} tamanho={20} /></span>
                   <span className="linha-corpo">
                     <strong>{e.nome}</strong>
-                    <span className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}{e.marca ? ` · ${e.marca}` : ''}{e.anexado_a && nomes.get(e.anexado_a) ? ` · no kit ${nomes.get(e.anexado_a)!.nome}` : ''}</span>
+                    <span className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}{e.marca ? ` · ${e.marca}` : ''}{e.anexado_a && nomes.get(e.anexado_a) ? ` · dentro de ${nomes.get(e.anexado_a)!.nome}` : ''}</span>
                     <SeloGarantiaPerto e={e} />
                   </span>
                   <span className="linha-fim">
@@ -115,8 +128,17 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
                   </span>
                 </button>
               </Deslizar>
+              {filhos.length > 0 && <button className="abre-dentro" aria-expanded={ver} onClick={() => alternar(e.id)}>
+                <Icone nome="abrir" tamanho={18} />{filhos.length === 1 ? '1 item dentro' : `${filhos.length} itens dentro`}</button>}
+              {ver && filhos.length > 0 && <ul className="dentro" aria-label={`Dentro de ${e.nome}`}>{filhos.map(f => (
+                <li key={f.id}><button onClick={() => setVista({ t: 'detalhe', id: f.id })}>
+                  <Icone nome={iconeDe(f.categoria, f.tipo)} tamanho={18} />
+                  <span className="linha-corpo"><strong>{f.nome}</strong><span className="muted">{f.codigo ?? (f.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}</span></span>
+                  <span className="linha-fim"><Estado e={f} /></span>
+                </button></li>
+              ))}</ul>}
             </li>
-          ))}</ul>
+          ) })}</ul>
         </section>
       ))}
     </>

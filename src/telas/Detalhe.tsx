@@ -23,9 +23,19 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
   const [versao, setVersao] = useState(0)
   const [categoria, setCategoria] = useState<Documento['categoria']>('nota_fiscal')
   const anexos = ctx.equipamentos.filter(x => x.anexado_a === e.id)
+  // Itens soltos que podem passar a ficar dentro deste (cada um continua com o próprio cadastro).
+  const soltos = e.tipo === 'patrimonio' && !e.anexado_a ? ctx.equipamentos.filter(x => x.id !== e.id && !x.anexado_a && x.situacao !== 'baixado' && ctx.podeItem(x) && !ctx.equipamentos.some(y => y.anexado_a === x.id)) : []
   const emprestimo = ctx.emprestimos.find(x => x.equipamento_id === e.id)
   const quemTem = emprestimo?.membro_id ? ctx.membros.find(m => m.id === emprestimo.membro_id)?.nome : undefined
   const kit = e.anexado_a ? ctx.equipamentos.find(x => x.id === e.anexado_a) : undefined
+
+  async function ligar(id: string) {
+    setErro('')
+    const { data, error } = await cliente().from('equipamentos').update({ anexado_a: e.id, emprestavel: false }).eq('id', id).select('id')
+    if (error || !data?.length) return setErro('Não foi possível colocar esse item aqui.')
+    avisar('Item colocado dentro')
+    await ctx.recarregar()
+  }
 
   const carregarDocs = useCallback(async () => {
     try { setDocs(await carregarDocumentos(e.id)) } catch { setErro('Não foi possível carregar os documentos.') }
@@ -162,13 +172,18 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           {e.observacoes && <p>{e.observacoes}</p>}
         </section>
       )}
-      {(kit || anexos.length > 0) && (
+      {(kit || anexos.length > 0 || (podeMexer && soltos.length > 0)) && (
         <section className="card" aria-labelledby="h-kit">
-          <h2 id="h-kit">Kit</h2>
-          {kit && <p>Anexado a <button className="link" onClick={() => setVista({ t: 'detalhe', id: kit.id })}>{kit.codigo ? `${kit.codigo} · ` : ''}{kit.nome}</button></p>}
+          <h2 id="h-kit">{kit ? 'Onde fica' : 'Dentro deste item'}</h2>
+          {kit && <p>Dentro de <button className="link" onClick={() => setVista({ t: 'detalhe', id: kit.id })}>{kit.codigo ? `${kit.codigo} · ` : ''}{kit.nome}</button></p>}
           {anexos.length > 0 && <ul className="lista">{anexos.map(a => (
             <li key={a.id}><button className="linha" onClick={() => setVista({ t: 'detalhe', id: a.id })}>
               <span className="linha-corpo"><strong>{a.nome}</strong><span className="muted">{a.codigo ?? `${a.quantidade} un.`}</span></span></button></li>))}</ul>}
+          {podeMexer && soltos.length > 0 && <label>Colocar aqui um item que já existe
+            <Seletor value="" onChange={ev => { if (ev.target.value) void ligar(ev.target.value) }}>
+              <option value="">Escolher…</option>
+              {soltos.map(x => <option key={x.id} value={x.id}>{x.codigo ? `${x.codigo} · ` : ''}{x.nome}</option>)}
+            </Seletor></label>}
         </section>
       )}
 

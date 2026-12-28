@@ -2,7 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Cartões de Pessoas mais organizados e troca da sua própria senha',
+  'No Estoque, cabos e controles ficam dentro do equipamento principal',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
