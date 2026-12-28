@@ -2,7 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Avisos no celular: mostra o motivo quando o aparelho não consegue se registrar',
+  'Toque em Guardado ou Em uso no Estoque para trocar',
+  'Barra do topo e títulos corrigidos',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

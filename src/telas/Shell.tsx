@@ -6,7 +6,7 @@ import { podeSair, temDigitado } from '../lib/guarda'
 import { useInstalar } from '../lib/instalar'
 import { notarNovos } from '../lib/efeitos'
 import { Marca } from './Marca'
-import { alternarLetra, escolherCor, trocarTema } from '../lib/movimento'
+import { alternarLetra, escolherCor, trocarTema, useComputador } from '../lib/movimento'
 import type { Contexto, Vista } from '../lib/contexto'
 import { carregarEmprestimos, carregarEquipamentos, carregarMembros, carregarReservas } from '../lib/dados'
 import { lerEtiqueta } from '../lib/etiqueta'
@@ -78,6 +78,7 @@ function codigoDoLink(sigla: string): string | null {
 
 export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () => Promise<void> }) {
   const pastor = !!vinculos[0].pastor
+  const computador = useComputador()
   const [rota, setRota] = useState<Rota>(() => (pastor && !new URLSearchParams(window.location.search).size ? 'ministerios' : 'inicio'))
   const [vista, setVista] = useState<Vista>({ t: 'lista' })
   const [atualId, setAtualId] = useState(vinculos[0].ministerio.id)
@@ -236,7 +237,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           )
         })}
         <div className="rodape">
-          <button aria-current={rota === 'mais' ? 'page' : undefined} onClick={() => ir('mais')}><Icone nome="mais" tamanho={19} />Mais</button>
+          <button aria-current={rota === 'mais' ? 'page' : undefined} onClick={() => ir('mais')}><Icone nome="mais" tamanho={19} />Ajustes</button>
           <div className="usuario">
             <span className="avatar" aria-hidden="true">{inicial}</span>
             <span><strong>{eu?.nome ?? 'Você'}</strong><small>{cargo}</small></span>
@@ -283,8 +284,8 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         </Suspense>
         {rota === 'mais' && (
           <>
-            <h1>Mais</h1>
-            {PASTAS.filter(p => permitidas(p.rotas).some(id => !noBarra.includes(id))).map(p => (
+            <h1>{computador ? 'Ajustes' : 'Mais'}</h1>
+            {!computador && PASTAS.filter(p => permitidas(p.rotas).some(id => !noBarra.includes(id))).map(p => (
               <section key={p.titulo} aria-label={p.titulo}>
                 <h2 className="secao-titulo menu-grupo">{p.titulo}</h2>
                 <ul className="menu-blocos">{permitidas(p.rotas).filter(id => !noBarra.includes(id)).map(id => <li key={id}><button className="linha" onClick={() => ir(id)}>

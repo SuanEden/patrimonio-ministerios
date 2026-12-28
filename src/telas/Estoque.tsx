@@ -13,8 +13,9 @@ import { Deslizar } from './Deslizar'
 import { Tabela } from './Tabela'
 import { Detalhe } from './Detalhe'
 import { emArvore } from '../lib/ligados'
+import { alternarUso, podeAlternar } from '../lib/uso'
 import { Formulario } from './Formulario'
-import { SeloGarantia } from './Selos'
+import { SeloGarantia, SeloSituacao } from './Selos'
 import { Seletor } from './Seletor'
 
 export function Estoque({ ctx, vista, setVista }: { ctx: Contexto; vista: Vista; setVista: (v: Vista) => void }) {
@@ -59,6 +60,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
   const [abertos, setAbertos] = useState<Set<string>>(new Set())
   const [fechados, setFechados] = useState<Set<string>>(new Set())
   // Na busca, abre sozinho o principal que tem dentro algo que combinou.
+  const trocarUso = (e: Equipamento) => !ctx.offline && ctx.podeItem(e) && podeAlternar(e) ? () => void alternarUso(e, ctx.recarregar) : undefined
   const estaAberto = (id: string) => abertos.has(id) || (!!q && !fechados.has(id) && dentro(id).some(x => naLista.has(x.id)))
   const alternar = (id: string) => {
     const abrir = !estaAberto(id)
@@ -107,11 +109,11 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
       <p className="muted" role="status">{lista.length} {lista.length === 1 ? 'item' : 'itens'}{lista.length > 0 && <span> · valor <span className="valor">{moeda(total)}</span></span>}</p>
       {todos.length === 0 && <div className="card"><p>Nenhum equipamento cadastrado ainda.</p>{ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>Cadastrar o primeiro</button>}</div>}
       {todos.length > 0 && lista.length === 0 && <div className="card"><p>Nada encontrado com esses filtros.</p></div>}
-      {computador ? lista.length > 0 && <Tabela itens={raizes} dentro={dentro} aberto={estaAberto} alternar={alternar} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : grupos.map(g => (
+      {computador ? lista.length > 0 && <Tabela trocarUso={trocarUso} itens={raizes} dentro={dentro} aberto={estaAberto} alternar={alternar} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : grupos.map(g => (
         <section key={g.nome} className="grupo-local" aria-label={g.nome || 'Sem local'}>
           {(grupos.length > 1 || g.nome) && <h2><span>{g.nome || 'Sem local'}</span>{g.valor > 0 && <span className="valor">{moeda(g.valor)}</span>}</h2>}
           <ul className="lista">{g.itens.map(e => { const filhos = dentro(e.id), ver = estaAberto(e.id); return (
-            <li key={e.id} className={filhos.length ? 'com-dentro' : undefined}>
+            <li key={e.id} className={trocarUso(e) ? 'com-troca' : undefined}>
               <Deslizar
                 direita={ctx.podeEditar ? { rotulo: 'Editar', fazer: () => setVista({ t: 'form', id: e.id }) } : undefined}
                 esquerda={ctx.podeEditar ? { rotulo: 'Movimentar', fazer: () => { setVista({ t: 'detalhe', id: e.id }); setTimeout(() => document.getElementById('h-mov')?.scrollIntoView({ behavior: 'smooth' }), 400) } } : undefined}>
@@ -128,6 +130,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
                   </span>
                 </button>
               </Deslizar>
+              {trocarUso(e) && <button className="troca-uso troca-celular" aria-label={`${e.nome}: ${e.no_uso ? 'em uso, marcar como guardado' : 'guardado, marcar como em uso'}`} onClick={trocarUso(e)}><SeloSituacao e={e} /> ⇄</button>}
               {filhos.length > 0 && <button className="abre-dentro" aria-expanded={ver} onClick={() => alternar(e.id)}>
                 <Icone nome="abrir" tamanho={18} />{filhos.length === 1 ? '1 item dentro' : `${filhos.length} itens dentro`}</button>}
               {ver && filhos.length > 0 && <ul className="dentro" aria-label={`Dentro de ${e.nome}`}>{filhos.map(f => (

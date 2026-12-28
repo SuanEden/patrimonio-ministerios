@@ -139,7 +139,7 @@ html, .lateral, .conteudo, textarea { scrollbar-color: color-mix(in srgb, var(--
   .ficha { gap: 22px; }
   .ficha .foto { height: 100%; min-height: 220px; max-height: 320px; object-fit: cover; }
 }
-@media (min-width: 761px) { .conteudo > .topo { background: color-mix(in srgb, var(--bg) 45%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 0 0 18px 18px; box-shadow: none; } }
+@media (min-width: 761px) { .conteudo > .topo { background: var(--bg); margin-inline: -36px; padding-inline: 36px; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: 0 10px 18px -14px rgba(0, 0, 0, .45); } }
 .tambem-em { border: 0; padding: 0; margin: 0; min-width: 0; } .tambem-em legend { padding: 0 0 6px; font-weight: 600; } .tambem-em .chips { flex-wrap: wrap; }
 .campo-funcao { display: grid; gap: 6px; align-content: start; min-width: 0; }
 .campo-funcao > span { font-size: 14px; font-weight: 600; color: var(--muted); }
@@ -223,3 +223,8 @@ html, .lateral, .conteudo, textarea { scrollbar-color: color-mix(in srgb, var(--
 .grade-itens td .abre-dentro { display: flex; padding: 0; min-height: 32px; }
 .grade-itens tr.ligado td { background: var(--primary-soft); }
 .grade-itens tr.ligado td:first-child { padding-left: 28px; border-left: 3px solid var(--primary); }
+/* guardado / em uso com um toque */
+.troca-uso { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--muted); font: inherit; cursor: pointer; }
+.troca-celular { margin: 4px 0 0 56px; }
+.com-troca .linha-fim small { display: none; }
+@media (max-width: 760px) { .titulo-inicio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

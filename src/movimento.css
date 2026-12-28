@@ -54,7 +54,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .btn:active:not(:disabled) > .svg, .acao:active > .svg { animation: confere .22s var(--ease); }
   .barra button[aria-current='page'] .svg, .lateral button[aria-current='page'] .svg { animation: pulo .34s ease; }
-  .tela h1 { background: linear-gradient(105deg, var(--text-strong) 30%, var(--accent) 50%, var(--text-strong) 70%) 0 0 / 240% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; animation: luz .75s ease-out; }
+  .tela h1 { animation: chega .45s var(--ease) backwards; }
   .heroi::before { animation: orbita 22s linear infinite reverse; }
   .heroi::after { animation: orbita 14s linear infinite; }
   .tela > * { animation: chega .4s var(--ease) backwards; }

@@ -59,7 +59,7 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
   }
 
   const Tabela = ({ titulo, linhas }: { titulo: string; linhas: { nome: string; itens: number; valor: number }[] }) => (
-    <table className="tabela"><caption>{titulo}</caption><thead><tr><th>Nome</th><th>Itens</th><th>Valor</th></tr></thead>
+    <table className="tabela"><caption>{titulo}</caption><thead><tr><th>Nome</th><th>Unidades</th><th>Valor</th></tr></thead>
       <tbody>{linhas.map(l => <tr key={l.nome}><td>{l.nome}</td><td>{l.itens}</td><td className="valor">{moeda(l.valor)}</td></tr>)}</tbody></table>
   )
 
@@ -87,7 +87,7 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
       {aba === 'pessoas' && <Pessoas ctx={ctx} />}
       {aba === 'equipamentos' && <article className="resumo-relatorio">
         <h2>Resumo do patrimônio · {ctx.vinculo.ministerio.nome} · {dataBR(hoje())}</h2>
-        <p><strong>{ctx.equipamentos.length}</strong> itens cadastrados · valor total <strong className="valor">{moeda(total)}</strong></p>
+        <p><strong>{ctx.equipamentos.length}</strong> itens cadastrados ({porLocal.reduce((s, r) => s + r.itens, 0)} unidades) · valor total <strong className="valor">{moeda(total)}</strong></p>
         {ativos.length > 0 && <>
           <Anel fatias={porCategoria.map(r => ({ cor: corDe(r.nome), peso: r.itens }))} numero={String(ativos.length)} legenda="itens" />
           <h3>Valor por local</h3>

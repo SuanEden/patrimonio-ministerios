@@ -5,11 +5,11 @@ Antes de reformular telas, mostrar exemplos. Publicar só com autorização.
 ## A. Consertos
 - [x] Tirar o importador CSV de orçamento
 - [ ] Caixa não carrega (aguarda `conferir_banco.sql`)
-- [ ] Conteúdo sobreposto na barra do topo
-- [ ] Animação do título parada ("Estoque"); Início sem título
-- [ ] Tocar em Guardado/Em uso troca o estado, também na tabela
-- [ ] "Mais" sem repetir o menu (só aparência, avisos, valor, senha, instalar, sair)
-- [ ] Relatórios: "por local" soma unidades (30) e o total mostra itens (25)
+- [x] Conteúdo sobreposto na barra do topo
+- [x] Animação do título parada ("Estoque"); Início sem título
+- [x] Tocar em Guardado/Em uso troca o estado, também na tabela
+- [x] "Mais" sem repetir o menu (só aparência, avisos, valor, senha, instalar, sair)
+- [x] Relatórios: "por local" soma unidades (30) e o total mostra itens (25)
 
 ## B. Estoque único
 - Juntar Equipamentos e Estoque; subpastas mais bonitas
