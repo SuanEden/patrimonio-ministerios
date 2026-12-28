@@ -2,9 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Menu "Ministério" com Membros, Escalas e todos os ministérios no botão do canto',
-  'Orçamentos com gráfico, barra de compras e telas mais limpas',
-  'PDF do orçamento com capa e gráfico',
+  'Ministério virou uma pasta no menu, como Dinheiro',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
