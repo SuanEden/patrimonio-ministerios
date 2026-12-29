@@ -1,11 +1,12 @@
 import { MenuSecao, type OpcaoMenu } from './MenuSecao'
 
-export type AbaEstoque = 'estoque' | 'emprestimos' | 'agenda' | 'inventario' | 'etiquetas' | 'completar' | 'importar'
-export const ROTAS_ESTOQUE: AbaEstoque[] = ['estoque', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'completar', 'importar']
+export type AbaEstoque = 'estoque' | 'emprestimos' | 'agenda' | 'inventario' | 'etiquetas' | 'completar' | 'importar' | 'locais'
+export const ROTAS_ESTOQUE: AbaEstoque[] = ['estoque', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'completar', 'importar', 'locais']
 
 const ABAS: OpcaoMenu<AbaEstoque>[] = [
   { id: 'estoque', rotulo: 'Itens' },
   { id: 'emprestimos', rotulo: 'Reservas e empréstimos', tambem: 'agenda' },
+  { id: 'locais', rotulo: 'Locais' },
   { id: 'inventario', rotulo: 'Inventário' },
   { id: 'etiquetas', rotulo: 'Etiquetas QR' },
   { id: 'completar', rotulo: 'Completar' },

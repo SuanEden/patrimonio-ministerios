@@ -1,3 +1,4 @@
+import { useLocais } from '../lib/locais'
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { CATEGORIAS, falta, incompletos, mudancas, sugerirCategoria, type Falta, type Rascunho } from '../lib/completar'
@@ -25,7 +26,8 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
   const prontos = total - pendentes.length
   const feito = total ? Math.round((prontos / total) * 100) : 100
   const lista = filtro === 'tudo' ? pendentes : pendentes.filter(e => falta(e, filtro))
-  const locais = [...new Set(ctx.equipamentos.map(e => e.local).filter(Boolean) as string[])].sort()
+  const { locais: cadastrados } = useLocais(ctx.vinculo.ministerio.id)
+  const locais = [...new Set([...(cadastrados ?? []).map(l => l.nome), ...ctx.equipamentos.map(e => e.local).filter(Boolean) as string[]])].sort()
   const semLocal = pendentes.filter(e => falta(e, 'local'))
   const mexidos = Object.entries(rascunhos).filter(([, r]) => r.valor?.trim() || r.local?.trim() || r.categoria?.trim())
 

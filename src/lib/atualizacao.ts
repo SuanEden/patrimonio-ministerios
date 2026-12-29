@@ -2,7 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Início com o valor em destaque e a lista de atenção mais curta',
+  'Locais prontos para escolher, editáveis em Estoque → Locais',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

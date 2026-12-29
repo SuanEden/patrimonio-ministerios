@@ -1,3 +1,4 @@
+import { useLocais } from '../lib/locais'
 import { useState, type FormEvent, useEffect, useRef } from 'react'
 import { CATEGORIAS } from '../lib/completar'
 import type { Contexto, Vista } from '../lib/contexto'
@@ -38,6 +39,7 @@ function Sugestoes({ opcoes, atual, escolher }: { opcoes: string[]; atual: strin
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
 export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Extract<Vista, { t: 'form' }>; setVista: (v: Vista) => void }) {
+  const { locais } = useLocais(ctx.vinculo.ministerio.id)
   const editando = vista.id ? ctx.equipamentos.find(e => e.id === vista.id) : undefined
   const [c, setC] = useState<Campos>(() => iniciais(editando, vista.codigo ?? '', vista.anexarA ?? ''))
   const [foto, setFoto] = useState<{ blob: Blob; url: string } | null>(null)
@@ -190,8 +192,18 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
         )}
         <label>Categoria<input maxLength={60} value={c.categoria} placeholder="Áudio, Vídeo, Cabos…" onChange={e => set('categoria', e.target.value)} />
           <Sugestoes opcoes={usados('categoria', CATEGORIAS)} atual={c.categoria} escolher={v => set('categoria', v)} /></label>
-        <label>Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} />
-          <Sugestoes opcoes={usados('local', [])} atual={c.local} escolher={v => set('local', v)} /></label>
+        {locais ? (
+          <label>Local
+            <Seletor aria-label="Local" value={c.local} onChange={e => set('local', e.target.value)}>
+              <option value="">Sem local</option>
+              {[...new Set([...locais.map(l => l.nome), ...(c.local ? [c.local] : [])])].map(n => <option key={n} value={n}>{n}</option>)}
+            </Seletor>
+            <small className="muted">Para mudar a lista: Estoque → Locais.</small>
+          </label>
+        ) : (
+          <label>Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} />
+            <Sugestoes opcoes={usados('local', [])} atual={c.local} escolher={v => set('local', v)} /></label>
+        )}
         <label>Lugar exato (opcional)<input maxLength={80} value={c.ponto} placeholder="Armário A, prateleira 2…" onChange={e => set('ponto', e.target.value)} /></label>
         <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
       </div>

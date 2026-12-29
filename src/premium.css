@@ -468,3 +468,9 @@ label.soltar:focus-within { outline: 3px solid var(--primary); outline-offset: 2
 .painel .panorama .situacoes button.f-man b { color: var(--ouro); }
 .acoes-rapidas .acao .svg { box-sizing: content-box; padding: 9px; border-radius: 14px; background: color-mix(in srgb, var(--ouro) 20%, transparent); color: var(--ouro); }
 .atalho-completar i b { background: linear-gradient(90deg, #1f4e8c, var(--ouro)); }
+/* locais */
+.locais { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.locais li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0; }
+.locais .linha-corpo { flex: 1; display: grid; }
+.locais form { width: 100%; }
+.acoes-local { display: flex; gap: 6px; }

@@ -1,3 +1,4 @@
+import { Locais } from './Locais'
 import { MenuSecao } from './MenuSecao'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CARGO_GERAL, PAPEL } from '../lib/formato'
@@ -38,7 +39,7 @@ const Escalas = lazy(() => import('./Escalas').then(m => ({ default: m.Escalas }
 const Caixa = lazy(() => import('./Caixa').then(m => ({ default: m.Caixa })))
 const AgendaTela = lazy(() => import('./Reservas').then(m => ({ default: m.Agenda })))
 
-type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'completar' | 'ministerios' | 'escalas' | 'caixa' | 'mais'
+type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'completar' | 'ministerios' | 'escalas' | 'caixa' | 'locais' | 'mais'
 
 const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'inicio', rotulo: 'Início', barra: true },
@@ -56,6 +57,7 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'relatorios', rotulo: 'Relatórios', barra: false },
   { id: 'completar', rotulo: 'Completar cadastro', barra: false },
   { id: 'importar', rotulo: 'Importar planilha', barra: false },
+  { id: 'locais', rotulo: 'Locais', barra: false },
   { id: 'mais', rotulo: 'Mais', barra: true },
 ]
 
@@ -69,7 +71,7 @@ const PASTAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
   { titulo: 'Análises', icone: 'relatorios', rotas: ['relatorios'] },
 ]
 
-const ORDEM: Rota[] = ['ministerios', 'inicio', 'estoque', 'escanear', 'membros', 'escalas', 'caixa', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'importar', 'completar', 'mais']
+const ORDEM: Rota[] = ['ministerios', 'inicio', 'estoque', 'escanear', 'membros', 'escalas', 'caixa', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'importar', 'completar', 'locais', 'mais']
 const nivel = (r: Rota, v: Vista) => ORDEM.indexOf(r) * 10 + (r !== 'estoque' || v.t === 'lista' ? 0 : v.t === 'detalhe' ? 1 : 2)
 
 interface Pacote { equipamentos: Equipamento[]; membros: Membro[]; emprestimos: Emprestimo[]; reservas: Reserva[] }
@@ -281,6 +283,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} />}
         {rota === 'completar' && <Completar ctx={ctx} abrir={abrir} />}
         {rota === 'membros' && <Membros ctx={ctx} />}
+        {rota === 'locais' && <Locais ctx={ctx} />}
         <Suspense fallback={<p className="muted" role="status">Carregando…</p>}>
           {rota === 'ministerios' && pastor && <Ministerios vinculos={vinculos} meuNome={eu?.nome ?? 'Pastor'} aoMudar={aoMudar} abrir={id => { trocar(id); mostrar('inicio', { t: 'lista' }) }} />}
           {rota === 'etiquetas' && <Etiquetas ctx={ctx} />}
