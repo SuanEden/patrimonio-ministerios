@@ -2,7 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'O nome "pessoa" passou a ser "membro"',
+  'Cores novas: azul-marinho e dourado',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

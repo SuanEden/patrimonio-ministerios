@@ -307,7 +307,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
             <h2 className="secao-titulo menu-grupo">Aparência</h2>
             <div className="card"><div className="cores">
               <button className="chip" onClick={ev => trocarTema({ x: ev.clientX, y: ev.clientY })}>Claro / escuro</button>
-              <button className="chip" onClick={() => escolherCor('indigo')}>Índigo</button>
+              <button className="chip" onClick={() => escolherCor('indigo')}>Azul</button>
               <button className="chip" onClick={() => escolherCor('verde')}>Verde NEXO</button>
               <button className="chip" onClick={alternarLetra}>Letra grande</button>
             </div></div>

@@ -9,7 +9,7 @@ Siga o Padrão Mestre de Desenvolvimento SUAN 2.0 vigente (começar por AI-BOOT-
 - Migrações são só de avanço: nova mudança = novo arquivo em `supabase/migrations`. Não editar migração já aplicada.
 - Etiquetas: `SIGLA-NNNN`. Os links impressos do sistema 1.x (`?patrimonio=MID-XXXX`) precisam continuar funcionando
   (`src/lib/etiqueta.ts`).
-- Identidade Deep Indigo (`src/index.css`): tokens únicos, controles de 44 px, campos de 16 px, celular com barra
+- Identidade azul-marinho e dourado (escolhida em 29/12/2026) (`src/index.css`): tokens únicos, controles de 44 px, campos de 16 px, celular com barra
   inferior e computador com menu lateral (> 760 px).
 - Antes de reformular telas, mostrar exemplos visuais (seção 19.2 do Padrão Mestre).
 - Comandos: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Testes usam só dados fictícios.
