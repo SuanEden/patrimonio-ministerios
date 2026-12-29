@@ -21,7 +21,6 @@
 .filtros-linha { display: flex; gap: 8px; }
 .filtros-linha input { flex: 1; min-width: 0; }
 .filtros-linha .btn { flex: none; }
-.filtros-caixa { display: grid; gap: 8px; }
 .atalhos.chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .atalhos.chips .chip { flex: none; }
 
@@ -60,8 +59,5 @@
 /* cargos e ministérios */
 .voltar-ministerios { display: inline-block; min-height: 32px; }
 .icone-caixa.sigla { font-weight: 800; font-size: 14px; }
-.linha-com-acao { display: grid; gap: 4px; }
-.linha-com-acao .apagar { justify-self: end; border: 0; background: none; color: var(--muted); text-decoration: underline; min-height: 36px; cursor: pointer; }
 .itens-liberados { list-style: none; margin: 6px 0 0; display: grid; gap: 10px; }
 .itens-liberados li { display: grid; }
-.linha-com-acao .linha > .svg:last-child { rotate: -90deg; }

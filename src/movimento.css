@@ -28,14 +28,7 @@
 .barra .fab .svg { transition: transform .25s var(--mola); }
 .barra .fab:active .svg { transform: rotate(90deg); }
 
-.icone-cat { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; }
-.icone-cat { background: color-mix(in srgb, var(--cat) 20%, transparent); color: color-mix(in srgb, var(--cat) 60%, var(--text-strong)); }
-
 /* cartão principal com órbitas */
-.heroi { position: relative; overflow: hidden; isolation: isolate; }
-.heroi::before, .heroi::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .16); pointer-events: none; }
-.heroi::before { width: 210px; height: 210px; right: -60px; top: -80px; }
-.heroi::after { width: 130px; height: 130px; right: -20px; top: -40px; border-top-color: rgba(255, 255, 255, .75); }
 
 /* janelas: folha que sobe, com puxador */
 @media (max-width: 760px) {
@@ -55,8 +48,6 @@
   .btn:active:not(:disabled) > .svg, .acao:active > .svg { animation: confere .22s var(--ease); }
   .barra button[aria-current='page'] .svg, .lateral button[aria-current='page'] .svg { animation: pulo .34s ease; }
   .tela h1 { animation: chega .45s var(--ease) backwards; }
-  .heroi::before { animation: orbita 22s linear infinite reverse; }
-  .heroi::after { animation: orbita 14s linear infinite; }
   .tela > * { animation: chega .4s var(--ease) backwards; }
   .tela > :nth-child(2) { animation-delay: 50ms; } .tela > :nth-child(3) { animation-delay: 100ms; } .tela > :nth-child(n+4) { animation-delay: 150ms; }
 }
