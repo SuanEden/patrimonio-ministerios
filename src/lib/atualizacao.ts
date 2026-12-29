@@ -2,8 +2,9 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Estoque com a foto de cada item na lista',
-  'No celular, o botão Guardado fica dentro do cartão',
+  'Compra do orçamento vai para o estoque e para o caixa com um toque',
+  'Imprimir a etiqueta direto do item',
+  'Depois de ler o QR, aparecem as ações do item',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

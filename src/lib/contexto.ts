@@ -22,9 +22,14 @@ export interface Contexto {
   ehAdmin: boolean
   /** Só o líder (e pastor/coordenador geral): coloca pessoas e muda cargos. */
   ehLider: boolean
+  /** Abre a tela de etiquetas com este item já marcado. */
+  imprimirEtiqueta?: (id: string) => void
 }
+
+/** Item de orçamento que está sendo levado para o estoque. */
+export interface Compra { item: string; nome: string; valor_centavos: number; quantidade: number }
 
 export type Vista =
   | { t: 'lista'; categoria?: string; local?: string; situacao?: string }
-  | { t: 'detalhe'; id: string }
-  | { t: 'form'; id?: string; codigo?: string; anexarA?: string }
+  | { t: 'detalhe'; id: string; lido?: boolean }
+  | { t: 'form'; id?: string; codigo?: string; anexarA?: string; compra?: Compra }

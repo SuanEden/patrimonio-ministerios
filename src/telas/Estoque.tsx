@@ -22,7 +22,7 @@ import { Seletor } from './Seletor'
 export function Estoque({ ctx, vista, setVista }: { ctx: Contexto; vista: Vista; setVista: (v: Vista) => void }) {
   if (vista.t === 'detalhe') {
     const e = ctx.equipamentos.find(x => x.id === vista.id)
-    if (e) return <Detalhe ctx={ctx} e={e} setVista={setVista} />
+    if (e) return <Detalhe ctx={ctx} e={e} setVista={setVista} lido={vista.lido} />
     return <div className="card"><p>Equipamento não encontrado.</p><button className="btn btn-sec" onClick={() => setVista({ t: 'lista' })}>Voltar</button></div>
   }
   if (vista.t === 'form') return <Formulario ctx={ctx} vista={vista} setVista={setVista} />

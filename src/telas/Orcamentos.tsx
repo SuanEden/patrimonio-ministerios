@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import type { Contexto } from '../lib/contexto'
+import type { Contexto, Vista } from '../lib/contexto'
+import { LigarCompra } from './LigarCompra'
 import { carregarDocumentosOrcamento, cliente, enviarDocumento, excluirDocumento, urlAssinada } from '../lib/dados'
 import { CATEGORIA_DOC, centavosParaTexto, dataBR, lerValor, moeda, tamanhoLegivel } from '../lib/formato'
 import {
@@ -19,7 +20,7 @@ const COLUNAS_ITEM = 'id, orcamento_id, origem, equipamento_id, descricao, quant
 const COLUNAS_DETALHE = ', link_similar, observacao, motivo'
 const COLUNAS_ORC = 'id, nome, data_projeto, responsavel_id, status, observacoes'
 
-export function Orcamentos({ ctx }: { ctx: Contexto }) {
+export function Orcamentos({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => void }) {
   const [orcs, setOrcs] = useState<Orcamento[] | null>(null)
   const [itens, setItens] = useState<ItemOrcamento[]>([])
   const [aberto, setAberto] = useState<string | null>(null)
@@ -55,7 +56,7 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
   }
 
   const atual = orcs?.find(o => o.id === aberto)
-  if (atual) return <Detalhe ctx={ctx} o={atual} itens={itens.filter(i => i.orcamento_id === atual.id)} recarregar={carregar} voltar={() => setAberto(null)} />
+  if (atual) return <Detalhe ctx={ctx} abrir={abrir} o={atual} itens={itens.filter(i => i.orcamento_id === atual.id)} recarregar={carregar} voltar={() => setAberto(null)} />
   return (
     <>
       <h1>Orçamentos</h1>
@@ -96,7 +97,7 @@ export function Orcamentos({ ctx }: { ctx: Contexto }) {
   )
 }
 
-function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orcamento; itens: ItemOrcamento[]; recarregar: () => Promise<void>; voltar: () => void }) {
+function Detalhe({ ctx, abrir, o, itens, recarregar, voltar }: { abrir: (v: Vista) => void; ctx: Contexto; o: Orcamento; itens: ItemOrcamento[]; recarregar: () => Promise<void>; voltar: () => void }) {
   const [nome, setNome] = useState(o.nome)
   const [data, setData] = useState(o.data_projeto ?? '')
   const [status, setStatus] = useState(o.status)
@@ -109,6 +110,8 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
   const [docs, setDocs] = useState<Documento[]>([])
   const [novo, setNovo] = useState({ origem: 'compra' as ItemOrcamento['origem'], equipamento: '', descricao: '', qtd: '1', valor: '', prioridade: 'media' as ItemOrcamento['prioridade'], link: '', grupo: '', link_similar: '', observacao: '', motivo: '' })
   const [membroNovo, setMembroNovo] = useState('')
+  // Gasto já lançado de cada item. Fica vazio se o banco ainda não tem a coluna.
+  const [noCaixa, setNoCaixa] = useState<Map<string, string | null>>(new Map())
   const [funcaoNova, setFuncaoNova] = useState('')
   const t = totais(itens)
   const c = cliente
@@ -116,6 +119,12 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
   const pedacos = partes(itens, verPor)
   const fatias = pedacos.map((p, k) => ({ nome: p.nome, peso: p.valor, texto: moeda(p.valor), cor: CORES_PARTES[k % CORES_PARTES.length] }))
   const feito = t.total > 0 ? Math.round((t.pago / t.total) * 100) : 0
+
+  const carregarCaixa = useCallback(async () => {
+    const r = await cliente().from('orcamento_itens').select('id, caixa_id').eq('orcamento_id', o.id)
+    if (!r.error && Array.isArray(r.data)) setNoCaixa(new Map((r.data as { id: string; caixa_id: string | null }[]).map(x => [x.id, x.caixa_id ?? null])))
+  }, [o.id])
+  useEffect(() => { void carregarCaixa() }, [carregarCaixa, itens.length])
 
   const carregarExtras = useCallback(async () => {
     const [e, d] = await Promise.all([
@@ -253,6 +262,9 @@ function Detalhe({ ctx, o, itens, recarregar, voltar }: { ctx: Contexto; o: Orca
                 <button className="btn btn-sec" aria-label={`Editar ${i.descricao}`} aria-expanded={editando === i.id} onClick={() => setEditando(editando === i.id ? '' : i.id)}>Editar</button>
                 <button className="btn btn-sec" aria-label={`Remover ${i.descricao}`} onClick={() => void op(() => c().from('orcamento_itens').delete().eq('id', i.id))}>Remover</button>
               </div>}
+              {editar && i.comprado && i.origem !== 'estoque' && <LigarCompra ctx={ctx} i={i} noCaixa={noCaixa.get(i.id)}
+                aoEstocar={() => abrir({ t: 'form', compra: { item: i.id, nome: i.descricao, valor_centavos: i.valor_unit_centavos, quantidade: i.quantidade } })}
+                aoLancar={carregarCaixa} />}
               {editar && editando === i.id && <EditarItem i={i} fechar={() => setEditando('')} salvo={async () => { setEditando(''); avisar('Item salvo'); await recarregar() }} />}
             </li>))}</ul>
           </div>)}

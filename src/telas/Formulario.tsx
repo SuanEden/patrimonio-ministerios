@@ -41,7 +41,11 @@ const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Extract<Vista, { t: 'form' }>; setVista: (v: Vista) => void }) {
   const { locais } = useLocais(ctx.vinculo.ministerio.id)
   const editando = vista.id ? ctx.equipamentos.find(e => e.id === vista.id) : undefined
-  const [c, setC] = useState<Campos>(() => iniciais(editando, vista.codigo ?? '', vista.anexarA ?? ''))
+  const compra = vista.compra
+  const [c, setC] = useState<Campos>(() => {
+    const base = iniciais(editando, vista.codigo ?? '', vista.anexarA ?? '')
+    return compra ? { ...base, nome: compra.nome, valor: centavosParaTexto(compra.valor_centavos), quantidade: String(compra.quantidade), tipo: compra.quantidade > 1 ? 'consumivel' : 'patrimonio', data_compra: new Date().toLocaleDateString('en-CA') } : base
+  })
   const [foto, setFoto] = useState<{ blob: Blob; url: string } | null>(null)
   const [erro, setErro] = useState('')
   const [termoDoacao, setTermoDoacao] = useState<File | null>(null)
@@ -150,9 +154,12 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     if (c.origem === 'doado' && termoDoacao) {
       try { await enviarDocumento(m.id, id, termoDoacao, 'termo_doacao') } catch { termoFalhou = true }
     }
+    // Veio de um orçamento: marca lá que este item já está no estoque.
+    const ligou = compra && !editando ? await db.from('orcamento_itens').update({ equipamento_id: id }).eq('id', compra.item) : null
     await ctx.recarregar()
     setSalvando(false)
-    avisar(termoFalhou ? 'Item salvo. O termo não foi enviado: anexe em Documentos.' : 'Salvo')
+    if (ligou?.error) avisar('Item salvo, mas não consegui marcar no orçamento.')
+    else avisar(termoFalhou ? 'Item salvo. O termo não foi enviado: anexe em Documentos.' : 'Salvo')
     setTermoDoacao(null)
     marcarDigitado(false)
     if (!outro.current) return setVista({ t: 'detalhe', id })
@@ -168,6 +175,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
   return (
     <form className="card form-grande" onSubmit={salvar} onInvalidCapture={ev => { const d = (ev.target as HTMLElement).closest('details'); if (d) d.open = true }}>
       <h1>{editando ? 'Editar equipamento' : 'Novo equipamento'}</h1>
+      {compra && <p className="aviso-regra" role="status"><strong>Vindo do orçamento:</strong> {compra.quantidade}× {compra.nome}. Confira os dados e salve.{compra.quantidade > 1 && patrimonio ? ' Cada patrimônio tem a sua etiqueta: cadastre um por vez.' : ''}</p>}
       <div className="grade">
         <label>Tipo
           <Seletor value={patrimonio ? 'patrimonio' : 'consumivel'} disabled={!!editando || obrigatorio} onChange={e => set('tipo', e.target.value as Campos['tipo'])}>

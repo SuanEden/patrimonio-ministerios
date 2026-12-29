@@ -10,9 +10,9 @@ import { Etiqueta } from './Etiqueta'
 /** Folha A4 com 3 colunas e 10 linhas. */
 const POR_FOLHA = 30
 
-export function Etiquetas({ ctx }: { ctx: Contexto }) {
+export function Etiquetas({ ctx, inicial }: { ctx: Contexto; inicial?: string }) {
   const itens = useMemo(() => ctx.equipamentos.filter(e => e.codigo).sort((a, b) => a.codigo!.localeCompare(b.codigo!)), [ctx.equipamentos])
-  const [marcados, setMarcados] = useState<Set<string>>(new Set())
+  const [marcados, setMarcados] = useState<Set<string>>(() => new Set(inicial ? [inicial] : []))
   const [qr, setQr] = useState<Record<string, string>>({})
   const [unidade, setUnidade] = useState('')
   const [salva, setSalva] = useState('')

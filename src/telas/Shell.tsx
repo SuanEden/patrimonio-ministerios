@@ -138,6 +138,8 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
     return () => window.removeEventListener('online', voltou)
   }, [recarregar])
 
+  const [etiqueta, setEtiqueta] = useState<string | undefined>()
+
   const ctx: Contexto = useMemo(() => {
     const perm = offline ? [] : membros.find(m => m.id === atual.membroId)?.permissoes ?? []
     return {
@@ -162,7 +164,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const [leitor, setLeitor] = useState(false)
   const leitorAberto = useRef(false)
   useEffect(() => { leitorAberto.current = leitor }, [leitor])
-  const ir = useCallback((r: Rota) => r === 'escanear' ? setLeitor(true) : navegar(r, r === 'estoque' ? { t: 'lista' } : posicao.current.vista), [navegar])
+  const ir = useCallback((r: Rota) => { setEtiqueta(undefined); if (r === 'escanear') setLeitor(true); else navegar(r, r === 'estoque' ? { t: 'lista' } : posicao.current.vista) }, [navegar])
   const abrir = useCallback((v: Vista) => navegar('estoque', v), [navegar])
 
   // Histórico do navegador: o "voltar" do Android volta uma tela em vez de sair do app.
@@ -196,7 +198,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
 
   const abrirCodigo = useCallback((codigo: string) => {
     const e = equipamentos.find(x => x.codigo === codigo)
-    if (e) return abrir({ t: 'detalhe', id: e.id })
+    if (e) return abrir({ t: 'detalhe', id: e.id, lido: true })
     if (ctx.algumEquip) return abrir({ t: 'form', codigo })
     setRota('inicio')
     setAviso(`A etiqueta ${codigo} ainda não está cadastrada.`)
@@ -280,20 +282,20 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {!computador && ROTAS_MINISTERIO.includes(rota) && <MenuSecao nome="Menu do ministério" rota={rota} ir={ir}
           opcoes={permitidas(ROTAS_MINISTERIO).map(id => ({ id, rotulo: id === 'membros' ? 'Membros' : id === 'ministerios' ? 'Todos os ministérios' : rotulo(id) }))} />}
         {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} />}
-        {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} />}
+        {rota === 'estoque' && <Estoque ctx={{ ...ctx, imprimirEtiqueta: id => { setEtiqueta(id); navegar('etiquetas', { t: 'lista' }) } }} vista={vista} setVista={abrir} />}
         {rota === 'completar' && <Completar ctx={ctx} abrir={abrir} />}
         {rota === 'membros' && <Membros ctx={ctx} />}
         {rota === 'locais' && <Locais ctx={ctx} />}
         <Suspense fallback={<p className="muted" role="status">Carregando…</p>}>
           {rota === 'ministerios' && pastor && <Ministerios vinculos={vinculos} meuNome={eu?.nome ?? 'Pastor'} aoMudar={aoMudar} abrir={id => { trocar(id); mostrar('inicio', { t: 'lista' }) }} />}
-          {rota === 'etiquetas' && <Etiquetas ctx={ctx} />}
+          {rota === 'etiquetas' && <Etiquetas ctx={ctx} inicial={etiqueta} />}
           {rota === 'inventario' && !offline && <Inventarios ctx={ctx} />}
           {rota === 'agenda' && <AgendaTela ctx={ctx} abrir={abrir} />}
           {rota === 'emprestimos' && !offline && <Emprestimos ctx={ctx} />}
           {rota === 'relatorios' && <Relatorios ctx={ctx} />}
           {rota === 'escalas' && !offline && <Escalas ctx={ctx} />}
           {rota === 'caixa' && !offline && atual.papel !== 'leitor' && <Caixa key={atual.ministerio.id} ctx={ctx} />}
-          {rota === 'orcamentos' && !offline && <Orcamentos ctx={ctx} />}
+          {rota === 'orcamentos' && !offline && <Orcamentos ctx={ctx} abrir={abrir} />}
           {rota === 'importar' && !offline && <Importar ctx={ctx} />}
           {['inventario', 'emprestimos', 'orcamentos', 'importar', 'escalas', 'caixa'].includes(rota) && offline && <><h1>{titulo}</h1><div className="card"><p>Esta área precisa de conexão.</p></div></>}
         </Suspense>

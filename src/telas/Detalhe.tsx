@@ -15,7 +15,7 @@ import { Seletor } from './Seletor'
 import { onde } from '../lib/ligados'
 import { avisar, confirmar } from '../lib/interacao'
 
-export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void }) {
+export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void; lido?: boolean }) {
   const podeMexer = ctx.podeItem(e)
   const [foto, setFoto] = useState<string | null>(null)
   const [docs, setDocs] = useState<Documento[] | null>(null)
@@ -126,6 +126,15 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
   return (
     <>
       <button className="btn btn-sec" onClick={() => setVista({ t: 'lista' })}>← Estoque</button>
+      {lido && <section className="card lido no-print" aria-label="Etiqueta lida">
+        <p><strong>Etiqueta lida:</strong> {e.nome}. O que fazer?</p>
+        <div className="acoes">
+          {podeMexer && e.tipo === 'patrimonio' && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean' &&
+            <button className="btn" onClick={() => void marcarUso(!e.no_uso)}>{e.no_uso ? 'Guardar' : 'Marcar em uso'}</button>}
+          <button className="btn btn-sec" onClick={() => document.getElementById('h-mov')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>{e.situacao === 'em_uso' ? 'Devolver' : 'Emprestar'}</button>
+          {podeMexer && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>}
+        </div>
+      </section>}
       <div className="detalhe ficha">
         {foto
           ? <img className="foto" src={foto} alt={`Foto de ${e.nome}`} />
@@ -156,6 +165,7 @@ export function Detalhe({ ctx, e, setVista }: { ctx: Contexto; e: Equipamento; s
           {podeMexer && (
             <div className="acoes">
               <button className="btn" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>
+              {e.codigo && ctx.imprimirEtiqueta && <button className="btn btn-sec" onClick={() => ctx.imprimirEtiqueta!(e.id)}>Imprimir etiqueta</button>}
               {e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Cadastrar item vinculado</button>}
               {ctx.ehAdmin && <button className="btn btn-sec perigo" onClick={excluir}>Excluir</button>}
               {!e.foto_path && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', id: e.id })}>Adicionar foto</button>}
