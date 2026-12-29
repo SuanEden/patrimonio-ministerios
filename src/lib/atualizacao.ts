@@ -2,7 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Mais detalhes em dourado',
+  'Início com o valor em destaque e a lista de atenção mais curta',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

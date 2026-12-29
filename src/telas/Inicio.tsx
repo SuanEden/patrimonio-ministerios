@@ -18,6 +18,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
   const todos = ctx.equipamentos
   const faltando = incompletos(todos).length
   const [oculto, setOculto] = useState(valoresOcultos)
+  const [todosAlertas, setTodosAlertas] = useState(false)
   const pendentes = ctx.podeEditar ? faltaPatrimoniar(todos, ctx.limite) : []
   const pat = todos.filter(e => e.tipo === 'patrimonio')
   const conta = (s: string) => pat.filter(e => e.situacao === s).length
@@ -63,6 +64,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
   return (
     <>
       <h1 className="titulo-inicio">Início</h1>
+      {computador && <p className="hoje">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>}
       {computador && <div className="indicadores">
         {([['Itens cadastrados', todos.length, 'estoque'], ['Disponíveis', disponiveis, 'certo'], ['Emprestados', emUso, 'emprestimos'], ['Em manutenção', manutencao, 'inventario']] as const).map(([rotulo, n, icone]) => (
           <button key={rotulo} className="card" onClick={() => ir('estoque')}><span className="icone-caixa"><Icone nome={icone} /></span><span><strong>{n}</strong><span className="muted">{rotulo}</span></span></button>
@@ -110,13 +112,13 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         </details>}
         {alertas.length > 0 && <>
           <h2 className="secao-titulo">Precisa de atenção</h2>
-          <ul className="lista">{alertas.slice(0, computador ? 20 : 4).map(a => (
+          <ul className="lista">{alertas.slice(0, todosAlertas ? alertas.length : computador ? 5 : 4).map(a => (
             <li key={a.chave}><button className="linha" onClick={() => abrir({ t: 'detalhe', id: a.id })}>
               <span className="icone-caixa"><Icone nome={a.icone} /></span>
               <span className="linha-corpo"><strong>{a.nome}</strong><span className="muted">{a.texto}</span></span>
               <span className={`selo selo-${a.tom}`}>{a.selo}</span></button></li>
           ))}</ul>
-          {!computador && alertas.length > 4 && <button className="link" onClick={() => ir('estoque')}>Mais {alertas.length - 4} no Estoque</button>}
+          {alertas.length > (computador ? 5 : 4) && <button className="link" aria-expanded={todosAlertas} onClick={() => setTodosAlertas(x => !x)}>{todosAlertas ? 'Mostrar menos' : `Ver todos (${alertas.length})`}</button>}
         </>}
         {computador && alertas.length === 0 && <div className="card linha-vazia"><span className="icone-caixa"><Icone nome="certo" /></span><p className="muted">Tudo em dia: nada atrasado, vencendo ou em falta.</p></div>}
       </section>}

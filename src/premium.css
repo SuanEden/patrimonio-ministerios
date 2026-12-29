@@ -451,3 +451,20 @@ label.soltar:focus-within { outline: 3px solid var(--primary); outline-offset: 2
 .evento-data { border-bottom: 3px solid var(--ouro); }
 @media print { .resumo-relatorio .pdf-numeros > div { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .indicadores .icone-caixa { background: color-mix(in srgb, var(--ouro) 20%, transparent); color: var(--ouro); }
+/* início: valor em destaque e atalhos */
+.hoje { margin: 4px 0 8px; font-size: 14px; color: var(--muted); }
+.hoje::first-letter { text-transform: uppercase; }
+.painel .panorama { padding: 20px; border-radius: 24px; background: linear-gradient(130deg, #0f2038 0%, #1f4e8c 100%); border-bottom: 4px solid var(--ouro); box-shadow: 0 16px 32px -20px #0f2038; color: #fff; }
+.painel .panorama > p { color: var(--ouro); font-weight: 700; }
+.painel .panorama-valor > strong { color: #fff; }
+.painel .panorama-valor > strong > span { color: #c8d6ee; }
+.painel .panorama-valor .olho { background: rgba(255, 255, 255, .12); color: #fff; }
+.painel .panorama .situacoes button.f-ok { color: #fff; }
+.painel .panorama .situacoes .f-ok span { color: #c8d6ee; }
+.painel .panorama .situacoes button.f-ok b { color: #8ff0cf; }
+.painel .panorama .situacoes button.f-uso, .painel .panorama .situacoes button.f-man { background: rgba(255, 255, 255, .1); box-shadow: none; color: #fff; }
+.painel .panorama .situacoes button.f-uso span, .painel .panorama .situacoes button.f-man span { color: #c8d6ee; }
+.painel .panorama .situacoes button.f-uso b { color: #fff; }
+.painel .panorama .situacoes button.f-man b { color: var(--ouro); }
+.acoes-rapidas .acao .svg { box-sizing: content-box; padding: 9px; border-radius: 14px; background: color-mix(in srgb, var(--ouro) 20%, transparent); color: var(--ouro); }
+.atalho-completar i b { background: linear-gradient(90deg, #1f4e8c, var(--ouro)); }
