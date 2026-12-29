@@ -437,3 +437,17 @@ label.soltar:focus-within { outline: 3px solid var(--primary); outline-offset: 2
 @media print { .capa, .pdf-cabecalho { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .lateral button[aria-current='page'], .lateral .pasta-itens button[aria-current='page'] { box-shadow: inset 3px 0 0 var(--ouro) !important; border-left-color: var(--ouro); }
 .proxima-escala { background: linear-gradient(135deg, #0f2038, #1c3d6b); }
+/* mais dourado: só em enfeites, para o texto continuar legível */
+.tela h1::after { content: ''; display: block; width: 46px; height: 4px; margin-top: 6px; border-radius: 9px; background: var(--ouro); }
+.secao-titulo { border-left: 3px solid var(--ouro); padding-left: 8px; }
+.indicadores .card, .tres > .card, .orc-numeros > div, .resumo-relatorio .pdf-numeros > div, .faltas button, .ministerios .ministerio, .projeto { border-top: 3px solid var(--ouro); }
+.topo .btn:not(.btn-sec), .barra .fab { box-shadow: 0 0 0 2px var(--ouro); }
+.chip[aria-pressed='true'] { border-color: var(--ouro); box-shadow: inset 0 -3px 0 var(--ouro); }
+.menu-estoque > button .svg { color: var(--ouro); }
+.menu-estoque li button[aria-current='page'] { box-shadow: inset 3px 0 0 var(--ouro); }
+.progresso i { background: linear-gradient(90deg, #1f4e8c, var(--ouro)); }
+.lateral .marca { border-bottom-color: var(--ouro); }
+.org-cartao { border-left: 4px solid var(--ouro); }
+.evento-data { border-bottom: 3px solid var(--ouro); }
+@media print { .resumo-relatorio .pdf-numeros > div { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.indicadores .icone-caixa { background: color-mix(in srgb, var(--ouro) 20%, transparent); color: var(--ouro); }
