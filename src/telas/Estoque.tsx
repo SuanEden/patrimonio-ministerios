@@ -1,10 +1,11 @@
+import { useMiniaturas } from '../lib/miniaturas'
+import { Miniatura } from './Miniatura'
 import { useMemo, useState } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import type { Equipamento } from '../lib/tipos'
 import { combinaBusca, estadoGarantia, estoqueBaixo, moeda, rotuloSituacao, SITUACAO } from '../lib/formato'
 import { Icone } from '../lib/icones'
 import { useComputador } from '../lib/movimento'
-import { corDe } from '../lib/cores'
 import { agrupar, iconeDe } from '../lib/aparencia'
 import { valorDe, valorEmEstoque } from '../lib/totais'
 import { recentes } from '../lib/efeitos'
@@ -60,6 +61,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
   const [abertos, setAbertos] = useState<Set<string>>(new Set())
   const [fechados, setFechados] = useState<Set<string>>(new Set())
   // Na busca, abre sozinho o principal que tem dentro algo que combinou.
+  const fotos = useMiniaturas(computador ? [] : todos.map(e => e.foto_path))
   const trocarUso = (e: Equipamento) => !ctx.offline && ctx.podeItem(e) && podeAlternar(e) ? () => void alternarUso(e, ctx.recarregar) : undefined
   const estaAberto = (id: string) => abertos.has(id) || (!!q && !fechados.has(id) && dentro(id).some(x => naLista.has(x.id)))
   const alternar = (id: string) => {
@@ -114,13 +116,15 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
           {(grupos.length > 1 || g.nome) && <h2><span>{g.nome || 'Sem local'}</span>{g.valor > 0 && <span className="valor">{moeda(g.valor)}</span>}</h2>}
           <ul className="lista">{g.itens.map(e => { const filhos = dentro(e.id), ver = estaAberto(e.id); return (
             <li key={e.id} className={trocarUso(e) ? 'com-troca' : undefined}>
+              <div className="cartao-item">
               <Deslizar
                 direita={ctx.podeEditar ? { rotulo: 'Editar', fazer: () => setVista({ t: 'form', id: e.id }) } : undefined}
                 esquerda={ctx.podeEditar ? { rotulo: 'Movimentar', fazer: () => { setVista({ t: 'detalhe', id: e.id }); setTimeout(() => document.getElementById('h-mov')?.scrollIntoView({ behavior: 'smooth' }), 400) } } : undefined}>
                 <button className={recentes.has(e.id) ? 'linha item novo' : 'linha item'} onClick={() => setVista({ t: 'detalhe', id: e.id })}>
-                  <span className="bolinha" style={{ ['--cat' as string]: corDe(e.categoria) }}><Icone nome={iconeDe(e.categoria, e.tipo)} tamanho={20} /></span>
+                  <Miniatura e={e} url={fotos.get(e.foto_path ?? '')} />
                   <span className="linha-corpo">
                     <strong>{e.nome}</strong>
+                    {grupos.length < 2 && (e.local || e.ponto) && <span className="muted">{onde(e)}</span>}
                     <span className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}{e.marca ? ` · ${e.marca}` : ''}{e.anexado_a && nomes.get(e.anexado_a) ? ` · vinculado a ${nomes.get(e.anexado_a)!.nome}` : ''}</span>
                     <SeloGarantiaPerto e={e} />
                   </span>
@@ -131,6 +135,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
                 </button>
               </Deslizar>
               {trocarUso(e) && <button className="troca-uso troca-celular" aria-label={`${e.nome}: ${e.no_uso ? 'em uso, marcar como guardado' : 'guardado, marcar como em uso'}`} onClick={trocarUso(e)}><SeloSituacao e={e} /></button>}
+              </div>
               {filhos.length > 0 && <button className="abre-dentro" aria-expanded={ver} onClick={() => alternar(e.id)}>
                 <Icone nome="abrir" tamanho={18} />{filhos.length === 1 ? '1 vinculado' : `${filhos.length} vinculados`}</button>}
               {ver && filhos.length > 0 && <ul className="dentro" aria-label={`Vinculados a ${e.nome}`}>{filhos.map(f => (

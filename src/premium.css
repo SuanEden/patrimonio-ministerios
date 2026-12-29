@@ -474,3 +474,16 @@ label.soltar:focus-within { outline: 3px solid var(--primary); outline-offset: 2
 .locais .linha-corpo { flex: 1; display: grid; }
 .locais form { width: 100%; }
 .acoes-local { display: flex; gap: 6px; }
+/* estoque: foto na lista e botão dentro do cartão */
+.miniatura { overflow: hidden; border-radius: 14px; }
+.miniatura img { width: 100%; height: 100%; object-fit: cover; }
+.celula-item { display: flex; gap: 12px; align-items: center; }
+.celula-item > div { min-width: 0; }
+.celula-item > div > button { display: block; background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--text-strong); cursor: pointer; text-align: left; }
+.celula-item > div > .muted { font-size: 12px; }
+.celula-item > div > .abre-dentro { display: flex; min-height: 32px; font-weight: 700; }
+.cartao-item { position: relative; }
+.com-troca .cartao-item .linha.item { padding-bottom: 50px; }
+.cartao-item > .troca-celular { position: absolute; left: 67px; bottom: 9px; margin: 0; z-index: 1; }
+.ficha .numeros > div { border-top: 3px solid var(--ouro); }
+.ficha .numeros > div:first-child b { font-size: 22px; }

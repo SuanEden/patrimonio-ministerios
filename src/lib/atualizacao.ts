@@ -2,7 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Locais prontos para escolher, editáveis em Estoque → Locais',
+  'Estoque com a foto de cada item na lista',
+  'No celular, o botão Guardado fica dentro do cartão',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

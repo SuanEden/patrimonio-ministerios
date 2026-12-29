@@ -5,6 +5,8 @@ import { recentes } from '../lib/efeitos'
 import { onde } from '../lib/ligados'
 import { Icone } from '../lib/icones'
 import { SeloGarantia, SeloSituacao } from './Selos'
+import { useMiniaturas } from '../lib/miniaturas'
+import { Miniatura } from './Miniatura'
 
 type Coluna = 'nome' | 'codigo' | 'categoria' | 'local' | 'valor_centavos'
 const COLUNAS: [Coluna, string][] = [['nome', 'Item'], ['codigo', 'Etiqueta'], ['categoria', 'Categoria'], ['local', 'Local'], ['valor_centavos', 'Valor']]
@@ -17,10 +19,11 @@ export function Tabela({ itens, trocarUso, dentro, aberto, alternar, aoAbrir }: 
     const r = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pt-BR', { numeric: true })
     return ordem.sobe ? r : -r
   })
+  const fotos = useMiniaturas(itens.flatMap(e => [e, ...dentro(e.id)]).map(e => e.foto_path))
   const linha = (e: Equipamento, filhos: number, ligado: boolean) => (
     <tr key={e.id} className={[recentes.has(e.id) && 'novo', ligado && 'ligado'].filter(Boolean).join(' ') || undefined} onClick={() => aoAbrir(e.id)}>
-      <td><button onClick={ev => { ev.stopPropagation(); aoAbrir(e.id) }}>{e.nome}</button>{e.marca && <span className="muted">{e.marca}</span>}
-        {filhos > 0 && <button className="abre-dentro" aria-expanded={aberto(e.id)} onClick={ev => { ev.stopPropagation(); alternar(e.id) }}><Icone nome="abrir" tamanho={16} />{filhos === 1 ? '1 vinculado' : `${filhos} vinculados`}</button>}</td>
+      <td><div className="celula-item"><Miniatura e={e} url={fotos.get(e.foto_path ?? '')} /><div><button onClick={ev => { ev.stopPropagation(); aoAbrir(e.id) }}>{e.nome}</button>{e.marca && <span className="muted">{e.marca}</span>}
+        {filhos > 0 && <button className="abre-dentro" aria-expanded={aberto(e.id)} onClick={ev => { ev.stopPropagation(); alternar(e.id) }}><Icone nome="abrir" tamanho={16} />{filhos === 1 ? '1 vinculado' : `${filhos} vinculados`}</button>}</div></div></td>
       <td>{e.codigo ?? `${e.quantidade} un.`}</td>
       <td>{e.categoria ?? '—'}</td>
       <td>{e.local || e.ponto ? onde(e) : '—'}</td>
