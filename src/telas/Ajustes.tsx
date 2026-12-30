@@ -1,8 +1,34 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { avisosLigados, desligarAvisos, ligarAvisos, temAvisos, testarAviso } from '../lib/avisos'
 import { cliente } from '../lib/dados'
 import { lerValor, moeda } from '../lib/formato'
 import { avisar } from '../lib/interacao'
+import { alternarLetra, trocarTema } from '../lib/movimento'
+
+// Acompanha o tema e a letra mesmo quando mudam pelo botão do topo.
+const olharRaiz = (mudou: () => void) => {
+  const o = new MutationObserver(mudou)
+  o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema', 'data-letra'] })
+  return () => o.disconnect()
+}
+
+/** Tema e tamanho da letra, mostrando o que está ligado. */
+export function Aparencia() {
+  const escuro = useSyncExternalStore(olharRaiz, () => document.documentElement.dataset.tema === 'escuro')
+  const grande = useSyncExternalStore(olharRaiz, () => document.documentElement.dataset.letra === 'grande')
+  return (
+    <div className="card aparencia">
+      <div role="group" aria-label="Tema"><span>Tema</span>
+        <button className="chip" aria-pressed={!escuro} onClick={ev => { if (escuro) trocarTema({ x: ev.clientX, y: ev.clientY }) }}>Claro</button>
+        <button className="chip" aria-pressed={escuro} onClick={ev => { if (!escuro) trocarTema({ x: ev.clientX, y: ev.clientY }) }}>Escuro</button>
+      </div>
+      <div role="group" aria-label="Letra"><span>Letra</span>
+        <button className="chip" aria-pressed={!grande} onClick={() => { if (grande) alternarLetra() }}>Normal</button>
+        <button className="chip" aria-pressed={grande} onClick={() => { if (!grande) alternarLetra() }}>Grande</button>
+      </div>
+    </div>
+  )
+}
 
 export function AvisosCelular() {
   const [ligado, setLigado] = useState<boolean | null>(null)

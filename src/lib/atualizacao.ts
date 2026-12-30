@@ -2,8 +2,9 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Relatório aparece primeiro, com um botão Baixar no alto',
-  'Toque em uma categoria ou local para ver os itens no Estoque',
+  'Ajustes com o seu cartão no alto',
+  'Aparência mostra o que está ligado',
+  'Trocar senha abre só quando tocar',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

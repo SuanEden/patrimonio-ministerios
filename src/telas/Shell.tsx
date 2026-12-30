@@ -8,7 +8,7 @@ import { podeSair, temDigitado } from '../lib/guarda'
 import { useInstalar } from '../lib/instalar'
 import { notarNovos } from '../lib/efeitos'
 import { Marca } from './Marca'
-import { alternarLetra, escolherCor, trocarTema, useComputador } from '../lib/movimento'
+import { trocarTema, useComputador } from '../lib/movimento'
 import type { Contexto, Vista } from '../lib/contexto'
 import { carregarEmprestimos, carregarEquipamentos, carregarMembros, carregarReservas } from '../lib/dados'
 import { lerEtiqueta } from '../lib/etiqueta'
@@ -21,7 +21,7 @@ import { Membros } from './Membros'
 import { Seletor } from './Seletor'
 import { Senha } from './Senha'
 import { AbasEstoque, ROTAS_ESTOQUE, type AbaEstoque } from './AbasEstoque'
-import { AvisosCelular, ValorPatrimonio } from './Ajustes'
+import { Aparencia, AvisosCelular, ValorPatrimonio } from './Ajustes'
 import { supabase } from '../lib/supabase'
 import { LIMITE_PATRIMONIO } from '../lib/equipamentos'
 import { categoriaDoKit, podeEquipamento } from '../lib/permissoes'
@@ -105,6 +105,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
     if (v) { setLimite(v); salvarCopia('limite', v) }
   }, [])
   useEffect(() => { void carregarLimite() }, [carregarLimite])
+  const [verSenha, setVerSenha] = useState(false)
   const [pastas, setPastas] = useState<Record<string, boolean>>({})
   const [offlineDesde, setOfflineDesde] = useState<string | null>(null)
   const [erro, setErro] = useState('')
@@ -308,8 +309,13 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         </Suspense>
         {rota === 'mais' && (
           <>
+          <div className="ajustes">
             <h1>{computador ? 'Ajustes' : 'Mais'}</h1>
-            {!computador && PASTAS.filter(p => p.titulo !== 'Estoque' && permitidas(p.rotas).some(id => !noBarra.includes(id))).map(p => (
+            <section className="card perfil" aria-label="Seu perfil">
+              <span className="avatar" aria-hidden="true">{inicial}</span>
+              <div><strong>{eu?.nome ?? 'Você'}</strong><span>{cargo} · {atual.ministerio.nome}</span></div>
+            </section>
+            {!computador && PASTAS.filter(p => p.titulo !== 'Estoque' && p.titulo !== 'Ministério' && permitidas(p.rotas).some(id => !noBarra.includes(id))).map(p => (
               <section key={p.titulo} aria-label={p.titulo}>
                 <h2 className="secao-titulo menu-grupo">{p.titulo}</h2>
                 <ul className="menu-blocos">{permitidas(p.rotas).filter(id => !noBarra.includes(id)).map(id => <li key={id}><button className="linha" onClick={() => ir(id)}>
@@ -317,25 +323,22 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
               </section>
             ))}
             <h2 className="secao-titulo menu-grupo">Aparência</h2>
-            <div className="card"><div className="cores">
-              <button className="chip" onClick={ev => trocarTema({ x: ev.clientX, y: ev.clientY })}>Claro / escuro</button>
-              <button className="chip" onClick={() => escolherCor('indigo')}>Azul</button>
-              <button className="chip" onClick={() => escolherCor('verde')}>Verde NEXO</button>
-              <button className="chip" onClick={alternarLetra}>Letra grande</button>
-            </div></div>
+            <Aparencia />
             <h2 className="secao-titulo menu-grupo">Avisos no celular</h2>
             <AvisosCelular />
             {pastor && !offline && <>
               <h2 className="secao-titulo menu-grupo">Valor do patrimônio</h2>
               <ValorPatrimonio key={limite} limite={limite} aoSalvar={carregarLimite} />
             </>}
-            <h2 className="secao-titulo menu-grupo">Minha senha</h2>
-            <Senha />
+            <h2 className="secao-titulo menu-grupo">Minha conta</h2>
+            <button className="btn btn-sec" aria-expanded={verSenha} onClick={() => setVerSenha(v => !v)}>Trocar senha</button>
+            {verSenha && <Senha />}
             <ul className="lista">
               {instalar && <li><button className="linha" onClick={instalar}><span className="icone-caixa"><Icone nome="importar" /></span><strong>Instalar o app neste aparelho</strong></button></li>}
               <li><button className="linha" onClick={() => void sair()}><span className="icone-caixa"><Icone nome="sair" /></span><strong>Sair</strong></button></li>
               <li className="rodape-info">{offline ? 'Sem conexão: mostrando a cópia do aparelho' : 'Salvo na nuvem'} · versão {__VERSAO__}</li>
             </ul>
+          </div>
           </>
         )}
         </div>

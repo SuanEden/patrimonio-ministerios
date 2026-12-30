@@ -18,7 +18,6 @@ else tocarAbertura()
 localStorage.setItem('versao', __VERSAO__)
 if (import.meta.env.PROD) vigiarVersao()
 if (localStorage.getItem('valores') === 'ocultos') document.documentElement.dataset.valores = 'ocultos'
-if (localStorage.getItem('cor') === 'verde') document.documentElement.dataset.cor = 'verde'
 if (localStorage.getItem('tema') === 'escuro') document.documentElement.dataset.tema = 'escuro'
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

@@ -98,11 +98,6 @@ dialog::backdrop { background: rgba(12, 19, 28, .5); }
 :root[data-valores='ocultos'] .valor { filter: blur(8px); user-select: none; }
 .olho { background: none; border: 0; color: inherit; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 12px; }
 
-/* cor de destaque: verde-limão do NEXO */
-:root[data-cor='verde'] { --primary: #3f6b00; --primary-hover: #2f5000; --primary-soft: #eaf6d5; --accent: #5f9800; --focus: #5f9800; --heroi: linear-gradient(135deg, #1d2b0a 0%, #3f6b00 100%); }
-:root[data-cor='verde'][data-tema='escuro'] { --bg: #0e0e10; --surface: #151518; --border: #2c2c33; --sidebar: #151518; --primary: #a6ff00; --primary-hover: #94e600; --primary-soft: #232329; --accent: #a6ff00; --focus: #a6ff00; --heroi: #1b1b1f; }
-:root[data-cor='verde'][data-tema='escuro'] :is(.btn:not(.btn-sec, .btn-perigo), .avatar, .barra .fab) { color: #0e0e10; }
-:root[data-cor='verde'][data-tema='escuro'] .barra, :root[data-cor='verde'][data-tema='escuro'] .avisos p { background: #151518; }
 .cores { display: flex; gap: 10px; flex-wrap: wrap; }
 
 /* computador */

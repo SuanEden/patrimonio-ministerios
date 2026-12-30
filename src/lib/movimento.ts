@@ -45,12 +45,6 @@ export function alternarValores(): boolean {
   return ocultar
 }
 
-export function escolherCor(cor: 'indigo' | 'verde') {
-  if (cor === 'verde') document.documentElement.dataset.cor = 'verde'
-  else delete document.documentElement.dataset.cor
-  localStorage.setItem('cor', cor)
-}
-
 const COMPUTADOR = '(min-width: 761px)'
 const assinar = (avisar: () => void) => {
   const m = window.matchMedia(COMPUTADOR)
