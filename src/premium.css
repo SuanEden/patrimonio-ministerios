@@ -655,3 +655,13 @@ button.barra-toque { cursor: pointer; }
 .card.painel { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin-block: 12px; }
 .card.painel > * { width: 100%; margin: 0; }
 .card.painel > .acoes { display: flex; }
+/* 5.9: escolher itens por categoria */
+.vincular ul { max-height: none; overflow: visible; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.vincular-rolagem { display: grid; gap: 12px; max-height: min(420px, 55svh); overflow: auto; padding-right: 2px; }
+.vincular-grupo { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.vincular-grupo h3 { margin: 0; padding-left: 8px; border-left: 3px solid var(--ouro); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.vincular-grupo .link { min-height: 40px; }
+.vincular label { height: 100%; box-sizing: border-box; }
+.vincular .miniatura { width: 40px; height: 40px; flex: none; }
+.card.painel > .acoes { align-items: center; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 12px; }
+.card.painel > .acoes .btn { margin: 0; min-width: 120px; justify-content: center; }

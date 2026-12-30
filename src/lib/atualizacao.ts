@@ -2,8 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Empréstimos mais claros, em 3 passos',
-  'Libere itens para empréstimo na própria tela',
+  'Escolher itens ficou mais fácil: por categoria, com foto e Marcar todos',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
