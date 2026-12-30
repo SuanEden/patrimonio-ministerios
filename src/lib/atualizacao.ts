@@ -2,9 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Ajustes com o seu cartão no alto',
-  'Aparência mostra o que está ligado',
-  'Trocar senha abre só quando tocar',
+  'Cadastro de item em passos',
+  'Vincule itens que já existem na própria tela de cadastro',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

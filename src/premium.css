@@ -564,3 +564,23 @@ button.barra-toque { cursor: pointer; }
 .aparencia { display: grid; gap: 10px; }
 .aparencia > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .aparencia > div > span { min-width: 56px; font-weight: 700; }
+/* cadastro em passos */
+.passos .passo { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--border); border-radius: 18px; }
+.passos .passo > legend { display: flex; align-items: center; gap: 8px; padding: 0 6px; font-weight: 800; font-size: 16px; float: none; }
+.passos .passo > legend b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; border: 2px solid var(--ouro); font-size: 14px; }
+:root[data-tema='escuro'] .passos .passo > legend b { color: #0f2038; }
+.tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.tipos button { display: grid; gap: 4px; align-content: start; text-align: left; padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.tipos button[aria-pressed='true'] { border-color: var(--ouro); box-shadow: 0 0 0 2px var(--ouro); background: var(--primary-soft); }
+.tipos button:disabled { opacity: .45; cursor: default; }
+.tipos strong { font-size: 16px; }
+.tipos small { color: var(--muted); }
+.previa-foto { max-width: 220px; max-height: 180px; border-radius: 14px; object-fit: cover; }
+.vincular { display: grid; gap: 8px; }
+.vincular ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; max-height: 280px; overflow: auto; }
+.vincular label { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 14px; cursor: pointer; }
+.vincular label.marcada { border-color: var(--ouro); background: var(--primary-soft); }
+.vincular label > span { display: grid; min-width: 0; }
+.vincular small { color: var(--muted); }
+.vincular input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; flex: none; }
+.passos input[type='file']::file-selector-button { margin-right: 10px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--primary-soft); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
