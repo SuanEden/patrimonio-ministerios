@@ -79,7 +79,7 @@ export function Agenda({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => voi
   }
   return (
     <>
-      <h1>Agenda de reservas</h1>
+      <h2>Agenda de reservas</h2>
       {ctx.reservas.length === 0 && <div className="card"><p>Nenhuma reserva futura. Para reservar, abra um equipamento no Estoque.</p></div>}
       {[...porDia].map(([dia, rs]) => (
         <section key={dia} className="card"><h2>{dia}</h2>

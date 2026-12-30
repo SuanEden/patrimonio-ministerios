@@ -2,7 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'O app abre no último ministério que você usou',
+  'Empréstimos mais claros, em 3 passos',
+  'Libere itens para empréstimo na própria tela',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

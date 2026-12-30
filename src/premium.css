@@ -633,3 +633,25 @@ button.barra-toque { cursor: pointer; }
 .ministerios li { position: relative; }
 .ministerios .apagar { position: absolute; right: 12px; bottom: 4px; }
 .ministerios li:has(.apagar) .ministerio { padding-bottom: 38px; }
+/* 5.8: empréstimos */
+.como-funciona { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.como-funciona li { display: flex; gap: 10px; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.como-funciona b { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; border: 2px solid var(--ouro); color: var(--primary); }
+.como-funciona span { display: grid; font-size: 13px; color: var(--muted); }
+.como-funciona strong { font-size: 15px; color: var(--text); }
+.painel { border-top: 3px solid var(--ouro); }
+.lados { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.lados button { display: grid; gap: 2px; justify-items: start; padding: 12px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+.lados button[aria-pressed='true'] { border-color: var(--ouro); box-shadow: 0 0 0 1px var(--ouro); background: var(--primary-soft); }
+.lados b { font-size: 24px; }
+.lados span { font-size: 13px; color: var(--muted); }
+.pedidos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pedidos li { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.pedidos li.pendente { border-left: 4px solid var(--ouro); }
+.pedidos li > div:first-child { display: grid; gap: 4px; min-width: 0; justify-items: start; }
+.pedidos .acoes { margin: 0; }
+.como-funciona { margin-block: 12px; }
+.lados { margin-bottom: 10px; }
+.card.painel { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin-block: 12px; }
+.card.painel > * { width: 100%; margin: 0; }
+.card.painel > .acoes { display: flex; }

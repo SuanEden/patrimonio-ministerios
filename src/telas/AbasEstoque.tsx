@@ -21,10 +21,13 @@ export function AbasEstoque({ rota, ir, podeImportar, soFerramentas }: { rota: s
       <MenuSecao nome={soFerramentas ? 'Ferramentas do estoque' : 'Menu do estoque'} rota={rota} ir={ir} semEscolha={soFerramentas ? 'Ferramentas' : undefined}
         opcoes={ABAS.filter(a => (a.id !== 'importar' || podeImportar) && !(soFerramentas && (a.id === 'estoque' || a.id === 'emprestimos')))} />
       {(rota === 'emprestimos' || rota === 'agenda') && (
-        <div className="chips no-print" role="group" aria-label="Reservas ou empréstimos">
-          <button className="chip" aria-pressed={rota === 'emprestimos'} onClick={() => ir('emprestimos')}>Empréstimos (entre ministérios)</button>
-          <button className="chip" aria-pressed={rota === 'agenda'} onClick={() => ir('agenda')}>Reservas (marcar data)</button>
-        </div>
+        <>
+          <h1 className="no-print">Reservas e empréstimos</h1>
+          <div className="chips no-print" role="group" aria-label="Reservas ou empréstimos">
+            <button className="chip" aria-pressed={rota === 'emprestimos'} onClick={() => ir('emprestimos')}>Empréstimos entre ministérios</button>
+            <button className="chip" aria-pressed={rota === 'agenda'} onClick={() => ir('agenda')}>Reservas por data</button>
+          </div>
+        </>
       )}
     </>
   )
