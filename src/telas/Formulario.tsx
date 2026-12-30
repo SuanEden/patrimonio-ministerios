@@ -40,7 +40,10 @@ function Sugestoes({ opcoes, atual, escolher }: { opcoes: string[]; atual: strin
 
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
-export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Extract<Vista, { t: 'form' }>; setVista: (v: Vista) => void }) {
+export function Formulario({ ctx, vista, setVista, embutido, aoDescartar }: {
+  ctx: Contexto; vista: Extract<Vista, { t: 'form' }>; setVista: (v: Vista) => void
+  embutido?: boolean; aoDescartar?: () => void   // dentro da ficha do item: sem título, salvar só quando algo muda
+}) {
   const { locais } = useLocais(ctx.vinculo.ministerio.id)
   const editando = vista.id ? ctx.equipamentos.find(e => e.id === vista.id) : undefined
   const compra = vista.compra
@@ -52,7 +55,8 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
   const [erro, setErro] = useState('')
   const [termoDoacao, setTermoDoacao] = useState<File | null>(null)
   const [salvando, setSalvando] = useState(false)
-  const set = <K extends keyof Campos>(k: K, v: Campos[K]) => { marcarDigitado(true); setC(x => ({ ...x, [k]: v })) }
+  const [mudou, setMudou] = useState(false)
+  const set = <K extends keyof Campos>(k: K, v: Campos[K]) => { marcarDigitado(true); setMudou(true); setC(x => ({ ...x, [k]: v })) }
   useEffect(() => () => marcarDigitado(false), [])
   // Item novo a partir do limite é patrimônio. Quem já existe não é bloqueado, só aparece como pendente.
   const obrigatorio = !vista.id && exigePatrimonio(lerValor(c.valor), ctx.limite)
@@ -88,7 +92,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
       const blob = await comprimirFoto(arquivo)
       if (foto) URL.revokeObjectURL(foto.url)
       setFoto({ blob, url: URL.createObjectURL(blob) })
-      marcarDigitado(true)
+      marcarDigitado(true); setMudou(true)
     } catch (e) {
       setErro((e as Error).message)
     }
@@ -155,6 +159,8 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     if (c.origem === 'doado' && termoDoacao) {
       try { await enviarDocumento(m.id, id, termoDoacao, 'termo_doacao') } catch { termoFalhou = true }
     }
+    if (embutido && linha.local !== (editando?.local ?? null) && jaDentro.length)
+      await db.from('equipamentos').update({ local: linha.local, ponto: null }).in('id', jaDentro)
     // Liga (ou solta) os itens escolhidos no passo "Itens vinculados".
     let vinculoFalhou = false
     if (patrimonio && !c.anexado_a) {
@@ -172,7 +178,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
     else avisar(termoFalhou ? 'Item salvo. O termo não foi enviado: anexe em Documentos.' : 'Salvo')
     setTermoDoacao(null)
     setVinculados(new Set())
-    marcarDigitado(false)
+    marcarDigitado(false); setMudou(false)
     if (!outro.current) return setVista({ t: 'detalhe', id })
     // Próximo item: mantém tipo, categoria e local.
     const { data } = await cliente().rpc('proxima_etiqueta', { m: m.id })
@@ -189,42 +195,18 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
 
   return (
     <form className="form-grande passos abas-form" onSubmit={salvar} onInvalidCapture={ev => { const d = (ev.target as HTMLElement).closest('details'); if (d) d.open = true }}>
-      <h1>{editando ? 'Editar equipamento' : 'Novo equipamento'}</h1>
+      {!embutido && <h1>{editando ? 'Editar equipamento' : 'Novo equipamento'}</h1>}
       {compra && <p className="aviso-regra" role="status"><strong>Vindo do orçamento:</strong> {compra.quantidade}× {compra.nome}. Confira os dados e salve.{compra.quantidade > 1 && patrimonio ? ' Cada patrimônio tem a sua etiqueta: cadastre um por vez.' : ''}</p>}
 
-      <Recolher titulo="O que é?" icone="estoque" aberto={!editando}><div className="aba">
+      <Recolher titulo="Dados principais" icone="etiquetas" aberto><div className="aba">
+        {!editando && <>
         <div className="tipos" role="group" aria-label="Tipo">
           {tipos.map(([k, r, d]) => <button type="button" key={k} aria-pressed={tipoAtual === k} disabled={(!!editando || obrigatorio) && tipoAtual !== k} onClick={() => set('tipo', k)}>
             <strong>{r}</strong><small>{d}</small></button>)}
         </div>
-      </div></Recolher>
-
-      <Recolher titulo="Identificação" icone="etiquetas" aberto><div className="aba">
+        </>}
         <label>Nome<input data-nome autoFocus={!vista.id} required maxLength={160} value={c.nome} onChange={e => set('nome', e.target.value)} />
           {!editando && <Sugestoes opcoes={sugerirNomes(ctx.equipamentos.map(e => e.nome), c.nome)} atual={c.nome} escolher={v => set('nome', v)} />}</label>
-        <div className="grade">
-          {patrimonio && (
-            <label>Etiqueta
-              <input value={c.codigo} placeholder={`${ctx.vinculo.ministerio.sigla}-0001`} maxLength={11} onChange={e => set('codigo', e.target.value.toUpperCase())} />
-            </label>
-          )}
-          {!patrimonio && (
-            <>
-              <label>Quantidade em estoque<input inputMode="numeric" required value={c.quantidade} onChange={e => set('quantidade', e.target.value)} /></label>
-              <label>Avisar quando chegar a<input inputMode="numeric" placeholder="ex.: 2" value={c.quantidade_minima} onChange={e => set('quantidade_minima', e.target.value)} /></label>
-            </>
-          )}
-          <label>Categoria<input maxLength={60} value={c.categoria} placeholder="Áudio, Vídeo, Cabos…" onChange={e => set('categoria', e.target.value)} />
-            <Sugestoes opcoes={usados('categoria', CATEGORIAS)} atual={c.categoria} escolher={v => set('categoria', v)} /></label>
-        </div>
-        <label>{obrigatorio ? 'Foto (obrigatória)' : 'Foto'}
-          <input type="file" accept="image/*" onChange={e => void escolherFoto(e.target.files?.[0])} />
-          <small className="muted">A foto é reduzida automaticamente. {editando?.foto_path && !foto ? 'Escolher outra substitui a atual.' : ''}</small>
-        </label>
-        {foto && <img className="previa-foto" src={foto.url} alt="Prévia da foto escolhida" />}
-      </div></Recolher>
-
-      <Recolher titulo="Onde fica e quanto vale" icone="local"><div className="aba">
         <div className="grade">
           {locais ? (
             <label>Local
@@ -240,8 +222,49 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
           )}
           <label>Lugar exato (opcional)<input maxLength={80} value={c.ponto} placeholder="Armário A, prateleira 2…" onChange={e => set('ponto', e.target.value)} /></label>
           <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
+        <label>Estado de conservação
+          <Seletor value={c.conservacao} onChange={e => set('conservacao', e.target.value as Conservacao)}>
+            {Object.entries(CONSERVACAO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </Seletor>
+        </label>
+        </div>
+        <div className="grade">
+          {patrimonio && (
+            <label>Etiqueta
+              <input value={c.codigo} placeholder={`${ctx.vinculo.ministerio.sigla}-0001`} maxLength={11} onChange={e => set('codigo', e.target.value.toUpperCase())} />
+            </label>
+          )}
+          {!patrimonio && (
+            <>
+              <label>Quantidade em estoque<input inputMode="numeric" required value={c.quantidade} onChange={e => set('quantidade', e.target.value)} /></label>
+              <label>Avisar quando chegar a<input inputMode="numeric" placeholder="ex.: 2" value={c.quantidade_minima} onChange={e => set('quantidade_minima', e.target.value)} /></label>
+            </>
+          )}
+          <label>Categoria<input maxLength={60} value={c.categoria} placeholder="Áudio, Vídeo, Cabos…" onChange={e => set('categoria', e.target.value)} />
+            <Sugestoes opcoes={usados('categoria', CATEGORIAS)} atual={c.categoria} escolher={v => set('categoria', v)} /></label>
         </div>
         {obrigatorio && <p className="aviso-regra" role="status"><strong>A partir de {moeda(ctx.limite)} é patrimônio.</strong> Precisa de etiqueta e foto.</p>}
+        <label>{obrigatorio ? 'Foto (obrigatória)' : 'Foto'}
+          <input type="file" accept="image/*" onChange={e => void escolherFoto(e.target.files?.[0])} />
+          <small className="muted">A foto é reduzida automaticamente. {editando?.foto_path && !foto ? 'Escolher outra substitui a atual.' : ''}</small>
+        </label>
+        {foto && <img className="previa-foto" src={foto.url} alt="Prévia da foto escolhida" />}
+      </div></Recolher>
+
+      {!embutido && <Recolher titulo="Itens vinculados" icone="cabo"><div className="aba">
+        {patrimonio && !c.anexado_a && <>
+          <p className="muted">Marque o que anda junto com este item (cabo, controle, bolsa…). Os itens já precisam estar cadastrados.</p>
+          <Vincular opcoes={soltos} marcados={vinculados} mudar={v => { marcarDigitado(true); setVinculados(v) }} />
+        </>}
+        {!temAnexos && <label>Este item faz parte de outro?
+          <Seletor value={c.anexado_a} onChange={e => set('anexado_a', e.target.value)}>
+            <option value="">Não, é um item principal</option>
+            {principais.map(p => <option key={p.id} value={p.id}>{p.codigo ? `${p.codigo} · ` : ''}{p.nome}</option>)}
+          </Seletor>
+        </label>}
+      </div></Recolher>}
+
+      <Recolher titulo="Informações adicionais" icone="documento"><div className="aba">
         <div className="campo-origem">
           <span>Como chegou?</span>
           <div className="chips" role="group" aria-label="Como chegou">
@@ -253,34 +276,14 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
           <label>Termo de doação (PDF ou foto, até 5 MB)
             <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => {
               const a = e.target.files?.[0] ?? null, problema = a && validarDocumento(a)
-              setErro(problema || ''); setTermoDoacao(problema ? null : a)
+              setErro(problema || ''); setTermoDoacao(problema ? null : a); if (a && !problema) setMudou(true)
             }} /></label>
         </div>}
-      </div></Recolher>
 
-      <Recolher titulo="Itens vinculados" icone="cabo"><div className="aba">
-        {patrimonio && !c.anexado_a && <>
-          <p className="muted">Marque o que anda junto com este item (cabo, controle, bolsa…). Os itens já precisam estar cadastrados.</p>
-          <Vincular opcoes={soltos} marcados={vinculados} mudar={v => { marcarDigitado(true); setVinculados(v) }} />
-        </>}
-        {!temAnexos && <label>Este item faz parte de outro?
-          <Seletor value={c.anexado_a} onChange={e => set('anexado_a', e.target.value)}>
-            <option value="">Não, é um item principal</option>
-            {principais.map(p => <option key={p.id} value={p.id}>{p.codigo ? `${p.codigo} · ` : ''}{p.nome}</option>)}
-          </Seletor>
-        </label>}
-      </div></Recolher>
-
-      <Recolher titulo="Mais detalhes" icone="documento"><div className="aba">
       <div className="grade">
         <label>Marca<input maxLength={80} value={c.marca} onChange={e => set('marca', e.target.value)} /></label>
         <label>Modelo<input maxLength={80} value={c.modelo} onChange={e => set('modelo', e.target.value)} /></label>
         {patrimonio && <label>Número de série<input maxLength={80} value={c.numero_serie} onChange={e => set('numero_serie', e.target.value)} /></label>}
-        <label>Estado de conservação
-          <Seletor value={c.conservacao} onChange={e => set('conservacao', e.target.value as Conservacao)}>
-            {Object.entries(CONSERVACAO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </Seletor>
-        </label>
         <label>Data da compra<CampoData value={c.data_compra} onChange={e => set('data_compra', e.target.value)} /></label>
         <label>Garantia válida até<CampoData value={c.garantia_ate} onChange={e => set('garantia_ate', e.target.value)} /></label>
         {patrimonio && <label>Revisão periódica a cada (dias)<input inputMode="numeric" placeholder="ex.: 180" value={c.manutencao_cada_dias} onChange={e => set('manutencao_cada_dias', e.target.value)} /></label>}
@@ -294,13 +297,19 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
           <span>Pode ser emprestado a outros ministérios (eles veem só nome, etiqueta e categoria)</span></label>
       )}
       <label>Observações<textarea rows={3} maxLength={2000} value={c.observacoes} onChange={e => set('observacoes', e.target.value)} /></label>
+        {embutido && !temAnexos && <label>Este item faz parte de outro?
+          <Seletor value={c.anexado_a} onChange={e => set('anexado_a', e.target.value)}>
+            <option value="">Não, é um item principal</option>
+            {principais.map(p => <option key={p.id} value={p.id}>{p.codigo ? `${p.codigo} · ` : ''}{p.nome}</option>)}
+          </Seletor>
+        </label>}
       </div></Recolher>
       {erro && <p className="erro" role="alert">{erro}</p>}
-      <div className="acoes fixar-acoes">
-        <button className="btn" disabled={salvando || !c.nome.trim()} aria-busy={salvando} onClick={() => { outro.current = false }}>{!c.nome.trim() ? 'Falta preencher o nome' : salvando ? 'Salvando…' : 'Salvar'}</button>
+      {(!embutido || mudou) && <div className="acoes fixar-acoes">
+        <button className="btn" disabled={salvando || !c.nome.trim()} aria-busy={salvando} onClick={() => { outro.current = false }}>{!c.nome.trim() ? 'Falta preencher o nome' : salvando ? 'Salvando…' : embutido ? 'Salvar alterações' : 'Salvar'}</button>
         {!editando && <button className="btn btn-sec" disabled={salvando || !c.nome.trim()} onClick={() => { outro.current = true }}>Salvar e cadastrar outro</button>}
-        <button type="button" className="btn btn-sec" disabled={salvando} onClick={() => setVista(editando ? { t: 'detalhe', id: editando.id } : { t: 'lista' })}>Cancelar</button>
-      </div>
+        <button type="button" className="btn btn-sec" disabled={salvando} onClick={() => { if (embutido) { marcarDigitado(false); aoDescartar?.() } else setVista(editando ? { t: 'detalhe', id: editando.id } : { t: 'lista' }) }}>{embutido ? 'Descartar' : 'Cancelar'}</button>
+      </div>}
     </form>
   )
 }

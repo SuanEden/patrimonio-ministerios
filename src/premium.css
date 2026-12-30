@@ -675,7 +675,6 @@ button.barra-toque { cursor: pointer; }
 .abas-form .aba { display: grid; gap: 12px; padding-top: 14px; min-width: 0; }
 .abas-form .recolher > summary strong { font-size: 16px; }
 .abas-form .recolher[open] { border-top: 3px solid var(--ouro); }
-/* 5.12: trocar o local na ficha */
-.troca-local { display: flex; align-items: center; gap: 10px; margin-block: 8px; max-width: 420px; }
-.troca-local > span { font-size: 13px; font-weight: 700; color: var(--muted); }
-.troca-local > button { flex: 1; min-width: 0; min-height: 44px; }
+/* 5.13: campos na própria ficha */
+.tela:has(> .detalhe) > .ficha-campos { grid-column: 1 / -1; min-width: 0; }
+.ficha-campos .form-grande { max-width: none; margin: 0; }

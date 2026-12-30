@@ -13,18 +13,17 @@ import { corDe } from '../lib/cores'
 import { iconeDe } from '../lib/aparencia'
 import { Seletor } from './Seletor'
 import { onde } from '../lib/ligados'
-import { useLocais } from '../lib/locais'
+import { Formulario } from './Formulario'
 import { avisar, confirmar } from '../lib/interacao'
 
 export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void; lido?: boolean }) {
   const podeMexer = ctx.podeItem(e)
-  const { locais } = useLocais(ctx.vinculo.ministerio.id)
-  const trocaLocal = podeMexer && e.situacao !== 'baixado' && !!locais
   const [foto, setFoto] = useState<string | null>(null)
   const [docs, setDocs] = useState<Documento[] | null>(null)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [versao, setVersao] = useState(0)
+  const [rev, setRev] = useState(0)
   const [categoria, setCategoria] = useState<Documento['categoria']>('nota_fiscal')
   const anexos = ctx.equipamentos.filter(x => x.anexado_a === e.id)
   // Itens soltos que podem passar a ficar dentro deste (cada um continua com o próprio cadastro).
@@ -107,17 +106,6 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
   }
   const limpeza = estadoLimpeza(e)
 
-  async function mudarLocal(local: string) {
-    if (local === (e.local ?? '')) return
-    setErro('')
-    // O que está vinculado anda junto. O lugar exato antigo deixa de valer.
-    const ids = [e.id, ...anexos.filter(a => ctx.podeItem(a)).map(a => a.id)]
-    const { data, error } = await cliente().from('equipamentos').update({ local: local || null, ponto: null }).in('id', ids).select('id')
-    if (error || !data?.length) return setErro('Não foi possível trocar o local.')
-    await ctx.recarregar()
-    setVersao(v => v + 1)
-    avisar(ids.length > 1 ? 'Local trocado, junto com os itens vinculados' : 'Local trocado')
-  }
 
   async function marcarUso(no_uso: boolean) {
     if (no_uso === e.no_uso) return
@@ -147,7 +135,6 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
           {podeMexer && e.tipo === 'patrimonio' && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean' &&
             <button className="btn" onClick={() => void marcarUso(!e.no_uso)}>{e.no_uso ? 'Guardar' : 'Marcar em uso'}</button>}
           <button className="btn btn-sec" onClick={() => { const aba = document.getElementById('aba-mov') as HTMLDetailsElement | null; if (aba) aba.open = true; aba?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }}>{e.situacao === 'em_uso' ? 'Devolver' : 'Emprestar'}</button>
-          {podeMexer && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>}
         </div>
       </section>}
       <div className="detalhe ficha">
@@ -157,21 +144,14 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
         <div>
           <p className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}</p>
           <h1>{e.nome}</h1>
-          <p className="muted onde"><Icone nome="local" tamanho={15} />{[trocaLocal ? e.ponto : onde(e), e.categoria, e.conservacao !== 'nao_informado' ? CONSERVACAO[e.conservacao] : null].filter(Boolean).join(' · ') || 'Local do item'}</p>
-          {trocaLocal && <div className="troca-local">
-            <span>Local</span>
-            <Seletor aria-label="Trocar local" value={e.local ?? ''} onChange={ev => void mudarLocal(ev.target.value)}>
-              <option value="">Sem local</option>
-              {[...new Set([...locais!.map(l => l.nome), ...(e.local ? [e.local] : [])])].map(n => <option key={n} value={n}>{n}</option>)}
-            </Seletor>
-          </div>}
+          <p className="muted onde"><Icone nome="local" tamanho={15} />{[onde(e), e.categoria, e.conservacao !== 'nao_informado' ? CONSERVACAO[e.conservacao] : null].filter(Boolean).join(' · ')}</p>
           <p className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} /><SeloManutencao e={e} />{e.emprestavel && <span className="selo selo-info">Emprestável</span>}
             {e.tipo === 'consumivel' && <span className="selo selo-neutro">{e.quantidade} em estoque{e.quantidade_minima != null ? ` (mín. ${e.quantidade_minima})` : ''}</span>}</p>
-          <div className="numeros">
+          {!podeMexer && <div className="numeros">
             <div><small>{e.tipo === 'consumivel' ? 'Por unidade' : 'Valor'}</small><b className="valor">{moeda(e.valor_centavos)}</b></div>
             <div><small>Cadastrado</small><b>{e.criado_em ? new Date(e.criado_em).toLocaleDateString('pt-BR') : '—'}</b></div>
             {(e.manutencao_cada_dias || e.garantia_ate) && <div><small>{e.manutencao_cada_dias ? 'Revisão' : 'Garantia'}</small><b>{dataBR(e.manutencao_cada_dias ? estadoManutencao(e).proxima : e.garantia_ate)}</b></div>}
-          </div>
+          </div>}
           {emprestimo && (
             <p className={emAtraso(emprestimo.devolucao_prevista) ? 'erro' : 'com-quem'}>
               Com {quemTem ?? 'alguém'}{emprestimo.local_destino ? ` em ${emprestimo.local_destino}` : ''} desde {new Date(emprestimo.retirado_em).toLocaleDateString('pt-BR')}
@@ -186,15 +166,18 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
           )}
           {podeMexer && (
             <div className="acoes">
-              <button className="btn" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>
               {e.codigo && ctx.imprimirEtiqueta && <button className="btn btn-sec" onClick={() => ctx.imprimirEtiqueta!(e.id)}>Imprimir etiqueta</button>}
               {e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Cadastrar item vinculado</button>}
               {ctx.ehAdmin && <button className="btn btn-sec perigo" onClick={excluir}>Excluir</button>}
-              {!e.foto_path && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', id: e.id })}>Adicionar foto</button>}
             </div>
           )}
         </div>
       </div>
+
+      {podeMexer && <div className="ficha-campos">
+        {/* A chave muda quando o item muda por outro lado (retirada, limpeza…): os campos se renovam. */}
+        <Formulario key={JSON.stringify([e, anexos.map(a => a.id), rev])} ctx={ctx} vista={{ t: 'form', id: e.id }} setVista={setVista} embutido aoDescartar={() => setRev(v => v + 1)} />
+      </div>}
 
       <div className="colunas">
       <div>
@@ -225,7 +208,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
         </section>
         </Recolher>
       )}
-      {(linhas.some(([, v]) => v !== '—') || e.link || e.observacoes) && (
+      {!podeMexer && (linhas.some(([, v]) => v !== '—') || e.link || e.observacoes) && (
         <Recolher titulo="Informações" icone="documento">
         <section className="card" aria-label="Informações">
           {linhas.some(([, v]) => v !== '—') && <dl className="dados">{linhas.filter(([, v]) => v !== '—').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}

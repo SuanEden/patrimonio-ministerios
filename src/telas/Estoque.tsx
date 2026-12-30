@@ -118,7 +118,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
             <li key={e.id} className={trocarUso(e) ? 'com-troca' : undefined}>
               <div className="cartao-item">
               <Deslizar
-                direita={ctx.podeEditar ? { rotulo: 'Editar', fazer: () => setVista({ t: 'form', id: e.id }) } : undefined}
+                direita={ctx.podeEditar ? { rotulo: 'Editar', fazer: () => setVista({ t: 'detalhe', id: e.id }) } : undefined}
                 esquerda={ctx.podeEditar ? { rotulo: 'Movimentar', fazer: () => { setVista({ t: 'detalhe', id: e.id }); setTimeout(() => { const aba = document.getElementById('aba-mov') as HTMLDetailsElement | null; if (aba) aba.open = true; aba?.scrollIntoView({ behavior: 'smooth' }) }, 400) } } : undefined}>
                 <button className={recentes.has(e.id) ? 'linha item novo' : 'linha item'} onClick={() => setVista({ t: 'detalhe', id: e.id })}>
                   <Miniatura e={e} url={fotos.get(e.foto_path ?? '')} />

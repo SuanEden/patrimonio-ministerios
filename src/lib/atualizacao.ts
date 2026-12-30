@@ -2,7 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Troque o local direto na ficha do item',
+  'Edite o item direto na ficha, sem botão Editar',
+  'O resto fica em Informações adicionais',
   'O botão Gerar próxima saiu do cadastro',
 ]
 
