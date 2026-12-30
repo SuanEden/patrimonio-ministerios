@@ -5,7 +5,8 @@ import { CONSERVACAO, dataBR, estadoGarantia, estadoManutencao, moeda, SITUACAO,
 import { carregarMovimentacoesPeriodo, resumoPor } from '../lib/relatorios'
 import { Seletor } from './Seletor'
 import { Grafico } from './Anel'
-import { Capa, Assinaturas } from './Capa'
+import { Capa } from './Capa'
+import { BarrasFolha, Folha } from './Folha'
 import { Barras } from './Barras'
 import { Dinheiro, Pessoas } from './RelatorioExtra'
 import { coresDistintas } from '../lib/cores'
@@ -25,7 +26,8 @@ export function Relatorios({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) =>
   const total = porCategoria.reduce((s, r) => s + r.valor, 0)
   const ativos = ctx.equipamentos.filter(e => e.situacao !== 'baixado')
   const bons = ativos.filter(e => e.conservacao === 'novo' || e.conservacao === 'bom').length
-  const cuidado = ativos.filter(e => e.conservacao === 'regular' || e.conservacao === 'danificado').length
+  const pedemCuidado = ativos.filter(e => e.situacao === 'manutencao' || e.conservacao === 'regular' || e.conservacao === 'danificado')
+  const unidades = porCategoria.reduce((s, r) => s + r.itens, 0)
 
   function inventario() {
     baixarArquivo(`inventario-${sigla}-${hoje()}.csv`, paraCSV([
@@ -96,13 +98,13 @@ export function Relatorios({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) =>
       </div>
       {aba === 'dinheiro' && ctx.ehAdmin && <Dinheiro ctx={ctx} />}
       {aba === 'pessoas' && <Pessoas ctx={ctx} />}
-      {aba === 'equipamentos' && <article className="resumo-relatorio">
+      {aba === 'equipamentos' && <article className="resumo-relatorio no-print">
         <Capa titulo="Relatório do patrimônio" ministerio={ctx.vinculo.ministerio.nome} />
         <div className="pdf-numeros">
           <div><small>Itens</small><b>{ctx.equipamentos.length}</b><small>{porLocal.reduce((s, r) => s + r.itens, 0)} unidades</small></div>
           <div><small>Valor total</small><b className="valor">{moeda(total)}</b></div>
           <div><small>Bom estado</small><b>{bons}</b></div>
-          <div><small>Precisa de cuidado</small><b>{cuidado}</b></div>
+          <div><small>Precisa de cuidado</small><b>{pedemCuidado.length}</b></div>
         </div>
         {ativos.length > 0 && <>
           <h3>Itens por categoria</h3>
@@ -112,8 +114,30 @@ export function Relatorios({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) =>
         </>}
         <Tabela titulo="Por categoria" campo="categoria" linhas={porCategoria} />
         <Tabela titulo="Por local" campo="local" linhas={porLocal} />
-        <Assinaturas />
       </article>}
+      {aba === 'equipamentos' && <Folha sub={`Ministério ${ctx.vinculo.ministerio.nome}`} titulo="Relatório do patrimônio"
+        numeros={[['Valor total', moeda(total)], ['Itens', ctx.equipamentos.length, `${unidades} unidades`], ['Bom estado', bons], ['Precisa de cuidado', pedemCuidado.length]]}>
+        {pedemCuidado.length > 0 && <section>
+          <h2>Precisa de cuidado</h2>
+          <table>
+            <thead><tr><th>Item</th><th>Etiqueta</th><th>Local</th><th className="n">Situação</th></tr></thead>
+            <tbody>{pedemCuidado.map(e => <tr key={e.id}><td>{e.nome}</td><td>{e.codigo ?? '—'}</td><td>{e.local ?? '—'}</td>
+              <td className="n">{e.situacao === 'manutencao' ? <span className="tag media">Em manutenção</span> : <span className="tag alta">Conservação: {CONSERVACAO[e.conservacao].toLocaleLowerCase('pt-BR')}</span>}</td></tr>)}</tbody>
+          </table>
+        </section>}
+        <section>
+          <h2>Por categoria</h2>
+          <table>
+            <thead><tr><th>Categoria</th><th className="n">Unidades</th><th className="n">Valor</th></tr></thead>
+            <tbody>{porCategoria.map(l => <tr key={l.nome}><td>{l.nome}</td><td className="n">{l.itens}</td><td className="n">{moeda(l.valor)}</td></tr>)}
+              <tr className="soma"><th>Total</th><th className="n">{unidades}</th><th className="n">{moeda(total)}</th></tr></tbody>
+          </table>
+        </section>
+        {porLocal.length > 0 && <section>
+          <h2>Valor por local</h2>
+          <BarrasFolha linhas={porLocal.map(l => ({ nome: l.nome, peso: l.valor, texto: moeda(l.valor) }))} />
+        </section>}
+      </Folha>}
     </>
   )
 }

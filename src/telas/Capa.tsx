@@ -12,4 +12,4 @@ export function Capa({ titulo, ministerio }: { titulo: string; ministerio: strin
   )
 }
 
-export const Assinaturas = () => <div className="pdf-assinaturas so-papel"><span>Líder do ministério</span><span>Pastor</span></div>
+export const Assinaturas = ({ primeira = 'Líder do ministério' }: { primeira?: string }) => <div className="pdf-assinaturas so-papel"><span>{primeira}</span><span>Pastor</span></div>

@@ -1,7 +1,7 @@
 import { dataBR, moeda } from '../lib/formato'
 import { emGrupos, PRIORIDADE, STATUS_ORCAMENTO, subtotal, totais, type ItemOrcamento, type Orcamento } from '../lib/orcamento'
 import { Assinaturas } from './Capa'
-import { MarcaIgreja } from './MarcaIgreja'
+import { CabecalhoFolha, RodapeFolha } from './CabecalhoFolha'
 
 /** Folha do orçamento: só aparece na impressão / "Salvar como PDF". */
 export function PdfOrcamento({ o, itens, ministerio, responsavel, equipe, emCaixa, partes }: {
@@ -17,10 +17,7 @@ export function PdfOrcamento({ o, itens, ministerio, responsavel, equipe, emCaix
   const detalhe = (i: ItemOrcamento) => [i.motivo, i.observacao && `Obs.: ${i.observacao}`].filter(Boolean).join(' · ')
   return (
     <article className="so-impressao pdf-orc">
-      <header>
-        <div><MarcaIgreja /><small>Orçamento · Ministério {ministerio}</small><h1>{o.nome}</h1></div>
-        <div className="emitido"><small>Emitido em</small><b>{new Date().toLocaleDateString('pt-BR')}</b></div>
-      </header>
+      <CabecalhoFolha sub={`Orçamento · Ministério ${ministerio}`} titulo={o.nome} canto={['Emitido em', new Date().toLocaleDateString('pt-BR')]} />
       <dl className="meta">
         {o.data_projeto && <div><dt>Data do evento</dt><dd>{dataBR(o.data_projeto)}</dd></div>}
         <div><dt>Situação</dt><dd>{STATUS_ORCAMENTO[o.status]}</dd></div>
@@ -70,7 +67,7 @@ export function PdfOrcamento({ o, itens, ministerio, responsavel, equipe, emCaix
         {o.observacoes && <p>{o.observacoes}</p>}
       </section>}
       <Assinaturas />
-      <p className="rodape">Preços estimados, sem frete.</p>
+      <RodapeFolha nota="Preços estimados, sem frete" />
     </article>
   )
 }

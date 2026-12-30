@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { MarcaIgreja } from './MarcaIgreja'
+import { BarrasFolha, Folha } from './Folha'
 import { Seletor } from './Seletor'
-import { Barras } from './Barras'
 import { CARGO_GERAL } from '../lib/formato'
 import { cliente } from '../lib/dados'
 import { MINISTERIOS_PADRAO, semRepetir, siglaLivre } from '../lib/ministerios'
@@ -60,6 +59,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
   const nomes = vinculos.map(v => v.ministerio.nome)
   const siglas = vinculos.map(v => v.ministerio.sigla)
   const totalGeral = vinculos.reduce((s, v) => s + (somas?.get(v.ministerio.id)?.valor ?? 0), 0)
+  const totalCaixa = [...(caixas?.values() ?? [])].reduce((a, b) => a + b, 0)
   const itensGeral = resumo.reduce((s, r) => s + Number(r.itens), 0)
   const paradas = [...(somas?.values() ?? [])].reduce((s, x) => s + x.manutencao, 0)
   const maior = Math.max(1, ...vinculos.map(v => somas?.get(v.ministerio.id)?.valor ?? 0))
@@ -153,19 +153,28 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
         <button className="btn btn-sec">Dar o cargo</button>
       </form></details>}
       </div>
-      <article className="so-impressao">
-        <MarcaIgreja />
-        <div className="pdf-cabecalho"><span>Relatório geral dos ministérios</span><span>{new Date().toLocaleDateString('pt-BR')}</span></div>
-        <table>
-          <thead><tr><th>Ministério</th><th>Membros</th><th>Itens</th><th>Patrimônio</th><th>Em caixa</th><th>Projetos abertos</th></tr></thead>
-          <tbody>{vinculos.map(v => {
-            const r = resumo.find(x => x.id === v.ministerio.id)
-            return <tr key={v.ministerio.id}><td>{v.ministerio.nome}</td><td>{r?.pessoas ?? '—'}</td><td>{r?.itens ?? '—'}</td><td>{moeda(somas?.get(v.ministerio.id)?.valor ?? 0)}</td>
-              <td>{caixas ? moeda(caixas.get(v.ministerio.id) ?? 0) : '—'}</td><td>{projetos ? projetos.filter(x => x === v.ministerio.id).length : '—'}</td></tr>
-          })}</tbody>
-        </table>
-        {somas && totalGeral > 0 && <Barras linhas={vinculos.map(v => ({ id: v.ministerio.id, nome: v.ministerio.nome, peso: somas.get(v.ministerio.id)?.valor ?? 0, texto: moeda(somas.get(v.ministerio.id)?.valor ?? 0) }))} />}
-      </article>
+      <Folha sub="Todos os ministérios" titulo="Relatório geral" assina="Tesouraria"
+        numeros={[['Patrimônio total', moeda(totalGeral)], ['Itens', itensGeral], ['Em caixa', caixas ? moeda(totalCaixa) : '—'], ['Projetos abertos', projetos ? projetos.length : '—']]}>
+        <section>
+          <h2>Ministérios</h2>
+          <table>
+            <thead><tr><th>Ministério</th><th className="n">Membros</th><th className="n">Itens</th><th className="n">Projetos</th><th className="n">Em caixa</th><th className="n">Patrimônio</th></tr></thead>
+            <tbody>{vinculos.map(v => {
+              const r = resumo.find(x => x.id === v.ministerio.id)
+              return <tr key={v.ministerio.id}><td>{v.ministerio.nome}</td><td className="n">{r?.pessoas ?? '—'}</td><td className="n">{r?.itens ?? '—'}</td>
+                <td className="n">{projetos ? projetos.filter(x => x === v.ministerio.id).length : '—'}</td>
+                <td className="n">{caixas ? moeda(caixas.get(v.ministerio.id) ?? 0) : '—'}</td><td className="n">{moeda(somas?.get(v.ministerio.id)?.valor ?? 0)}</td></tr>
+            })}
+              {/* Membros fica sem total: a mesma pessoa pode estar em mais de um ministério. */}
+              <tr className="soma"><th>Total</th><th /><th className="n">{itensGeral}</th><th className="n">{projetos ? projetos.length : '—'}</th>
+                <th className="n">{caixas ? moeda(totalCaixa) : '—'}</th><th className="n">{moeda(totalGeral)}</th></tr></tbody>
+          </table>
+        </section>
+        {somas && <section>
+          <h2>Patrimônio por ministério</h2>
+          <BarrasFolha linhas={vinculos.map(v => ({ id: v.ministerio.id, nome: v.ministerio.nome, peso: somas.get(v.ministerio.id)?.valor ?? 0, texto: moeda(somas.get(v.ministerio.id)?.valor ?? 0) }))} />
+        </section>}
+      </Folha>
     </>
   )
 }
