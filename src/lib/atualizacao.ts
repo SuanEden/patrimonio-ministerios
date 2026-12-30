@@ -2,9 +2,9 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Compra do orçamento vai para o estoque e para o caixa com um toque',
-  'Imprimir a etiqueta direto do item',
-  'Depois de ler o QR, aparecem as ações do item',
+  'Menus iguais: no computador tudo em pastas',
+  'Leitor de QR mais organizado',
+  'Prévia da folha antes de imprimir as etiquetas',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

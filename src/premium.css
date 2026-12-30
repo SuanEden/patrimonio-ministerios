@@ -495,3 +495,12 @@ label.soltar:focus-within { outline: 3px solid var(--primary); outline-offset: 2
 .lido p { margin: 0 0 8px; }
 .lido .acoes { margin: 0; }
 .card .grupo-local > .lista { grid-template-columns: minmax(0, 1fr) !important; }
+/* tela 3: leitor e etiquetas */
+.visor .mira { --c: var(--ouro); }
+.visor.achou .mira { --c: #34d399; }
+.abrir-camera { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; width: 100%; min-height: 150px; border-radius: 22px; border: 2px dashed var(--ouro); }
+.ou { margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted, #64748b); }
+.previa-folha { display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; gap: 4px; max-width: 420px; aspect-ratio: 210 / 297; padding: 14px; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .5); }
+.previa-folha svg { display: block; width: 100%; height: auto; }
+.card.previa { display: block; width: 100%; max-width: none; grid-column: 1 / -1; }
+.previa-folha { width: 100%; }

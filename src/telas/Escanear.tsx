@@ -131,7 +131,8 @@ export function Escanear({ siglaPadrao, aoLer, continuo = false, titulo = true }
               <button className="btn btn-sec" onClick={() => setAtiva(false)}>Fechar câmera</button>
             </div>
           </>
-        ) : <button className="btn" onClick={() => { setAviso(''); setAtiva(true) }}>Abrir câmera</button>}
+        ) : <button className="btn abrir-camera" onClick={() => { setAviso(''); setAtiva(true) }}><Icone nome="camera" tamanho={34} />Abrir câmera</button>}
+        <p className="ou" aria-hidden="true">ou</p>
         <label className="btn btn-sec usar-foto"><Icone nome="imagem" tamanho={18} />Usar foto do QR
           <input className="so-leitor" type="file" accept="image/*" capture="environment" onChange={e => { void daFoto(e.target.files?.[0]); e.target.value = '' }} />
         </label>
