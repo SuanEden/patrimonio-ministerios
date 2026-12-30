@@ -45,6 +45,7 @@ export function Orcamentos({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) =>
   }, [m])
   useEffect(() => { void carregar() }, [carregar])
 
+  const [novo, setNovo] = useState(false)
   async function criar(ev: FormEvent) {
     ev.preventDefault()
     const { data: novo, error } = await cliente().from('orcamentos')
@@ -60,6 +61,17 @@ export function Orcamentos({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) =>
   return (
     <>
       <h1>Orçamentos</h1>
+      {ctx.podeOrcar && !novo && <button className="btn novo-orcamento" onClick={() => setNovo(true)}>+ Novo orçamento</button>}
+      {ctx.podeOrcar && novo && (
+        <form className="card form-grande" onSubmit={criar}>
+          <h2>Novo orçamento</h2>
+          <div className="grade">
+            <label>Projeto ou evento<input autoFocus required minLength={2} maxLength={120} placeholder="Cantata de Natal" value={nome} onChange={e => setNome(e.target.value)} /></label>
+            <label>Data do evento (opcional)<CampoData value={data} onChange={e => setData(e.target.value)} /></label>
+          </div>
+          <div className="acoes"><button className="btn">Criar</button><button type="button" className="btn btn-sec" onClick={() => setNovo(false)}>Cancelar</button></div>
+        </form>
+      )}
       {erro && <p className="erro" role="alert">{erro}</p>}
       {orcs && orcs.length > 0 && (() => {
         const abertos = orcs.filter(o => o.status === 'rascunho' || o.status === 'aprovado')
@@ -83,16 +95,6 @@ export function Orcamentos({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) =>
           <small>{feito}% comprado</small>
         </button></li>
       })}</ul>
-      {ctx.podeOrcar && (
-        <form className="card form-grande" onSubmit={criar}>
-          <h2>Novo orçamento</h2>
-          <div className="grade">
-            <label>Projeto ou evento<input required minLength={2} maxLength={120} placeholder="Cantata de Natal" value={nome} onChange={e => setNome(e.target.value)} /></label>
-            <label>Data do evento (opcional)<CampoData value={data} onChange={e => setData(e.target.value)} /></label>
-          </div>
-          <div className="acoes"><button className="btn">Criar</button></div>
-        </form>
-      )}
     </>
   )
 }

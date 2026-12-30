@@ -527,3 +527,20 @@ dialog.ficha-membro::backdrop { background: rgba(8, 18, 30, .6); backdrop-filter
 .org-arvore .org-cartao .iniciais { width: 52px; height: 52px; font-size: 17px; }
 .org-arvore .org-cartao strong { font-size: 16px; }
 .org-arvore section + section::before, .org-arvore section + section li::before, .org-arvore section + section.varios li::after { background: var(--ouro); opacity: 1; }
+/* tela 5: saldo em azul-marinho e orçamentos */
+.panorama.saldo-caixa { padding: 20px; border-radius: 24px; border: 1px solid var(--ouro); background: linear-gradient(140deg, #0f2038, #1f4e8c); color: #fff; }
+.panorama.saldo-caixa p, .panorama.saldo-caixa strong, .panorama.saldo-caixa strong span { color: #fff; }
+.panorama.saldo-caixa p { opacity: .8; }
+.saldo-caixa .caixa-mes { margin-top: 12px; }
+.saldo-caixa .caixa-mes > div { background: rgba(255, 255, 255, .1); box-shadow: none; border-top: 2px solid var(--ouro); }
+.saldo-caixa .caixa-mes small { color: #cfdcf0; }
+.saldo-caixa .caixa-mais { color: #7ee0b0; }
+.saldo-caixa .caixa-menos { color: #f2c978; }
+.falta-comprar { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-left: 4px solid var(--warning); border-radius: 18px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.falta-comprar.da { border-left-color: var(--success); }
+.falta-comprar span { display: grid; }
+.falta-comprar small { color: var(--muted); }
+.falta-comprar b { font-size: 20px; }
+.falta-comprar em { font-style: normal; font-weight: 700; color: var(--warning); text-align: right; }
+.falta-comprar.da em { color: var(--success); }
+.novo-orcamento { justify-self: start; align-self: flex-start; }

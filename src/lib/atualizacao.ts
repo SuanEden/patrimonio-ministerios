@@ -2,9 +2,9 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Membros em cartões curtos: toque para abrir a ficha',
-  'A ficha mostra as próximas escalas e os itens com o membro',
-  'Organograma maior, com linhas douradas',
+  'Caixa com o saldo em destaque',
+  'O Caixa mostra quanto falta comprar nos orçamentos',
+  'Novo orçamento em um botão no alto',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

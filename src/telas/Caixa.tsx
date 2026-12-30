@@ -1,3 +1,4 @@
+import { totais as totais_orc, type ItemOrcamento } from '../lib/orcamento'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { CATEGORIAS_GASTO, comSinal, entrou, gastosPorCategoria, nomeMes, porDia, resumoWhatsApp, totais, type Lancamento } from '../lib/caixa'
 import type { Contexto } from '../lib/contexto'
@@ -18,7 +19,7 @@ interface Saldo { ministerio_id: string; nome: string; saldo: number }
 const hoje = () => new Date().toLocaleDateString('en-CA')
 const sinal = (v: number) => `${v < 0 ? '−' : '+'} ${moeda(Math.abs(v))}`
 
-export function Caixa({ ctx }: { ctx: Contexto }) {
+export function Caixa({ ctx, verOrcamentos }: { ctx: Contexto; verOrcamentos: () => void }) {
   const m = ctx.vinculo.ministerio
   const [lista, setLista] = useState<Lancamento[] | null>(null)
   const [saldos, setSaldos] = useState<Saldo[]>([])
@@ -36,6 +37,23 @@ export function Caixa({ ctx }: { ctx: Contexto }) {
     setErro(''); setLista(l.data as Lancamento[]); setSaldos((s.data as Saldo[]).map(x => ({ ...x, saldo: Number(x.saldo) })))
   }, [m.id])
   useEffect(() => { void carregar() }, [carregar])
+
+  // Quanto ainda falta comprar nos orçamentos abertos deste ministério.
+  const [aComprar, setAComprar] = useState<{ valor: number; projetos: number } | null>(null)
+  useEffect(() => {
+    let vivo = true
+    void (async () => {
+      const [o, i] = await Promise.all([
+        cliente().from('orcamentos').select('id, status').eq('ministerio_id', m.id),
+        cliente().from('orcamento_itens').select('orcamento_id, origem, comprado, quantidade, valor_unit_centavos').eq('ministerio_id', m.id),
+      ])
+      if (!vivo || !Array.isArray(o.data) || !Array.isArray(i.data)) return
+      const abertos = new Set((o.data as { id: string; status: string }[]).filter(x => x.status === 'rascunho' || x.status === 'aprovado').map(x => x.id))
+      const itens = (i.data as ItemOrcamento[]).filter(x => abertos.has(x.orcamento_id))
+      setAComprar({ valor: totais_orc(itens).faltaComprar, projetos: new Set(itens.filter(x => !x.comprado && x.origem !== 'estoque').map(x => x.orcamento_id)).size })
+    })().catch(() => undefined)
+    return () => { vivo = false }
+  }, [m.id])
 
   const ir = (t: Tela) => { setTela(t); window.scrollTo(0, 0) }
   const voltar = <button className="btn btn-sec" onClick={() => ir({ t: 'lista' })}>← Caixa</button>
@@ -61,14 +79,18 @@ export function Caixa({ ctx }: { ctx: Contexto }) {
     <>
       <h1>Caixa</h1>
       {erro && <p className="erro" role="alert">{erro}</p>}
-      <section className="panorama" aria-label="Saldo">
+      <section className="panorama saldo-caixa" aria-label="Saldo">
         <p>Em caixa · {m.nome}</p>
         <div className="panorama-valor"><strong className="valor">{inteiro}<span>,{centavos}</span></strong></div>
+        <div className="caixa-mes">
+          <div><small>Entrou no mês</small><b className="caixa-mais">+ {moeda(t.entrou)}</b></div>
+          <div><small>Saiu no mês</small><b className="caixa-menos">− {moeda(t.saiu)}</b></div>
+        </div>
       </section>
-      <div className="caixa-mes">
-        <div><small>Entrou no mês</small><b className="caixa-mais">+ {moeda(t.entrou)}</b></div>
-        <div><small>Saiu no mês</small><b className="caixa-menos">− {moeda(t.saiu)}</b></div>
-      </div>
+      {aComprar && aComprar.valor > 0 && <button className={saldo >= aComprar.valor ? 'falta-comprar da' : 'falta-comprar'} onClick={verOrcamentos}>
+        <span><small>Falta comprar em {aComprar.projetos === 1 ? '1 orçamento' : `${aComprar.projetos} orçamentos`}</small><b className="valor">{moeda(aComprar.valor)}</b></span>
+        <em>{saldo >= aComprar.valor ? 'O saldo dá' : `Faltam ${moeda(aComprar.valor - saldo)}`} ›</em>
+      </button>}
       <div className="caixa-botoes">
         <button className="btn" onClick={() => ir({ t: 'novo', tipo: 'entrada' })}>Entrada</button>
         <button className="btn" onClick={() => ir({ t: 'novo', tipo: 'gasto' })}>Gasto</button>

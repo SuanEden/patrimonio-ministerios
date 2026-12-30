@@ -301,7 +301,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           {rota === 'emprestimos' && !offline && <Emprestimos ctx={ctx} />}
           {rota === 'relatorios' && <Relatorios ctx={ctx} />}
           {rota === 'escalas' && !offline && <Escalas ctx={ctx} />}
-          {rota === 'caixa' && !offline && atual.papel !== 'leitor' && <Caixa key={atual.ministerio.id} ctx={ctx} />}
+          {rota === 'caixa' && !offline && atual.papel !== 'leitor' && <Caixa key={atual.ministerio.id} ctx={ctx} verOrcamentos={() => ir('orcamentos')} />}
           {rota === 'orcamentos' && !offline && <Orcamentos ctx={ctx} abrir={abrir} />}
           {rota === 'importar' && !offline && <Importar ctx={ctx} />}
           {['inventario', 'emprestimos', 'orcamentos', 'importar', 'escalas', 'caixa'].includes(rota) && offline && <><h1>{titulo}</h1><div className="card"><p>Esta área precisa de conexão.</p></div></>}
