@@ -2,9 +2,9 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Menus iguais: no computador tudo em pastas',
-  'Leitor de QR mais organizado',
-  'Prévia da folha antes de imprimir as etiquetas',
+  'Membros em cartões curtos: toque para abrir a ficha',
+  'A ficha mostra as próximas escalas e os itens com o membro',
+  'Organograma maior, com linhas douradas',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

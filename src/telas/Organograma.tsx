@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { iniciais } from '../lib/comQuem'
 import { corDe } from '../lib/cores'
 import { cliente } from '../lib/dados'
@@ -6,7 +6,7 @@ import { niveis, type Pessoa } from '../lib/organograma'
 import type { Membro } from '../lib/tipos'
 
 /** Organograma que se arrasta e aproxima. Toque numa pessoa para ver quem trabalha com ela. */
-export function Organograma({ membros }: { membros: Membro[] }) {
+export function Organograma({ membros, extra }: { membros: Membro[]; extra?: (membroId: string) => ReactNode }) {
   const [pastores, setPastores] = useState<string[]>([])
   const [zoom, setZoom] = useState(1)
   const [escolhida, setEscolhida] = useState<string | null>(null)
@@ -61,6 +61,7 @@ export function Organograma({ membros }: { membros: Membro[] }) {
         <h2>{pessoa.nome}</h2>
         <p className="muted">{[pessoa.cargo, pessoa.funcao].filter(Boolean).join(' · ')}</p>
         {pessoa.telefone && <a className="btn btn-sec" href={`tel:${pessoa.telefone.replace(/[^\d+]/g, '')}`}>Ligar · {pessoa.telefone}</a>}
+        {extra && membros.some(m => m.id === pessoa.id) && extra(pessoa.id)}
         {colegas.length > 0 && <>
           <h3 className="secao-titulo">{pessoa.nome.split(' ')[0]} trabalha com</h3>
           <div className="org-colegas">{colegas.map(c => <button key={c.id} onClick={() => setEscolhida(c.id)}>

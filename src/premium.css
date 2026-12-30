@@ -504,3 +504,26 @@ label.soltar:focus-within { outline: 3px solid var(--primary); outline-offset: 2
 .previa-folha svg { display: block; width: 100%; height: auto; }
 .card.previa { display: block; width: 100%; max-width: none; grid-column: 1 / -1; }
 .previa-folha { width: 100%; }
+/* tela 4: membros em cartões curtos, ficha em janela e organograma maior */
+.membros-curtos .membro.pessoa { padding: 0; }
+.membros-curtos button.pessoa-topo { width: 100%; height: 100%; padding: 14px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.membros-curtos .linha-corpo { display: grid; gap: 3px; min-width: 0; justify-items: start; }
+.membros-curtos .membro:hover { border-color: var(--ouro); }
+dialog.ficha-membro { width: min(520px, calc(100vw - 20px)); max-height: calc(100svh - 24px); padding: 0; border: 1px solid var(--border); border-top: 3px solid var(--ouro); border-radius: 24px; background: var(--surface); color: var(--text); box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .6); }
+dialog.ficha-membro::backdrop { background: rgba(8, 18, 30, .6); backdrop-filter: blur(4px); }
+.ficha-corpo { display: grid; gap: 14px; padding: 18px; }
+.ficha-topo { display: flex; gap: 12px; align-items: center; }
+.ficha-topo > div { flex: 1; min-width: 0; }
+.ficha-topo h2 { margin: 0 0 4px; }
+.ficha-corpo .card { border: 1px solid var(--border); box-shadow: none; margin: 0; }
+.vida-membro { display: grid; gap: 10px; text-align: left; width: 100%; }
+.vida-membro ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.vida-membro li { display: grid; padding: 8px 12px; border: 1px solid var(--border); border-radius: 14px; }
+.vida-membro li:has(button) { padding: 0; }
+.vida-membro li button { display: grid; text-align: left; min-height: 44px; padding: 8px 12px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.vida-membro p { margin: 4px 0 0; }
+.org-arvore { padding-block: 34px; }
+.org-arvore .org-cartao { width: 290px; min-height: 92px; padding: 16px; border-top: 3px solid var(--ouro); }
+.org-arvore .org-cartao .iniciais { width: 52px; height: 52px; font-size: 17px; }
+.org-arvore .org-cartao strong { font-size: 16px; }
+.org-arvore section + section::before, .org-arvore section + section li::before, .org-arvore section + section.varios li::after { background: var(--ouro); opacity: 1; }
