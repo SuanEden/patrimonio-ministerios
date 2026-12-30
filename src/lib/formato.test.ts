@@ -94,6 +94,11 @@ describe('estoque e arquivos', () => {
 })
 
 describe('manutenção programada', () => {
+  it('dado prazo de 1 mês, quando faltam mais de 7 dias, então ainda está em dia', () => {
+    const e = { manutencao_cada_dias: 30, data_compra: null }
+    expect(estadoManutencao({ ...e, ultima_manutencao: '2026-12-20' }, new Date(2026, 11, 30)).tipo).toBe('ok')
+    expect(estadoManutencao({ ...e, ultima_manutencao: '2026-12-07' }, new Date(2026, 11, 30)).tipo).toBe('vencendo')
+  })
   const hoje = new Date(2026, 11, 21)
   it('dado revisão a cada 180 dias, quando calcula, então soma à última manutenção e avisa', () => {
     expect(estadoManutencao({ manutencao_cada_dias: 180, ultima_manutencao: '2026-06-28', data_compra: null }, hoje)).toEqual({ tipo: 'vencendo', dias: 4, proxima: '2026-12-25' })

@@ -14,6 +14,7 @@ import { avisar } from '../lib/interacao'
 import { CampoData } from './Data'
 import { Vincular } from './Vincular'
 import { Recolher } from './Recolher'
+import { Prazos } from './Prazos'
 
 type Campos = {
   tipo: 'patrimonio' | 'consumivel'; codigo: string; nome: string; categoria: string; marca: string; modelo: string
@@ -121,7 +122,7 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar, aba, i
     const limpeza = c.limpeza_cada_dias.trim() === '' ? null : Number(c.limpeza_cada_dias)
     if (limpeza !== null && (!Number.isInteger(limpeza) || limpeza < 1 || limpeza > 3650)) return setErro('Intervalo de limpeza inválido (1 a 3650 dias).')
     const rev = c.manutencao_cada_dias.trim() === '' ? null : Number(c.manutencao_cada_dias)
-    if (rev !== null && (!Number.isInteger(rev) || rev < 1 || rev > 3650)) return setErro('Intervalo de revisão inválido (1 a 3650 dias).')
+    if (rev !== null && (!Number.isInteger(rev) || rev < 1 || rev > 3650)) return setErro('Intervalo de manutenção inválido (1 a 3650 dias).')
     if (c.link && !/^https?:\/\/\S+$/i.test(c.link)) return setErro('O link precisa começar com http:// ou https://.')
 
     if (!ctx.podeItem({ categoria: vazio(c.categoria), anexado_a: c.anexado_a || null })) return setErro('Sua permissão não vale para essa categoria. Escolha uma categoria liberada para você.')
@@ -300,12 +301,16 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar, aba, i
         {patrimonio && <label>Número de série<input maxLength={80} value={c.numero_serie} onChange={e => set('numero_serie', e.target.value)} /></label>}
         <label>Data da compra<CampoData value={c.data_compra} onChange={e => set('data_compra', e.target.value)} /></label>
         <label>Garantia válida até<CampoData value={c.garantia_ate} onChange={e => set('garantia_ate', e.target.value)} /></label>
-        {patrimonio && <label>Revisão periódica a cada (dias)<input inputMode="numeric" placeholder="ex.: 180" value={c.manutencao_cada_dias} onChange={e => set('manutencao_cada_dias', e.target.value)} /></label>}
-        {patrimonio && <label>Última manutenção<CampoData value={c.ultima_manutencao} onChange={e => set('ultima_manutencao', e.target.value)} /></label>}
         {patrimonio && <label>Limpeza a cada (dias)<input inputMode="numeric" placeholder="ex.: 30" value={c.limpeza_cada_dias} onChange={e => set('limpeza_cada_dias', e.target.value)} /></label>}
         {patrimonio && <label>Última limpeza<CampoData value={c.ultima_limpeza} onChange={e => set('ultima_limpeza', e.target.value)} /></label>}
         <label>Link (loja ou manual)<input type="url" maxLength={300} value={c.link} placeholder="https://" onChange={e => set('link', e.target.value)} /></label>
       </div>
+      {/* Na ficha do item, a manutenção tem aba própria. */}
+      {patrimonio && !embutido && <div className="campo-manutencao">
+        <span>Manutenção programada</span>
+        <Prazos valor={c.manutencao_cada_dias} escolher={v => set('manutencao_cada_dias', v)} />
+        {c.manutencao_cada_dias && <label>Última manutenção<CampoData value={c.ultima_manutencao} onChange={e => set('ultima_manutencao', e.target.value)} /></label>}
+      </div>}
       {patrimonio && !c.anexado_a && (
         <label className="marcar"><input type="checkbox" checked={c.emprestavel} onChange={e => set('emprestavel', e.target.checked)} />
           <span>Pode ser emprestado a outros ministérios (eles veem só nome, etiqueta e categoria)</span></label>

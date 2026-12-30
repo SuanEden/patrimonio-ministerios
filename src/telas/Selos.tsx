@@ -18,6 +18,6 @@ export function SeloGarantia({ e }: { e: Equipamento }) {
 export function SeloManutencao({ e }: { e: Equipamento }) {
   const m = estadoManutencao(e)
   if (m.tipo === 'sem' || m.tipo === 'ok') return null
-  if (m.tipo === 'vencida') return <span className="selo selo-perigo">Revisão atrasada desde {dataBR(m.proxima)}</span>
-  return <span className="selo selo-aviso">{m.dias === 0 ? 'Revisão hoje' : `Revisão em ${m.dias} ${m.dias === 1 ? 'dia' : 'dias'}`}</span>
+  if (m.tipo === 'vencida') return <span className="selo selo-perigo">Manutenção atrasada desde {dataBR(m.proxima)}</span>
+  return <span className="selo selo-aviso">{m.dias === 0 ? 'Manutenção hoje' : `Manutenção em ${m.dias} ${m.dias === 1 ? 'dia' : 'dias'}`}</span>
 }

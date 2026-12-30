@@ -45,6 +45,7 @@ export interface Equipamento {
   garantia_ate: string | null
   manutencao_cada_dias: number | null
   ultima_manutencao: string | null
+  manutencao_o_que?: string | null   // ausente enquanto o banco não tem a coluna
   emprestavel: boolean
   criado_em?: string
   no_uso?: boolean

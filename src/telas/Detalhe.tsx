@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { carregarDocumentos, cliente, enviarDocumento, excluirDocumento, limparArquivos, urlAssinada } from '../lib/dados'
-import { CATEGORIA_DOC, CONSERVACAO, dataBR, emAtraso, estadoLimpeza, estadoManutencao, moeda, tamanhoLegivel } from '../lib/formato'
+import { CATEGORIA_DOC, CONSERVACAO, dataBR, emAtraso, estadoLimpeza, estadoManutencao, moeda, nomePrazo, tamanhoLegivel } from '../lib/formato'
 import type { Documento, Equipamento } from '../lib/tipos'
 import { Historico } from './Historico'
 import { Movimentar } from './Movimentar'
@@ -13,6 +13,7 @@ import { iconeDe } from '../lib/aparencia'
 import { Seletor } from './Seletor'
 import { onde } from '../lib/ligados'
 import { Formulario } from './Formulario'
+import { Manutencao } from './Manutencao'
 import { avisar, confirmar } from '../lib/interacao'
 
 export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void; lido?: boolean }) {
@@ -122,17 +123,19 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
     ...(e.tipo === 'patrimonio' ? [['Número de série', e.numero_serie ?? '—'] as [string, string]] : []),
     ['Compra', dataBR(e.data_compra)],
     ...(e.manutencao_cada_dias ? [['Garantia até', dataBR(e.garantia_ate)] as [string, string]] : []),
-    ...(e.manutencao_cada_dias ? [['Revisão', `a cada ${e.manutencao_cada_dias} dias · próxima ${dataBR(estadoManutencao(e).proxima)}`] as [string, string]] : []),
+    ...(e.manutencao_cada_dias ? [['Manutenção', `a cada ${nomePrazo(e.manutencao_cada_dias)} · próxima ${dataBR(estadoManutencao(e).proxima)}`] as [string, string]] : []),
     ...(e.ultima_manutencao ? [['Última manutenção', dataBR(e.ultima_manutencao)] as [string, string]] : []),
   ]
 
   const temVinculos = !!kit || anexos.length > 0 || (podeMexer && soltos.length > 0)
   const temLimpeza = !!e.limpeza_cada_dias && e.situacao !== 'baixado'
+  const temManutencao = e.tipo === 'patrimonio' && e.situacao !== 'baixado' && (podeMexer || !!e.manutencao_cada_dias)
   const abas: [string, string][] = [
     ['dados', 'Dados'],
     ...(podeMexer ? [['adicionais', 'Adicionais'] as [string, string]] : []),
     ...(temVinculos ? [['vinculados', kit ? 'Vinculado a' : `Vinculados${anexos.length ? ` (${anexos.length})` : ''}`] as [string, string]] : []),
     ['movimentar', 'Movimentar'],
+    ...(temManutencao ? [['manutencao', estadoManutencao(e).tipo === 'vencida' ? 'Manutenção •' : 'Manutenção'] as [string, string]] : []),
     ...(temLimpeza ? [['limpeza', limpeza.dias != null && limpeza.dias <= 0 ? 'Limpeza •' : 'Limpeza'] as [string, string]] : []),
     ['reservas', 'Reservas'],
     ['documentos', docs?.length ? `Documentos (${docs.length})` : 'Documentos'],
@@ -191,7 +194,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
           <div className="numeros">
             <div><small>{e.tipo === 'consumivel' ? 'Por unidade' : 'Valor'}</small><b className="valor">{moeda(e.valor_centavos)}</b></div>
             <div><small>Cadastrado</small><b>{e.criado_em ? new Date(e.criado_em).toLocaleDateString('pt-BR') : '—'}</b></div>
-            {(e.manutencao_cada_dias || e.garantia_ate) && <div><small>{e.manutencao_cada_dias ? 'Revisão' : 'Garantia'}</small><b>{dataBR(e.manutencao_cada_dias ? estadoManutencao(e).proxima : e.garantia_ate)}</b></div>}
+            {(e.manutencao_cada_dias || e.garantia_ate) && <div><small>{e.manutencao_cada_dias ? 'Manutenção' : 'Garantia'}</small><b>{dataBR(e.manutencao_cada_dias ? estadoManutencao(e).proxima : e.garantia_ate)}</b></div>}
           </div>
         <section className="card" aria-label="Informações">
           {linhas.some(([, v]) => v !== '—') && <dl className="dados">{linhas.filter(([, v]) => v !== '—').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
@@ -214,6 +217,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
         </section>
           </div>}
           <div className="painel-aba" hidden={aba !== 'movimentar'}><Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} /></div>
+          {temManutencao && <div className="painel-aba" hidden={aba !== 'manutencao'}><Manutencao ctx={ctx} e={e} podeMexer={podeMexer} aoMudar={() => setVersao(v => v + 1)} /></div>}
           {temLimpeza && <div className="painel-aba" hidden={aba !== 'limpeza'}>
         <section className={`card limpeza limpeza-${limpeza.tipo}`} aria-label="Limpeza">
           <p><strong>{limpeza.dias == null ? '—' : limpeza.dias < 0 ? `Atrasada há ${-limpeza.dias} ${limpeza.dias === -1 ? 'dia' : 'dias'}` : limpeza.dias === 0 ? 'É hoje' : `Em ${limpeza.dias} ${limpeza.dias === 1 ? 'dia' : 'dias'}`}</strong></p>

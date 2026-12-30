@@ -712,3 +712,30 @@ button.barra-toque { cursor: pointer; }
 }
 @media (min-width: 761px) { .abas-item { flex-wrap: wrap; overflow: visible; } }
 .lado-item .btn.perigo { color: var(--erro, #c0344d); }
+
+/* Manutenção programada: aba da ficha e escolha do prazo. */
+.manutencao { display: grid; gap: 14px; }
+.manut-topo { --anel: #e6c36a; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 18px; border-radius: 18px; border-bottom: 3px solid #c9a24a; background: linear-gradient(135deg, #0f2038, #1b365f); color: #fff; }
+.manut-vencida { --anel: #ef8b9d; }
+.manut-ok { --anel: #5fc7a8; }
+.manut-anel { width: 92px; height: 92px; flex: none; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--anel) var(--andou), #ffffff22 0); }
+.manut-anel span { width: 76px; height: 76px; display: grid; place-content: center; text-align: center; border-radius: 50%; background: #14294a; color: #b9c6da; font-size: 11px; }
+.manut-anel b { font-size: 26px; line-height: 1; color: #fff; }
+.manut-texto { display: grid; gap: 2px; }
+.manut-texto small { color: #b9c6da; }
+.manut-texto strong { font-size: 24px; }
+.manut-feito { margin-left: auto; min-height: var(--control); padding: 0 22px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #e9c973, #c9a24a); color: #0f2038; font: inherit; font-weight: 800; cursor: pointer; }
+.manut-feito:disabled { opacity: .7; cursor: default; }
+@media (max-width: 560px) { .manut-feito { width: 100%; } }
+.manut-rotulo { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.prazos { display: grid; gap: 10px; }
+.prazos-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--primary-soft); }
+.prazos-grade button { min-height: var(--control); border: 0; border-radius: 12px; background: none; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.prazos-grade button[aria-pressed='true'] { background: #0f2038; color: #e6c36a; }
+.prazo-outro { display: flex; align-items: end; gap: 8px; }
+.prazo-outro label { flex: 1; }
+.manutencao label, .manutencao .manut-campos p, .prazo-outro label, .campo-manutencao, .campo-manutencao label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.manut-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: start; }
+.manut-campos p { margin: 0; }
+.manut-feitas { list-style: none; margin: 0; padding: 0; }
+.manut-feitas li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }

@@ -97,8 +97,11 @@ export const CARGO_GERAL: Record<string, string> = { pastor: 'Pastor', coordenad
 
 export type EstadoManutencao = { tipo: 'sem' | 'ok' | 'vencendo' | 'vencida'; dias: number | null; proxima: string | null }
 
+export const PRAZOS: [number, string][] = [[30, '1 mês'], [90, '3 meses'], [180, '6 meses'], [365, '1 ano']]
+export const nomePrazo = (dias: number) => PRAZOS.find(([d]) => d === dias)?.[1] ?? `${dias} ${dias === 1 ? 'dia' : 'dias'}`
+
 /** Próxima revisão = última manutenção (ou data da compra) + intervalo. */
-export function estadoManutencao(e: Pick<Equipamento, 'manutencao_cada_dias' | 'ultima_manutencao' | 'data_compra'>, hoje: Date = new Date(), aviso = 30): EstadoManutencao {
+export function estadoManutencao(e: Pick<Equipamento, 'manutencao_cada_dias' | 'ultima_manutencao' | 'data_compra'>, hoje: Date = new Date(), aviso?: number): EstadoManutencao {
   const base = e.ultima_manutencao ?? e.data_compra
   if (!e.manutencao_cada_dias || !base) return { tipo: 'sem', dias: null, proxima: null }
   const [a, m, d] = base.split('-').map(Number)
@@ -106,7 +109,7 @@ export function estadoManutencao(e: Pick<Equipamento, 'manutencao_cada_dias' | '
   const iso = proxima.toISOString().slice(0, 10)
   const ini = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
   const dias = Math.round((proxima.getTime() - ini) / 86_400_000)
-  return { tipo: dias < 0 ? 'vencida' : dias <= aviso ? 'vencendo' : 'ok', dias, proxima: iso }
+  return { tipo: dias < 0 ? 'vencida' : dias <= (aviso ?? (e.manutencao_cada_dias <= 31 ? 7 : 30)) ? 'vencendo' : 'ok', dias, proxima: iso }
 }
 
 /** Próxima limpeza = última limpeza (ou cadastro) + intervalo. Avisa 7 dias antes. */
@@ -126,7 +129,7 @@ export const ROTULO_CAMPO: Record<string, string> = {
   nome: 'Nome', codigo: 'Etiqueta', categoria: 'Categoria', marca: 'Marca', modelo: 'Modelo', numero_serie: 'Número de série',
   conservacao: 'Conservação', situacao: 'Situação', local: 'Local', quantidade: 'Quantidade', quantidade_minima: 'Quantidade mínima',
   valor_centavos: 'Valor', link: 'Link', observacoes: 'Observações', data_compra: 'Data da compra', garantia_ate: 'Garantia até',
-  manutencao_cada_dias: 'Revisão a cada (dias)', ultima_manutencao: 'Última manutenção', anexado_a: 'Kit', tipo: 'Tipo',
+  manutencao_cada_dias: 'Manutenção a cada (dias)', manutencao_o_que: 'O que fazer na manutenção', ultima_manutencao: 'Última manutenção', anexado_a: 'Kit', tipo: 'Tipo',
   no_uso: 'Em uso no local', origem: 'Como chegou', doador: 'Doado por', limpeza_cada_dias: 'Limpeza a cada (dias)', ultima_limpeza: 'Última limpeza', foto_path: 'Foto', emprestavel: 'Emprestável', papel: 'Papel', ativo: 'Ativo', email: 'E-mail', telefone: 'Telefone', funcao: 'Função',
 }
 
