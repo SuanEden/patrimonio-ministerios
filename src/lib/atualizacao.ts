@@ -2,7 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'A ficha do item agora é organizada em abas que abrem e fecham',
+  'Editar e cadastrar item em abas separadas',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

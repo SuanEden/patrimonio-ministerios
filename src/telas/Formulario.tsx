@@ -12,6 +12,7 @@ import { marcarDigitado } from '../lib/guarda'
 import { avisar } from '../lib/interacao'
 import { CampoData } from './Data'
 import { Vincular } from './Vincular'
+import { Recolher } from './Recolher'
 
 type Campos = {
   tipo: 'patrimonio' | 'consumivel'; codigo: string; nome: string; categoria: string; marca: string; modelo: string
@@ -191,21 +192,20 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
   const tipos = [['patrimonio', 'Patrimônio', 'Um objeto que dura. Ganha etiqueta. Ex.: câmera, projetor, caixa de som.'],
     ['consumivel', 'Consumível', 'Acaba com o uso e é contado. Ex.: pilha, fita, álcool.']] as const
   const tipoAtual = patrimonio ? 'patrimonio' : 'consumivel'
-  const passo = (n: number, titulo: string) => <legend><b aria-hidden="true">{n}</b>{titulo}</legend>
 
   return (
-    <form className="card form-grande passos" onSubmit={salvar} onInvalidCapture={ev => { const d = (ev.target as HTMLElement).closest('details'); if (d) d.open = true }}>
+    <form className="form-grande passos abas-form" onSubmit={salvar} onInvalidCapture={ev => { const d = (ev.target as HTMLElement).closest('details'); if (d) d.open = true }}>
       <h1>{editando ? 'Editar equipamento' : 'Novo equipamento'}</h1>
       {compra && <p className="aviso-regra" role="status"><strong>Vindo do orçamento:</strong> {compra.quantidade}× {compra.nome}. Confira os dados e salve.{compra.quantidade > 1 && patrimonio ? ' Cada patrimônio tem a sua etiqueta: cadastre um por vez.' : ''}</p>}
 
-      <fieldset className="passo">{passo(1, 'O que é?')}
+      <Recolher titulo="O que é?" icone="estoque" aberto={!editando}><div className="aba">
         <div className="tipos" role="group" aria-label="Tipo">
           {tipos.map(([k, r, d]) => <button type="button" key={k} aria-pressed={tipoAtual === k} disabled={(!!editando || obrigatorio) && tipoAtual !== k} onClick={() => set('tipo', k)}>
             <strong>{r}</strong><small>{d}</small></button>)}
         </div>
-      </fieldset>
+      </div></Recolher>
 
-      <fieldset className="passo">{passo(2, 'Identificação')}
+      <Recolher titulo="Identificação" icone="etiquetas" aberto><div className="aba">
         <label>Nome<input data-nome autoFocus={!vista.id} required maxLength={160} value={c.nome} onChange={e => set('nome', e.target.value)} />
           {!editando && <Sugestoes opcoes={sugerirNomes(ctx.equipamentos.map(e => e.nome), c.nome)} atual={c.nome} escolher={v => set('nome', v)} />}</label>
         <div className="grade">
@@ -231,9 +231,9 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
           <small className="muted">A foto é reduzida automaticamente. {editando?.foto_path && !foto ? 'Escolher outra substitui a atual.' : ''}</small>
         </label>
         {foto && <img className="previa-foto" src={foto.url} alt="Prévia da foto escolhida" />}
-      </fieldset>
+      </div></Recolher>
 
-      <fieldset className="passo">{passo(3, 'Onde fica e quanto vale')}
+      <Recolher titulo="Onde fica e quanto vale" icone="local"><div className="aba">
         <div className="grade">
           {locais ? (
             <label>Local
@@ -265,9 +265,9 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
               setErro(problema || ''); setTermoDoacao(problema ? null : a)
             }} /></label>
         </div>}
-      </fieldset>
+      </div></Recolher>
 
-      <fieldset className="passo">{passo(4, 'Itens vinculados')}
+      <Recolher titulo="Itens vinculados" icone="cabo"><div className="aba">
         {patrimonio && !c.anexado_a && <>
           <p className="muted">Marque o que anda junto com este item (cabo, controle, bolsa…). Os itens já precisam estar cadastrados.</p>
           <Vincular opcoes={soltos} marcados={vinculados} mudar={v => { marcarDigitado(true); setVinculados(v) }} />
@@ -278,11 +278,9 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
             {principais.map(p => <option key={p.id} value={p.id}>{p.codigo ? `${p.codigo} · ` : ''}{p.nome}</option>)}
           </Seletor>
         </label>}
-      </fieldset>
+      </div></Recolher>
 
-      <details className="mais-campos" open={!!editando}>
-        <summary>Mais detalhes (marca, garantia, limpeza…)</summary>
-        <div>
+      <Recolher titulo="Mais detalhes" icone="documento"><div className="aba">
       <div className="grade">
         <label>Marca<input maxLength={80} value={c.marca} onChange={e => set('marca', e.target.value)} /></label>
         <label>Modelo<input maxLength={80} value={c.modelo} onChange={e => set('modelo', e.target.value)} /></label>
@@ -305,8 +303,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
           <span>Pode ser emprestado a outros ministérios (eles veem só nome, etiqueta e categoria)</span></label>
       )}
       <label>Observações<textarea rows={3} maxLength={2000} value={c.observacoes} onChange={e => set('observacoes', e.target.value)} /></label>
-        </div>
-      </details>
+      </div></Recolher>
       {erro && <p className="erro" role="alert">{erro}</p>}
       <div className="acoes fixar-acoes">
         <button className="btn" disabled={salvando || !c.nome.trim()} aria-busy={salvando} onClick={() => { outro.current = false }}>{!c.nome.trim() ? 'Falta preencher o nome' : salvando ? 'Salvando…' : 'Salvar'}</button>
