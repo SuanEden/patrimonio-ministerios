@@ -11,6 +11,8 @@ import type { Documento } from '../lib/tipos'
 import { Seletor } from './Seletor'
 import { Grafico } from './Anel'
 import { PdfOrcamento } from './PdfOrcamento'
+import { Icone } from '../lib/icones'
+import { corDe } from '../lib/cores'
 import { avisar, confirmar } from '../lib/interacao'
 import { CampoData } from './Data'
 
@@ -98,6 +100,12 @@ export function Orcamentos({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) =>
     </>
   )
 }
+
+const iniciais = (nome: string) => nome.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase()
+
+const Topo = ({ icone, titulo, resumo }: { icone: 'membros' | 'documento'; titulo: string; resumo: string }) => (
+  <><span className="sec-icone"><Icone nome={icone} tamanho={21} /></span><span className="sec-texto"><strong>{titulo}</strong><span className="muted">{resumo}</span></span><span className="sec-seta" aria-hidden="true">›</span></>
+)
 
 function Detalhe({ ctx, abrir, o, itens, recarregar, voltar }: { abrir: (v: Vista) => void; ctx: Contexto; o: Orcamento; itens: ItemOrcamento[]; recarregar: () => Promise<void>; voltar: () => void }) {
   const [nome, setNome] = useState(o.nome)
@@ -246,32 +254,42 @@ function Detalhe({ ctx, abrir, o, itens, recarregar, voltar }: { abrir: (v: Vist
 
         <section className="card" aria-labelledby="h-itens">
           <h2 id="h-itens">Itens ({itens.length})</h2>
-          {itens.length === 0 && <p className="muted">Nenhum item ainda.</p>}
-          {grupos.map(g => <div key={g.grupo} className="grupo-local">
-          {(g.grupo || grupos.length > 1) && <h2><span>{g.grupo || 'Sem pasta'}</span><span className="valor">{moeda(g.total)}</span></h2>}
-          <ul className="lista">{g.itens.map(i => (
-            <li key={i.id} className="doc item-orc">
-              <label className="marcar">
-                {i.origem !== 'estoque' && <input type="checkbox" disabled={!editar} checked={i.comprado} aria-label={`Comprado: ${i.descricao}`} onChange={e => void op(() => c().from('orcamento_itens').update({ comprado: e.target.checked }).eq('id', i.id))} />}
-                <span className="linha-corpo"><strong style={i.comprado ? { textDecoration: 'line-through' } : undefined}>{i.quantidade}× {i.descricao}</strong>
-                  <span className="muted">{ORIGEM[i.origem]}{i.origem !== 'estoque' ? ` · prioridade ${PRIORIDADE[i.prioridade].toLowerCase()}` : ''} · {moeda(subtotal(i))}
-                    {i.link && <> · <a href={i.link} target="_blank" rel="noopener noreferrer">onde comprar</a></>}
-                    {i.link_similar && <> · <a href={i.link_similar} target="_blank" rel="noopener noreferrer">parecido</a></>}</span>
-                  {i.observacao && <span className="muted">Obs.: {i.observacao}</span>}
-                  {i.motivo && <span className="muted">Por que: {i.motivo}</span>}</span>
-              </label>
-              {editar && <div className="item-acoes">
-                <button className="btn btn-sec" aria-label={`Editar ${i.descricao}`} aria-expanded={editando === i.id} onClick={() => setEditando(editando === i.id ? '' : i.id)}>Editar</button>
-                <button className="btn btn-sec" aria-label={`Remover ${i.descricao}`} onClick={() => void op(() => c().from('orcamento_itens').delete().eq('id', i.id))}>Remover</button>
+          {itens.length === 0 ? <p className="muted">Nenhum item ainda.</p>
+            : t.itensComprar > 0 && <p className="muted">{t.itensComprados} de {t.itensComprar} comprados</p>}
+          {grupos.map(g => { const comprar = g.itens.filter(i => i.origem !== 'estoque'); return <div key={g.grupo} className="bloco-pasta">
+          {(g.grupo || grupos.length > 1) && <div className="bloco-topo"><h3>{g.grupo || 'Sem pasta'}
+            <small>{comprar.length ? `${comprar.filter(i => i.comprado).length} de ${comprar.length} comprados` : `${g.itens.length} do estoque`}</small></h3><span className="valor">{moeda(g.total)}</span></div>}
+          <ul>{g.itens.map(i => (
+            <li key={i.id} className={i.comprado ? 'it-orc comprado' : 'it-orc'}>
+              {i.origem !== 'estoque'
+                ? <label className="it-marca"><input type="checkbox" disabled={!editar} checked={i.comprado} aria-label={`Comprado: ${i.descricao}`} onChange={e => void op(() => c().from('orcamento_itens').update({ comprado: e.target.checked }).eq('id', i.id))} /></label>
+                : <span className="it-marca" />}
+              <div className="it-nome"><strong>{i.quantidade}× {i.descricao}</strong>
+                <div className="it-info">
+                  {i.origem === 'estoque' ? <span className="etq">{ORIGEM[i.origem]}</span>
+                    : <span className={`etq ${i.comprado ? 'comprado' : i.prioridade}`}>{i.comprado ? 'Comprado' : `Prioridade ${PRIORIDADE[i.prioridade].toLowerCase()}`}</span>}
+                  {i.origem === 'reposicao' && <span className="etq">{ORIGEM[i.origem]}</span>}
+                  {i.link && <a href={i.link} target="_blank" rel="noopener noreferrer">Onde comprar</a>}
+                  {i.link_similar && <a href={i.link_similar} target="_blank" rel="noopener noreferrer">Parecido</a>}
+                </div>
+                {i.observacao && <span className="muted">Obs.: {i.observacao}</span>}
+                {i.motivo && <span className="muted">Por que: {i.motivo}</span>}
+              </div>
+              <span className="it-valor valor">{moeda(subtotal(i))}</span>
+              {editar && <div className="it-acoes">
+                {i.comprado && i.origem !== 'estoque' && <LigarCompra ctx={ctx} i={i} noCaixa={noCaixa.get(i.id)}
+                  aoEstocar={() => abrir({ t: 'form', compra: { item: i.id, nome: i.descricao, valor_centavos: i.valor_unit_centavos, quantidade: i.quantidade } })}
+                  aoLancar={carregarCaixa} />}
+                <span className="it-icones">
+                <button className="bt-icone" title="Editar" aria-label={`Editar ${i.descricao}`} aria-expanded={editando === i.id} onClick={() => setEditando(editando === i.id ? '' : i.id)}><Icone nome="lapis" tamanho={18} /></button>
+                <button className="bt-icone" title="Remover" aria-label={`Remover ${i.descricao}`} onClick={async () => { if (await confirmar(`Remover "${i.descricao}" do orçamento?`, 'Remover', true)) await op(() => c().from('orcamento_itens').delete().eq('id', i.id)) }}><Icone nome="lixo" tamanho={18} /></button>
+                </span>
               </div>}
-              {editar && i.comprado && i.origem !== 'estoque' && <LigarCompra ctx={ctx} i={i} noCaixa={noCaixa.get(i.id)}
-                aoEstocar={() => abrir({ t: 'form', compra: { item: i.id, nome: i.descricao, valor_centavos: i.valor_unit_centavos, quantidade: i.quantidade } })}
-                aoLancar={carregarCaixa} />}
               {editar && editando === i.id && <EditarItem i={i} fechar={() => setEditando('')} salvo={async () => { setEditando(''); avisar('Item salvo'); await recarregar() }} />}
             </li>))}</ul>
-          </div>)}
+          </div> })}
           {editar && (
-            <details className="dobra" open={itens.length === 0}><summary>+ Adicionar item</summary>
+            <details className="dobra novo-item" open={itens.length === 0}><summary>+ Adicionar item</summary>
             <form className="envio" onSubmit={adicionar}>
               <div className="grade">
                 <label>Origem<Seletor value={novo.origem} onChange={e => setNovo({ ...novo, origem: e.target.value as ItemOrcamento['origem'] })}>
@@ -297,28 +315,33 @@ function Detalhe({ ctx, abrir, o, itens, recarregar, voltar }: { abrir: (v: Vist
           )}
         </section>
 
-        <details className="card dobra"><summary>Equipe ({equipe.length})</summary>
-          {equipe.length === 0 && <p className="muted">Ninguém escalado.</p>}
-          <ul className="lista">{equipe.map(e => (
-            <li key={e.membro_id} className="doc"><div className="linha-corpo"><strong>{nomeMembro(e.membro_id)}</strong><span className="muted">{e.funcao ?? ''}</span></div>
-              {editar && <button className="btn btn-sec" aria-label={`Tirar ${nomeMembro(e.membro_id)} da equipe`} onClick={() => void op(() => c().from('orcamento_membros').delete().eq('orcamento_id', o.id).eq('membro_id', e.membro_id), carregarExtras)}>Tirar</button>}</li>))}</ul>
+        <details className="card sec-orc"><summary><Topo icone="membros" titulo="Equipe" resumo={equipe.length === 0 ? 'Ninguém na equipe ainda' : `${equipe.length} ${equipe.length === 1 ? 'pessoa' : 'pessoas'}`} /></summary>
+          {equipe.length > 0 && <ul className="sec-linhas">{equipe.map(e => (
+            <li key={e.membro_id}>
+              <span className="avatar" style={{ background: corDe(nomeMembro(e.membro_id)) }} aria-hidden="true">{iniciais(nomeMembro(e.membro_id))}</span>
+              <div className="sec-texto"><strong>{nomeMembro(e.membro_id)}</strong>{e.funcao && <span className="muted">{e.funcao}</span>}</div>
+              {editar && <button className="bt-icone" title="Tirar" aria-label={`Tirar ${nomeMembro(e.membro_id)} da equipe`} onClick={() => void op(() => c().from('orcamento_membros').delete().eq('orcamento_id', o.id).eq('membro_id', e.membro_id), carregarExtras)}><Icone nome="lixo" tamanho={18} /></button>}
+            </li>))}</ul>}
           {editar && membrosLivres.length > 0 && (
-            <div className="com-botao">
-              <Seletor aria-label="Membro" value={membroNovo} onChange={e => setMembroNovo(e.target.value)}><option value="">Escolha o membro…</option>{membrosLivres.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</Seletor>
-              <input aria-label="Função na equipe" placeholder="Função" maxLength={60} value={funcaoNova} onChange={e => setFuncaoNova(e.target.value)} />
-              <button className="btn btn-sec" disabled={!membroNovo} onClick={() => void op(() => c().from('orcamento_membros').insert({ orcamento_id: o.id, membro_id: membroNovo, ministerio_id: ctx.vinculo.ministerio.id, funcao: funcaoNova.trim() || null }), carregarExtras).then(() => { setMembroNovo(''); setFuncaoNova('') })}>Escalar</button>
+            <div className="sec-nova">
+              <Seletor aria-label="Membro" value={membroNovo} onChange={e => setMembroNovo(e.target.value)}><option value="">Escolher pessoa</option>{membrosLivres.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</Seletor>
+              <input aria-label="Função na equipe" placeholder="Função (opcional)" maxLength={60} value={funcaoNova} onChange={e => setFuncaoNova(e.target.value)} />
+              <button className="btn" disabled={!membroNovo} onClick={() => void op(() => c().from('orcamento_membros').insert({ orcamento_id: o.id, membro_id: membroNovo, ministerio_id: ctx.vinculo.ministerio.id, funcao: funcaoNova.trim() || null }), carregarExtras).then(() => { setMembroNovo(''); setFuncaoNova('') })}>Adicionar</button>
             </div>
           )}
         </details>
 
-        <details className="card dobra"><summary>Documentos ({docs.length})</summary>
-          {docs.length === 0 && <p className="muted">Nenhum documento.</p>}
-          <ul className="lista">{docs.map(d => (
-            <li key={d.id} className="doc"><button className="linha" onClick={() => void abrirDoc(d)}><span className="linha-corpo"><strong>{d.nome}</strong>
-              <span className="muted">{CATEGORIA_DOC[d.categoria]} · {tamanhoLegivel(d.tamanho)}</span></span></button>
-              {editar && <button className="btn btn-sec" aria-label={`Excluir ${d.nome}`} onClick={() => void excluirDocumento(d).then(carregarExtras)}>Excluir</button>}</li>))}</ul>
-          {editar && <label className="envio">Anexar arquivo (PDF ou imagem, até 5 MB)
-            <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => { void anexar(e.target.files?.[0]); e.target.value = '' }} /></label>}
+        <details className="card sec-orc"><summary><Topo icone="documento" titulo="Documentos" resumo={docs.length === 0 ? 'Nenhum arquivo anexado' : `${docs.length} ${docs.length === 1 ? 'arquivo' : 'arquivos'}`} /></summary>
+          {docs.length > 0 && <ul className="sec-linhas">{docs.map(d => (
+            <li key={d.id}>
+              <button className="sec-arquivo" onClick={() => void abrirDoc(d)}>
+                <span className={d.mime === 'application/pdf' ? 'tipo-arq pdf' : 'tipo-arq'} aria-hidden="true">{d.mime === 'application/pdf' ? 'PDF' : 'IMG'}</span>
+                <span className="sec-texto"><strong>{d.nome}</strong><span className="muted">{CATEGORIA_DOC[d.categoria]} · {tamanhoLegivel(d.tamanho)}</span></span>
+              </button>
+              {editar && <button className="bt-icone" title="Excluir" aria-label={`Excluir ${d.nome}`} onClick={async () => { if (await confirmar(`Excluir o arquivo "${d.nome}"?`, 'Excluir', true)) await excluirDocumento(d).then(carregarExtras) }}><Icone nome="lixo" tamanho={18} /></button>}
+            </li>))}</ul>}
+          {editar && <label className="solta">+ Anexar arquivo<small>PDF ou imagem, até 5 MB</small>
+            <input className="so-leitor" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => { void anexar(e.target.files?.[0]); e.target.value = '' }} /></label>}
         </details>
       </div>
 

@@ -20,6 +20,8 @@ const CAMINHOS = {
   mais_item: 'M12 5v14M5 12h14',
   consumivel: 'M5 8h14l-1 13H6zM8 8V5h8v3',
   documento: 'M6 3h9l4 4v14H6zM15 3v4h4',
+  lapis: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+  lixo: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   imagem: 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8.5h.01',
   completar: 'M4 5h10M4 10h7M4 15h6M13 17l3 3 5-6',
   abrir: 'M6 9l6 6 6-6',
