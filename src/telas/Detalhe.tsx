@@ -5,7 +5,6 @@ import { CATEGORIA_DOC, CONSERVACAO, dataBR, emAtraso, estadoLimpeza, estadoManu
 import type { Documento, Equipamento } from '../lib/tipos'
 import { Historico } from './Historico'
 import { Movimentar } from './Movimentar'
-import { Recolher } from './Recolher'
 import { ReservasEquipamento } from './Reservas'
 import { SeloGarantia, SeloManutencao, SeloSituacao } from './Selos'
 import { Icone } from '../lib/icones'
@@ -24,6 +23,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
   const [enviando, setEnviando] = useState(false)
   const [versao, setVersao] = useState(0)
   const [rev, setRev] = useState(0)
+  const [abaEscolhida, setAba] = useState('dados')
   const [categoria, setCategoria] = useState<Documento['categoria']>('nota_fiscal')
   const anexos = ctx.equipamentos.filter(x => x.anexado_a === e.id)
   // Itens soltos que podem passar a ficar dentro deste (cada um continua com o próprio cadastro).
@@ -58,7 +58,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
     let vivo = true
     if (e.foto_path) void urlAssinada('fotos', e.foto_path).then(u => { if (vivo) setFoto(u) })
     return () => { vivo = false }
-  }, [e.foto_path])
+  }, [e])   // o item recarregado traz a foto nova mesmo com o mesmo caminho
 
   async function anexar(arquivo: File | undefined) {
     if (!arquivo) return
@@ -126,6 +126,20 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
     ...(e.ultima_manutencao ? [['Última manutenção', dataBR(e.ultima_manutencao)] as [string, string]] : []),
   ]
 
+  const temVinculos = !!kit || anexos.length > 0 || (podeMexer && soltos.length > 0)
+  const temLimpeza = !!e.limpeza_cada_dias && e.situacao !== 'baixado'
+  const abas: [string, string][] = [
+    ['dados', 'Dados'],
+    ...(podeMexer ? [['adicionais', 'Adicionais'] as [string, string]] : []),
+    ...(temVinculos ? [['vinculados', kit ? 'Vinculado a' : `Vinculados${anexos.length ? ` (${anexos.length})` : ''}`] as [string, string]] : []),
+    ['movimentar', 'Movimentar'],
+    ...(temLimpeza ? [['limpeza', limpeza.dias != null && limpeza.dias <= 0 ? 'Limpeza •' : 'Limpeza'] as [string, string]] : []),
+    ['reservas', 'Reservas'],
+    ['documentos', docs?.length ? `Documentos (${docs.length})` : 'Documentos'],
+    ['historico', 'Histórico'],
+  ]
+  const aba = abas.some(([k]) => k === abaEscolhida) ? abaEscolhida : 'dados'
+
   return (
     <>
       <button className="btn btn-sec" onClick={() => setVista({ t: 'lista' })}>← Estoque</button>
@@ -134,24 +148,22 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
         <div className="acoes">
           {podeMexer && e.tipo === 'patrimonio' && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean' &&
             <button className="btn" onClick={() => void marcarUso(!e.no_uso)}>{e.no_uso ? 'Guardar' : 'Marcar em uso'}</button>}
-          <button className="btn btn-sec" onClick={() => { const aba = document.getElementById('aba-mov') as HTMLDetailsElement | null; if (aba) aba.open = true; aba?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }}>{e.situacao === 'em_uso' ? 'Devolver' : 'Emprestar'}</button>
+          <button className="btn btn-sec" onClick={() => { setAba('movimentar'); document.getElementById('aba-mov')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{e.situacao === 'em_uso' ? 'Devolver' : 'Emprestar'}</button>
         </div>
       </section>}
-      <div className="detalhe ficha">
-        {foto
-          ? <img className="foto" src={foto} alt={`Foto de ${e.nome}`} />
-          : <div className="foto foto-vazia" style={{ ['--cat' as string]: corDe(e.categoria) }} aria-hidden="true"><Icone nome={iconeDe(e.categoria, e.tipo)} /></div>}
-        <div>
+      <div className="detalhe ficha ficha-a">
+        <aside className="card lado-item">
+          <div className="foto-item">
+            {foto
+              ? <img className="foto" src={foto} alt={`Foto de ${e.nome}`} />
+              : <div className="foto foto-vazia" style={{ ['--cat' as string]: corDe(e.categoria) }} aria-hidden="true"><Icone nome={iconeDe(e.categoria, e.tipo)} /></div>}
+            {podeMexer && <label htmlFor="foto-item" className="trocar-foto">{e.foto_path ? 'Trocar foto' : 'Adicionar foto'}</label>}
+          </div>
           <p className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}</p>
           <h1>{e.nome}</h1>
-          <p className="muted onde"><Icone nome="local" tamanho={15} />{[onde(e), e.categoria, e.conservacao !== 'nao_informado' ? CONSERVACAO[e.conservacao] : null].filter(Boolean).join(' · ')}</p>
-          <p className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} /><SeloManutencao e={e} />{e.emprestavel && <span className="selo selo-info">Emprestável</span>}
+          {!podeMexer && <p className="muted onde"><Icone nome="local" tamanho={15} />{[onde(e), e.categoria].filter(Boolean).join(' · ')}</p>}
+          <p className="selos"><SeloSituacao e={e} />{e.conservacao !== 'nao_informado' && <span className="selo selo-neutro">{CONSERVACAO[e.conservacao]}</span>}<SeloGarantia e={e} /><SeloManutencao e={e} />{e.emprestavel && <span className="selo selo-info">Emprestável</span>}
             {e.tipo === 'consumivel' && <span className="selo selo-neutro">{e.quantidade} em estoque{e.quantidade_minima != null ? ` (mín. ${e.quantidade_minima})` : ''}</span>}</p>
-          {!podeMexer && <div className="numeros">
-            <div><small>{e.tipo === 'consumivel' ? 'Por unidade' : 'Valor'}</small><b className="valor">{moeda(e.valor_centavos)}</b></div>
-            <div><small>Cadastrado</small><b>{e.criado_em ? new Date(e.criado_em).toLocaleDateString('pt-BR') : '—'}</b></div>
-            {(e.manutencao_cada_dias || e.garantia_ate) && <div><small>{e.manutencao_cada_dias ? 'Revisão' : 'Garantia'}</small><b>{dataBR(e.manutencao_cada_dias ? estadoManutencao(e).proxima : e.garantia_ate)}</b></div>}
-          </div>}
           {emprestimo && (
             <p className={emAtraso(emprestimo.devolucao_prevista) ? 'erro' : 'com-quem'}>
               Com {quemTem ?? 'alguém'}{emprestimo.local_destino ? ` em ${emprestimo.local_destino}` : ''} desde {new Date(emprestimo.retirado_em).toLocaleDateString('pt-BR')}
@@ -164,24 +176,30 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
               <button aria-pressed={e.no_uso} onClick={() => void marcarUso(true)}>Em uso</button>
             </div>
           )}
-          {podeMexer && (
-            <div className="acoes">
-              {e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Cadastrar item vinculado</button>}
-              {ctx.ehAdmin && <button className="btn btn-sec perigo" onClick={excluir}>Excluir</button>}
-            </div>
-          )}
-        </div>
-      </div>
+          {podeMexer && e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Item vinculado</button>}
+          {podeMexer && ctx.ehAdmin && <button className="btn btn-sec perigo" onClick={excluir}>Excluir</button>}
+        </aside>
 
-      {podeMexer && <div className="ficha-campos">
-        {/* A chave muda quando o item muda por outro lado (retirada, limpeza…): os campos se renovam. */}
-        <Formulario key={JSON.stringify([e, anexos.map(a => a.id), rev])} ctx={ctx} vista={{ t: 'form', id: e.id }} setVista={setVista} embutido aoDescartar={() => setRev(v => v + 1)} />
-      </div>}
+        <div className="card painel-item">
+          <div className="abas-item" role="tablist" aria-label="Partes do item">
+            {abas.map(([k, r]) => <button key={k} type="button" role="tab" id={k === 'movimentar' ? 'aba-mov' : undefined} aria-selected={aba === k} onClick={() => setAba(k)}>{r}</button>)}
+          </div>
 
-      <div className="colunas">
-      <div>
-      {(kit || anexos.length > 0 || (podeMexer && soltos.length > 0)) && (
-        <Recolher titulo={kit ? 'Vinculado a' : `Itens vinculados${anexos.length ? ` (${anexos.length})` : ''}`} icone="estoque">
+          {/* A chave muda quando o item muda por outro lado (retirada, limpeza…): os campos se renovam. */}
+          {podeMexer && <Formulario key={JSON.stringify([e, anexos.map(a => a.id), rev])} ctx={ctx} vista={{ t: 'form', id: e.id }} setVista={setVista} embutido aba={aba} irAba={setAba} aoDescartar={() => setRev(v => v + 1)} />}
+          {!podeMexer && <div className="painel-aba" hidden={aba !== 'dados'}>
+          <div className="numeros">
+            <div><small>{e.tipo === 'consumivel' ? 'Por unidade' : 'Valor'}</small><b className="valor">{moeda(e.valor_centavos)}</b></div>
+            <div><small>Cadastrado</small><b>{e.criado_em ? new Date(e.criado_em).toLocaleDateString('pt-BR') : '—'}</b></div>
+            {(e.manutencao_cada_dias || e.garantia_ate) && <div><small>{e.manutencao_cada_dias ? 'Revisão' : 'Garantia'}</small><b>{dataBR(e.manutencao_cada_dias ? estadoManutencao(e).proxima : e.garantia_ate)}</b></div>}
+          </div>
+        <section className="card" aria-label="Informações">
+          {linhas.some(([, v]) => v !== '—') && <dl className="dados">{linhas.filter(([, v]) => v !== '—').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+          {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
+          {e.observacoes && <p>{e.observacoes}</p>}
+        </section>
+          </div>}
+          {temVinculos && <div className="painel-aba" hidden={aba !== 'vinculados'}>
         <section className="card vinculos" aria-label="Itens vinculados">
           {kit && <div className="vinculo"><button onClick={() => setVista({ t: 'detalhe', id: kit.id })}><strong>{kit.codigo ? `${kit.codigo} · ` : ''}{kit.nome}</strong><span className="muted">{onde(kit)}</span></button>
             {podeMexer && <button className="btn btn-sec" onClick={() => void desvincular(e)}>Desvincular</button>}</div>}
@@ -194,34 +212,18 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
               {soltos.map(x => <option key={x.id} value={x.id}>{x.codigo ? `${x.codigo} · ` : ''}{x.nome}</option>)}
             </Seletor></label>}
         </section>
-        </Recolher>
-      )}
-      <Recolher id="aba-mov" titulo="Movimentar" icone="emprestimos"><Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} /></Recolher>
-      {e.limpeza_cada_dias && e.situacao !== 'baixado' && (
-        <Recolher titulo={limpeza.dias != null && limpeza.dias <= 0 ? 'Limpeza · pendente' : 'Limpeza'} icone="certo" aberto={limpeza.dias != null && limpeza.dias <= 0}>
+          </div>}
+          <div className="painel-aba" hidden={aba !== 'movimentar'}><Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} /></div>
+          {temLimpeza && <div className="painel-aba" hidden={aba !== 'limpeza'}>
         <section className={`card limpeza limpeza-${limpeza.tipo}`} aria-label="Limpeza">
           <p><strong>{limpeza.dias == null ? '—' : limpeza.dias < 0 ? `Atrasada há ${-limpeza.dias} ${limpeza.dias === -1 ? 'dia' : 'dias'}` : limpeza.dias === 0 ? 'É hoje' : `Em ${limpeza.dias} ${limpeza.dias === 1 ? 'dia' : 'dias'}`}</strong></p>
-          <progress max={e.limpeza_cada_dias} value={Math.min(e.limpeza_cada_dias, Math.max(0, e.limpeza_cada_dias - (limpeza.dias ?? 0)))} aria-label="Tempo até a próxima limpeza" />
+          <progress max={e.limpeza_cada_dias!} value={Math.min(e.limpeza_cada_dias!, Math.max(0, e.limpeza_cada_dias! - (limpeza.dias ?? 0)))} aria-label="Tempo até a próxima limpeza" />
           <p className="muted">A cada {e.limpeza_cada_dias} dias · última: {e.ultima_limpeza ? dataBR(e.ultima_limpeza) : 'nunca marcada'}</p>
           {podeMexer && <button className="btn btn-sec" onClick={() => void limpou()}>Marquei a limpeza</button>}
         </section>
-        </Recolher>
-      )}
-      {!podeMexer && (linhas.some(([, v]) => v !== '—') || e.link || e.observacoes) && (
-        <Recolher titulo="Informações" icone="documento">
-        <section className="card" aria-label="Informações">
-          {linhas.some(([, v]) => v !== '—') && <dl className="dados">{linhas.filter(([, v]) => v !== '—').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-          {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
-          {e.observacoes && <p>{e.observacoes}</p>}
-        </section>
-        </Recolher>
-      )}
-
-      </div>
-      <div>
-      <Recolher titulo="Reservar" icone="agenda"><ReservasEquipamento ctx={ctx} e={e} /></Recolher>
-
-      <Recolher titulo={docs?.length ? `Documentos (${docs.length})` : 'Documentos'} icone="documento">
+          </div>}
+          <div className="painel-aba" hidden={aba !== 'reservas'}><ReservasEquipamento ctx={ctx} e={e} /></div>
+          <div className="painel-aba" hidden={aba !== 'documentos'}>
       <section className="card" aria-labelledby="h-docs">
         <h2 id="h-docs">Documentos</h2>
         {docs === null && <p className="muted" role="status">Carregando…</p>}
@@ -249,9 +251,9 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
           </div>
         )}
       </section>
-      </Recolher>
-      <Recolher titulo="Histórico" icone="inventario"><Historico ctx={ctx} e={e} versao={versao} /></Recolher>
-      </div>
+          </div>
+          <div className="painel-aba" hidden={aba !== 'historico'}><Historico ctx={ctx} e={e} versao={versao} /></div>
+        </div>
       </div>
       {ctx.ehAdmin && !podeMexer && <button className="excluir-item" onClick={excluir}>Excluir este item</button>}
       {erro && <p className="erro" role="alert">{erro}</p>}

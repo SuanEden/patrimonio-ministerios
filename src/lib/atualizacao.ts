@@ -2,7 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Etiquetas são impressas em massa, em Ferramentas → Etiquetas QR',
+  'Nova ficha do item: foto ao lado e abas em cima',
+  'Trocar foto direto na imagem',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

@@ -1,5 +1,6 @@
 import { useLocais } from '../lib/locais'
-import { useState, type FormEvent, useEffect, useRef } from 'react'
+import { useState, type FormEvent, useEffect, useRef, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { CATEGORIAS } from '../lib/completar'
 import type { Contexto, Vista } from '../lib/contexto'
 import { caminhoFoto, cliente, enviarDocumento, enviarFoto, validarDocumento } from '../lib/dados'
@@ -38,11 +39,18 @@ function Sugestoes({ opcoes, atual, escolher }: { opcoes: string[]; atual: strin
   return <span className="sugestoes">{opcoes.map(o => <button type="button" key={o} className="chip" aria-pressed={atual === o} onClick={ev => { ev.preventDefault(); escolher(o) }}>{o}</button>)}</span>
 }
 
+/** No cadastro, cada seção abre e fecha; na ficha do item, é o conteúdo de uma aba. */
+function Secao({ aba, ativa, titulo, icone, aberto, children }: { aba: string; ativa?: string; titulo: string; icone: 'etiquetas' | 'documento'; aberto?: boolean; children: ReactNode }) {
+  if (ativa !== undefined) return <div className={`aba aba-${aba}`} data-aba={aba} hidden={ativa !== aba}>{children}</div>
+  return <Recolher titulo={titulo} icone={icone} aberto={aberto}><div className="aba">{children}</div></Recolher>
+}
+
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
-export function Formulario({ ctx, vista, setVista, embutido, aoDescartar }: {
+export function Formulario({ ctx, vista, setVista, embutido, aoDescartar, aba, irAba }: {
   ctx: Contexto; vista: Extract<Vista, { t: 'form' }>; setVista: (v: Vista) => void
   embutido?: boolean; aoDescartar?: () => void   // dentro da ficha do item: sem título, salvar só quando algo muda
+  aba?: string; irAba?: (a: string) => void       // aba escolhida na ficha
 }) {
   const { locais } = useLocais(ctx.vinculo.ministerio.id)
   const editando = vista.id ? ctx.equipamentos.find(e => e.id === vista.id) : undefined
@@ -194,22 +202,26 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar }: {
   const tipoAtual = patrimonio ? 'patrimonio' : 'consumivel'
 
   return (
-    <form className="form-grande passos abas-form" onSubmit={salvar} onInvalidCapture={ev => { const d = (ev.target as HTMLElement).closest('details'); if (d) d.open = true }}>
+    <form className="form-grande passos abas-form" onSubmit={salvar} onInvalidCapture={ev => {
+      const alvo = ev.target as HTMLElement, d = alvo.closest('details'), a = alvo.closest<HTMLElement>('[data-aba]')?.dataset.aba
+      if (d) d.open = true
+      if (a) flushSync(() => irAba?.(a))   // o aviso do navegador precisa do campo visível
+    }}>
       {!embutido && <h1>{editando ? 'Editar equipamento' : 'Novo equipamento'}</h1>}
       {compra && <p className="aviso-regra" role="status"><strong>Vindo do orçamento:</strong> {compra.quantidade}× {compra.nome}. Confira os dados e salve.{compra.quantidade > 1 && patrimonio ? ' Cada patrimônio tem a sua etiqueta: cadastre um por vez.' : ''}</p>}
 
-      <Recolher titulo="Dados principais" icone="etiquetas" aberto><div className="aba">
+      <Secao aba="dados" ativa={embutido ? aba : undefined} titulo="Dados principais" icone="etiquetas" aberto>
         {!editando && <>
         <div className="tipos" role="group" aria-label="Tipo">
           {tipos.map(([k, r, d]) => <button type="button" key={k} aria-pressed={tipoAtual === k} disabled={(!!editando || obrigatorio) && tipoAtual !== k} onClick={() => set('tipo', k)}>
             <strong>{r}</strong><small>{d}</small></button>)}
         </div>
         </>}
-        <label>Nome<input data-nome autoFocus={!vista.id} required maxLength={160} value={c.nome} onChange={e => set('nome', e.target.value)} />
+        <label className="c-nome">Nome<input data-nome autoFocus={!vista.id} required maxLength={160} value={c.nome} onChange={e => set('nome', e.target.value)} />
           {!editando && <Sugestoes opcoes={sugerirNomes(ctx.equipamentos.map(e => e.nome), c.nome)} atual={c.nome} escolher={v => set('nome', v)} />}</label>
         <div className="grade">
           {locais ? (
-            <label>Local
+            <label className="c-local">Local
               <Seletor aria-label="Local" value={c.local} onChange={e => set('local', e.target.value)}>
                 <option value="">Sem local</option>
                 {[...new Set([...locais.map(l => l.nome), ...(c.local ? [c.local] : [])])].map(n => <option key={n} value={n}>{n}</option>)}
@@ -217,12 +229,12 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar }: {
               <small className="muted">Para mudar a lista: Estoque → Locais.</small>
             </label>
           ) : (
-            <label>Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} />
+            <label className="c-local">Local<input maxLength={80} value={c.local} placeholder="Sala de mídia, Altar…" onChange={e => set('local', e.target.value)} />
               <Sugestoes opcoes={usados('local', [])} atual={c.local} escolher={v => set('local', v)} /></label>
           )}
-          <label>Lugar exato (opcional)<input maxLength={80} value={c.ponto} placeholder="Armário A, prateleira 2…" onChange={e => set('ponto', e.target.value)} /></label>
-          <label>Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
-        <label>Estado de conservação
+          <label className="c-ponto">Lugar exato (opcional)<input maxLength={80} value={c.ponto} placeholder="Armário A, prateleira 2…" onChange={e => set('ponto', e.target.value)} /></label>
+          <label className="c-valor">Valor (R$){!patrimonio && ' por unidade'}<input inputMode="decimal" value={c.valor} placeholder="0,00" onChange={e => set('valor', e.target.value)} /></label>
+        <label className="c-estado">Estado de conservação
           <Seletor value={c.conservacao} onChange={e => set('conservacao', e.target.value as Conservacao)}>
             {Object.entries(CONSERVACAO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Seletor>
@@ -230,7 +242,7 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar }: {
         </div>
         <div className="grade">
           {patrimonio && (
-            <label>Etiqueta
+            <label className="c-etiqueta">Etiqueta
               <input value={c.codigo} placeholder={`${ctx.vinculo.ministerio.sigla}-0001`} maxLength={11} onChange={e => set('codigo', e.target.value.toUpperCase())} />
             </label>
           )}
@@ -240,16 +252,18 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar }: {
               <label>Avisar quando chegar a<input inputMode="numeric" placeholder="ex.: 2" value={c.quantidade_minima} onChange={e => set('quantidade_minima', e.target.value)} /></label>
             </>
           )}
-          <label>Categoria<input maxLength={60} value={c.categoria} placeholder="Áudio, Vídeo, Cabos…" onChange={e => set('categoria', e.target.value)} />
-            <Sugestoes opcoes={usados('categoria', CATEGORIAS)} atual={c.categoria} escolher={v => set('categoria', v)} /></label>
+          <label className="c-categoria">Categoria<input maxLength={60} list={embutido ? 'categorias-item' : undefined} value={c.categoria} placeholder="Áudio, Vídeo, Cabos…" onChange={e => set('categoria', e.target.value)} />
+            {embutido
+              ? <datalist id="categorias-item">{[...new Set([...usados('categoria', []), ...CATEGORIAS])].map(n => <option key={n} value={n} />)}</datalist>
+              : <Sugestoes opcoes={usados('categoria', CATEGORIAS)} atual={c.categoria} escolher={v => set('categoria', v)} />}</label>
         </div>
         {obrigatorio && <p className="aviso-regra" role="status"><strong>A partir de {moeda(ctx.limite)} é patrimônio.</strong> Precisa de etiqueta e foto.</p>}
-        <label>{obrigatorio ? 'Foto (obrigatória)' : 'Foto'}
-          <input type="file" accept="image/*" onChange={e => void escolherFoto(e.target.files?.[0])} />
+        <label className={embutido ? 'so-leitor' : undefined}>{obrigatorio ? 'Foto (obrigatória)' : 'Foto'}
+          <input type="file" id={embutido ? 'foto-item' : undefined} accept="image/*" onChange={e => { irAba?.('dados'); void escolherFoto(e.target.files?.[0]) }} />
           <small className="muted">A foto é reduzida automaticamente. {editando?.foto_path && !foto ? 'Escolher outra substitui a atual.' : ''}</small>
         </label>
         {foto && <img className="previa-foto" src={foto.url} alt="Prévia da foto escolhida" />}
-      </div></Recolher>
+      </Secao>
 
       {!embutido && <Recolher titulo="Itens vinculados" icone="cabo"><div className="aba">
         {patrimonio && !c.anexado_a && <>
@@ -264,7 +278,7 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar }: {
         </label>}
       </div></Recolher>}
 
-      <Recolher titulo="Informações adicionais" icone="documento"><div className="aba">
+      <Secao aba="adicionais" ativa={embutido ? aba : undefined} titulo="Informações adicionais" icone="documento">
         <div className="campo-origem">
           <span>Como chegou?</span>
           <div className="chips" role="group" aria-label="Como chegou">
@@ -303,7 +317,7 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar }: {
             {principais.map(p => <option key={p.id} value={p.id}>{p.codigo ? `${p.codigo} · ` : ''}{p.nome}</option>)}
           </Seletor>
         </label>}
-      </div></Recolher>
+      </Secao>
       {erro && <p className="erro" role="alert">{erro}</p>}
       {(!embutido || mudou) && <div className="acoes fixar-acoes">
         <button className="btn" disabled={salvando || !c.nome.trim()} aria-busy={salvando} onClick={() => { outro.current = false }}>{!c.nome.trim() ? 'Falta preencher o nome' : salvando ? 'Salvando…' : embutido ? 'Salvar alterações' : 'Salvar'}</button>

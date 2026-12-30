@@ -22,7 +22,7 @@ import { Seletor } from './Seletor'
 export function Estoque({ ctx, vista, setVista }: { ctx: Contexto; vista: Vista; setVista: (v: Vista) => void }) {
   if (vista.t === 'detalhe') {
     const e = ctx.equipamentos.find(x => x.id === vista.id)
-    if (e) return <Detalhe ctx={ctx} e={e} setVista={setVista} lido={vista.lido} />
+    if (e) return <Detalhe key={e.id} ctx={ctx} e={e} setVista={setVista} lido={vista.lido} />
     return <div className="card"><p>Equipamento não encontrado.</p><button className="btn btn-sec" onClick={() => setVista({ t: 'lista' })}>Voltar</button></div>
   }
   if (vista.t === 'form') return <Formulario ctx={ctx} vista={vista} setVista={setVista} />
@@ -119,7 +119,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
               <div className="cartao-item">
               <Deslizar
                 direita={ctx.podeEditar ? { rotulo: 'Editar', fazer: () => setVista({ t: 'detalhe', id: e.id }) } : undefined}
-                esquerda={ctx.podeEditar ? { rotulo: 'Movimentar', fazer: () => { setVista({ t: 'detalhe', id: e.id }); setTimeout(() => { const aba = document.getElementById('aba-mov') as HTMLDetailsElement | null; if (aba) aba.open = true; aba?.scrollIntoView({ behavior: 'smooth' }) }, 400) } } : undefined}>
+                esquerda={ctx.podeEditar ? { rotulo: 'Movimentar', fazer: () => { setVista({ t: 'detalhe', id: e.id }); setTimeout(() => { const aba = document.getElementById('aba-mov'); aba?.click(); aba?.scrollIntoView({ behavior: 'smooth' }) }, 400) } } : undefined}>
                 <button className={recentes.has(e.id) ? 'linha item novo' : 'linha item'} onClick={() => setVista({ t: 'detalhe', id: e.id })}>
                   <Miniatura e={e} url={fotos.get(e.foto_path ?? '')} />
                   <span className="linha-corpo">
