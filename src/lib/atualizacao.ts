@@ -2,7 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Escolher itens ficou mais fácil: por categoria, com foto e Marcar todos',
+  'A ficha do item agora é organizada em abas que abrem e fecham',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

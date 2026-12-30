@@ -131,7 +131,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
         <div className="acoes">
           {podeMexer && e.tipo === 'patrimonio' && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean' &&
             <button className="btn" onClick={() => void marcarUso(!e.no_uso)}>{e.no_uso ? 'Guardar' : 'Marcar em uso'}</button>}
-          <button className="btn btn-sec" onClick={() => document.getElementById('h-mov')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>{e.situacao === 'em_uso' ? 'Devolver' : 'Emprestar'}</button>
+          <button className="btn btn-sec" onClick={() => { const aba = document.getElementById('aba-mov') as HTMLDetailsElement | null; if (aba) aba.open = true; aba?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }}>{e.situacao === 'em_uso' ? 'Devolver' : 'Emprestar'}</button>
           {podeMexer && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', id: e.id })}>Editar</button>}
         </div>
       </section>}
@@ -177,8 +177,8 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
       <div className="colunas">
       <div>
       {(kit || anexos.length > 0 || (podeMexer && soltos.length > 0)) && (
-        <section className="card vinculos" aria-labelledby="h-kit">
-          <h2 id="h-kit">{kit ? 'Vinculado a' : `Itens vinculados${anexos.length ? ` (${anexos.length})` : ''}`}</h2>
+        <Recolher titulo={kit ? 'Vinculado a' : `Itens vinculados${anexos.length ? ` (${anexos.length})` : ''}`} icone="estoque">
+        <section className="card vinculos" aria-label="Itens vinculados">
           {kit && <div className="vinculo"><button onClick={() => setVista({ t: 'detalhe', id: kit.id })}><strong>{kit.codigo ? `${kit.codigo} · ` : ''}{kit.nome}</strong><span className="muted">{onde(kit)}</span></button>
             {podeMexer && <button className="btn btn-sec" onClick={() => void desvincular(e)}>Desvincular</button>}</div>}
           {anexos.map(a => (
@@ -190,23 +190,27 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
               {soltos.map(x => <option key={x.id} value={x.id}>{x.codigo ? `${x.codigo} · ` : ''}{x.nome}</option>)}
             </Seletor></label>}
         </section>
+        </Recolher>
       )}
-      <Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} />
+      <Recolher id="aba-mov" titulo="Movimentar" icone="emprestimos"><Movimentar ctx={ctx} e={e} aoRegistrar={() => setVersao(v => v + 1)} /></Recolher>
       {e.limpeza_cada_dias && e.situacao !== 'baixado' && (
-        <section className={`card limpeza limpeza-${limpeza.tipo}`} aria-labelledby="h-limpeza">
-          <h2 id="h-limpeza">Limpeza</h2>
+        <Recolher titulo={limpeza.dias != null && limpeza.dias <= 0 ? 'Limpeza · pendente' : 'Limpeza'} icone="certo" aberto={limpeza.dias != null && limpeza.dias <= 0}>
+        <section className={`card limpeza limpeza-${limpeza.tipo}`} aria-label="Limpeza">
           <p><strong>{limpeza.dias == null ? '—' : limpeza.dias < 0 ? `Atrasada há ${-limpeza.dias} ${limpeza.dias === -1 ? 'dia' : 'dias'}` : limpeza.dias === 0 ? 'É hoje' : `Em ${limpeza.dias} ${limpeza.dias === 1 ? 'dia' : 'dias'}`}</strong></p>
           <progress max={e.limpeza_cada_dias} value={Math.min(e.limpeza_cada_dias, Math.max(0, e.limpeza_cada_dias - (limpeza.dias ?? 0)))} aria-label="Tempo até a próxima limpeza" />
           <p className="muted">A cada {e.limpeza_cada_dias} dias · última: {e.ultima_limpeza ? dataBR(e.ultima_limpeza) : 'nunca marcada'}</p>
           {podeMexer && <button className="btn btn-sec" onClick={() => void limpou()}>Marquei a limpeza</button>}
         </section>
+        </Recolher>
       )}
       {(linhas.some(([, v]) => v !== '—') || e.link || e.observacoes) && (
+        <Recolher titulo="Informações" icone="documento">
         <section className="card" aria-label="Informações">
           {linhas.some(([, v]) => v !== '—') && <dl className="dados">{linhas.filter(([, v]) => v !== '—').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
           {e.link && <p><a href={e.link} target="_blank" rel="noopener noreferrer">Abrir link</a></p>}
           {e.observacoes && <p>{e.observacoes}</p>}
         </section>
+        </Recolher>
       )}
 
       </div>

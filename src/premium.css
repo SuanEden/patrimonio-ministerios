@@ -665,3 +665,7 @@ button.barra-toque { cursor: pointer; }
 .vincular .miniatura { width: 40px; height: 40px; flex: none; }
 .card.painel > .acoes { align-items: center; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 12px; }
 .card.painel > .acoes .btn { margin: 0; min-width: 120px; justify-content: center; }
+/* 5.10: ficha do item toda em abas */
+.colunas .recolher > section.card { margin: 0; }
+.colunas > div { display: grid; gap: 12px; align-content: start; }
+.colunas > div > * { margin: 0; }
