@@ -2,8 +2,10 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Cadastro de item em passos',
-  'Vincule itens que já existem na própria tela de cadastro',
+  'Seta para voltar',
+  'Ferramentas do estoque em um botão só',
+  'Importar várias planilhas, cada uma para o seu lugar',
+  'Completar, membros, escalas, organograma e ministérios mais organizados',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

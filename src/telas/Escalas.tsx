@@ -50,11 +50,22 @@ export function Escalas({ ctx }: { ctx: Contexto }) {
     return (
       <>
         {voltar}
-        <h1>{ev.nome}</h1>
-        <p className="muted">{diaHora(ev.inicio)}</p>
+        <h1>Escala</h1>
         {erro && <p className="erro" role="alert">{erro}</p>}
-        <div className="card"><pre className="mensagem-zap">{texto.replace(/\*/g, '')}</pre></div>
-        <div className="acoes">
+        <section className="card escala-cartao" aria-label={ev.nome}>
+          <header>
+            <span className="evento-data" aria-hidden="true"><b>{new Date(ev.inicio).getDate()}</b><small>{new Date(ev.inicio).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small></span>
+            <div><h2>{ev.nome}</h2><span>{diaHora(ev.inicio)} · {m.nome}</span></div>
+          </header>
+          <ul>{[...new Set(ev.escalas.map(s => s.funcao))].map(f => <li key={f}>
+            <small>{f}</small>
+            <div>{ev.escalas.filter(s => s.funcao === f).map(s => { const n = nomes.get(s.membro_id) ?? 'Alguém'; return <span key={s.membro_id} className="pessoa-escalada"><i style={{ ['--cat' as string]: corDe(n) }} aria-hidden="true">{iniciais(n)}</i>{n}</span> })}</div>
+          </li>)}</ul>
+          {ev.escalas.length === 0 && <p className="muted">Ninguém escalado ainda.</p>}
+          {ev.recado && <p className="recado">{ev.recado}</p>}
+          <details><summary>Ver a mensagem do WhatsApp</summary><pre className="mensagem-zap">{texto.replace(/\*/g, '')}</pre></details>
+        </section>
+        <div className="acoes escala-acoes">
           <a className="btn" href={linkWhatsApp(texto)} target="_blank" rel="noopener noreferrer">Enviar no WhatsApp</a>
           <button className="btn btn-sec" onClick={() => void navigator.clipboard.writeText(texto).then(() => avisar('Mensagem copiada'), () => setErro('Não foi possível copiar.'))}>Copiar mensagem</button>
           {ctx.podeEscalar && <button className="btn btn-sec" onClick={() => ir({ t: 'editar', id: ev.id })}>Editar</button>}

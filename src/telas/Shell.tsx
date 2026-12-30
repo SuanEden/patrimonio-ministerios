@@ -69,7 +69,7 @@ const ROTAS_MINISTERIO: Rota[] = ['membros', 'escalas', 'ministerios']
 const ROTAS_DINHEIRO: Rota[] = ['caixa', 'orcamentos']
 const PASTAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
   // "agenda" é a outra metade de "Reservas e empréstimos"
-  { titulo: 'Estoque', icone: 'estoque', rotas: ['estoque', 'emprestimos', 'locais', 'inventario', 'etiquetas', 'completar', 'importar'] },
+  { titulo: 'Estoque', icone: 'estoque', rotas: ['estoque', 'emprestimos'] },
   { titulo: 'Ministério', icone: 'membros', rotas: ['membros', 'escalas', 'ministerios'] },
   { titulo: 'Dinheiro', icone: 'orcamentos', rotas: ['caixa', 'orcamentos'] },
   { titulo: 'Análises', icone: 'relatorios', rotas: ['relatorios'] },
@@ -181,7 +181,8 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
     if (!history.state?.p) return history.replaceState({ p: { rota, vista } }, '')
     if (veioDoVoltar || JSON.stringify(antes) === JSON.stringify({ rota, vista })) return
     const saiuDoFormulario = antes.rota === 'estoque' && antes.vista.t === 'form'
-    history[saiuDoFormulario ? 'replaceState' : 'pushState']({ p: { rota, vista } }, '')
+    const n = (history.state?.n as number | undefined) ?? 0
+    history[saiuDoFormulario ? 'replaceState' : 'pushState']({ p: { rota, vista }, n: saiuDoFormulario ? n : n + 1 }, '')
   }, [rota, vista])
   useEffect(() => {
     const voltar = (e: PopStateEvent) => {
@@ -200,6 +201,16 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
     addEventListener('popstate', voltar)
     return () => removeEventListener('popstate', voltar)
   }, [mostrar])
+
+  // Seta de voltar: fecha a parte aberta da tela ou volta à tela anterior.
+  const voltarTela = () => {
+    const interno = [...document.querySelectorAll<HTMLButtonElement>('.tela button')].find(x => x.textContent?.startsWith('←'))
+    if (interno) return interno.click()
+    if ((history.state?.n as number | undefined)) history.back()
+    else ir('inicio')
+  }
+
+  const seta = rota !== 'inicio' && <button className="voltar-tela no-print" aria-label="Voltar para a tela anterior" title="Voltar" onClick={voltarTela}>←</button>
 
   const abrirCodigo = useCallback((codigo: string) => {
     const e = equipamentos.find(x => x.codigo === codigo)
@@ -244,7 +255,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         ) : <span className="muted">{atual.ministerio.nome}</span>}
         <div className="grupo">{PRINCIPAIS.map(id => itemLateral(id))}</div>
         {PASTAS.map(p => {
-          const tem = p.rotas.includes(rota === 'agenda' ? 'emprestimos' : rota)
+          const tem = p.titulo === 'Estoque' ? ROTAS_ESTOQUE.includes(rota as AbaEstoque) : p.rotas.includes(rota)
           const aberta = pastas[p.titulo] ?? tem // a pasta da tela atual já vem aberta
           return (
             <div key={p.titulo} className="pasta">
@@ -266,7 +277,9 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
       </nav>
 
       <main className="conteudo" data-rota={rota}>
+        {!computador && seta}
         <div className="topo no-print">
+          {computador && seta}
           <div className="cabeca">
             <div><small>Ministério · {cargo}</small><strong>{atual.ministerio.nome}</strong></div>
             <span className="avatar" aria-hidden="true">{inicial}</span>
@@ -284,7 +297,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {aviso && <p className="erro" role="alert">{aviso}</p>}
         {!carregado && !erro && <div className="esqueleto" role="status"><span className="so-leitor">Carregando estoque…</span><i /><i /><i /></div>}
         <div className="tela" data-dir={dir} key={rota === 'estoque' ? `estoque-${vista.t}` : rota}>
-        {ROTAS_ESTOQUE.includes(rota as AbaEstoque) && (rota !== 'estoque' || vista.t === 'lista') && <AbasEstoque rota={rota} ir={ir} podeImportar={ctx.ehAdmin} semMenu={computador} />}
+        {ROTAS_ESTOQUE.includes(rota as AbaEstoque) && (rota !== 'estoque' || vista.t === 'lista') && <AbasEstoque rota={rota} ir={ir} podeImportar={ctx.ehAdmin} soFerramentas={computador} />}
         {!computador && ROTAS_MINISTERIO.includes(rota) && <MenuSecao nome="Menu do ministério" rota={rota} ir={ir}
           opcoes={permitidas(ROTAS_MINISTERIO).map(id => ({ id, rotulo: id === 'membros' ? 'Membros' : id === 'ministerios' ? 'Todos os ministérios' : rotulo(id) }))} />}
         {!computador && ROTAS_DINHEIRO.includes(rota) && <MenuSecao nome="Menu do dinheiro" rota={rota} ir={ir}
@@ -304,7 +317,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           {rota === 'escalas' && !offline && <Escalas ctx={ctx} />}
           {rota === 'caixa' && !offline && atual.papel !== 'leitor' && <Caixa key={atual.ministerio.id} ctx={ctx} verOrcamentos={() => ir('orcamentos')} />}
           {rota === 'orcamentos' && !offline && <Orcamentos ctx={ctx} abrir={abrir} />}
-          {rota === 'importar' && !offline && <Importar ctx={ctx} />}
+          {rota === 'importar' && !offline && <Importar ctx={ctx} pastor={pastor} meuNome={eu?.nome ?? 'Pastor'} aoMudar={aoMudar} />}
           {['inventario', 'emprestimos', 'orcamentos', 'importar', 'escalas', 'caixa'].includes(rota) && offline && <><h1>{titulo}</h1><div className="card"><p>Esta área precisa de conexão.</p></div></>}
         </Suspense>
         {rota === 'mais' && (

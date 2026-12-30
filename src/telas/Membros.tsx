@@ -19,6 +19,10 @@ import { avisar, confirmar } from '../lib/interacao'
 // Cargos da liderança geral: só o primeiro pastor dá (o banco confere).
 const GERAL: Record<string, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral' }
 
+const SOBRE_CARGO: Record<string, string> = {
+  pastor: 'Todos os ministérios.', coordenador: 'Coordena todos os ministérios.',
+  admin: 'Tudo no ministério, inclusive membros.', editor: 'Ajuda o líder em tudo, menos colocar e apagar membros.', leitor: 'Consulta e escaneia.',
+}
 const iniciais = (nome: string) => { const p = nome.trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)); return ((p[0]?.[0] ?? '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() }
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
@@ -51,6 +55,7 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
   const [ver, setVer] = useState<'lista' | 'organograma'>('lista')
   const [editando, setEditando] = useState('')
   const [aberto, setAberto] = useState('')
+  const [adicionando, setAdicionando] = useState(false)
   const [minhaSenha, setMinhaSenha] = useState(false)
   const [tambem, setTambem] = useState<string[]>([])
   const [destino, setDestino] = useState(ctx.vinculo.ministerio.id)
@@ -164,6 +169,7 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
             : 'Só o líder cadastra membros. Você pode consultar quem participa.'}
         </p>
       </div>
+      {ctx.ehLider && !adicionando && <button type="button" className="btn novo-membro" onClick={() => setAdicionando(true)}>+ Adicionar membro</button>}
       {erro && !escolhido && <p className="erro" role="alert">{erro}</p>}
       {recado && <p className="ok" role="status">{recado}</p>}
       {acesso && <div className="card" role="status" ref={d => d?.scrollIntoView({ block: 'center' })}>
@@ -227,27 +233,37 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
           {ctx.ehAdmin && editando === m.id && <EditarPessoa ctx={ctx} m={m} fechar={() => setEditando('')} />}
         </div>
       </dialog>)(escolhido)}
-      {ctx.ehLider && (
-        <form className="card form-grande" onSubmit={adicionar}>
+      {ctx.ehLider && adicionando && (
+        <form className="card form-grande passos" onSubmit={adicionar} ref={d => { if (d && !d.dataset.visto) { d.dataset.visto = '1'; d.scrollIntoView({ block: 'start', behavior: 'smooth' }) } }}>
           <h2>Adicionar membro</h2>
-          <div className="grade">
-            <label>Nome<input required minLength={2} maxLength={120} value={nome} onChange={e => setNome(e.target.value)} /></label>
-            <label>Telefone<input maxLength={30} inputMode="tel" value={telefone} onChange={e => setTelefone(e.target.value)} /></label>
-            <label>E-mail (usado para entrar)<input type="email" maxLength={200} value={email} onChange={e => setEmail(e.target.value)} /></label>
-            <label>Senha (vazio: o sistema cria uma)<input minLength={8} maxLength={72} autoComplete="off" value={senha} onChange={e => setSenha(e.target.value)} /></label>
-            <label>Ministério<Seletor value={destino} onChange={e => setDestino(e.target.value)}>
-              {lidero.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
-            </Seletor></label>
-            <label>Cargo
-              <Seletor value={papel} onChange={e => setPapel(e.target.value as typeof papel)}>
-                {Object.entries(souDono ? { ...GERAL, ...PAPEL } : PAPEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </Seletor>
-            </label>
-            <CampoFuncao ctx={ctx} valor={funcao} mudar={setFuncao} />
-          </div>
-          <TambemEm opcoes={lidero.filter(v => v.ministerio.id !== destino)} marcados={tambem} mudar={setTambem} />
-          <p className="muted">{souDono ? 'Pastor e coordenador geral: todos os ministérios. ' : ''}Líder: tudo no ministério, inclusive membros. Coordenador: ajuda o líder em tudo, menos colocar e apagar membros. Liderado: consulta e escaneia.</p>
-          <div className="acoes"><button className="btn" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Adicionar'}</button></div>
+          <fieldset className="passo"><legend><b aria-hidden="true">1</b>Quem é</legend>
+            <div className="grade">
+              <label>Nome<input autoFocus required minLength={2} maxLength={120} value={nome} onChange={e => setNome(e.target.value)} /></label>
+              <label>Telefone<input maxLength={30} inputMode="tel" value={telefone} onChange={e => setTelefone(e.target.value)} /></label>
+            </div>
+          </fieldset>
+          <fieldset className="passo"><legend><b aria-hidden="true">2</b>Acesso ao sistema</legend>
+            <p className="muted">Com e-mail, o membro já consegue entrar. Sem e-mail, fica só no cadastro.</p>
+            <div className="grade">
+              <label>E-mail (usado para entrar)<input type="email" maxLength={200} value={email} onChange={e => setEmail(e.target.value)} /></label>
+              <label>Senha (vazio: o sistema cria uma)<input minLength={8} maxLength={72} autoComplete="off" value={senha} onChange={e => setSenha(e.target.value)} /></label>
+            </div>
+          </fieldset>
+          <fieldset className="passo"><legend><b aria-hidden="true">3</b>No ministério</legend>
+            <div className="tipos" role="group" aria-label="Cargo">
+              {Object.entries(souDono ? { ...GERAL, ...PAPEL } : PAPEL).map(([k, v]) => <button type="button" key={k} aria-pressed={papel === k} onClick={() => setPapel(k as typeof papel)}>
+                <strong>{v}</strong><small>{SOBRE_CARGO[k]}</small></button>)}
+            </div>
+            <div className="grade">
+              <label>Ministério<Seletor value={destino} onChange={e => setDestino(e.target.value)}>
+                {lidero.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
+              </Seletor></label>
+              <CampoFuncao ctx={ctx} valor={funcao} mudar={setFuncao} />
+            </div>
+            <TambemEm opcoes={lidero.filter(v => v.ministerio.id !== destino)} marcados={tambem} mudar={setTambem} />
+          </fieldset>
+          <div className="acoes"><button className="btn" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Adicionar'}</button>
+            <button type="button" className="btn btn-sec" onClick={() => setAdicionando(false)}>Fechar</button></div>
         </form>
       )}
       </>}

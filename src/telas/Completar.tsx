@@ -25,7 +25,9 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
   const total = ctx.equipamentos.filter(e => e.situacao !== 'baixado').length
   const prontos = total - pendentes.length
   const feito = total ? Math.round((prontos / total) * 100) : 100
-  const lista = filtro === 'tudo' ? pendentes : pendentes.filter(e => falta(e, filtro))
+  const filtrados = filtro === 'tudo' ? pendentes : pendentes.filter(e => falta(e, filtro))
+  const [quantos, setQuantos] = useState(20)
+  const lista = filtrados.slice(0, quantos)
   const { locais: cadastrados } = useLocais(ctx.vinculo.ministerio.id)
   const locais = [...new Set([...(cadastrados ?? []).map(l => l.nome), ...ctx.equipamentos.map(e => e.local).filter(Boolean) as string[]])].sort()
   const semLocal = pendentes.filter(e => falta(e, 'local'))
@@ -116,26 +118,26 @@ export function Completar({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => 
           <datalist id="locais">{locais.map(l => <option key={l} value={l} />)}</datalist>
           {erro && <p className="erro" role="alert">{erro}</p>}
           <form onSubmit={salvar} noValidate>
-            <ul className="completar">{lista.map(e => (
+            <ul className="completar linhas">{lista.map(e => (
               <li key={e.id} className="card">
                 <div className="completar-topo">
                   <span className="bolinha sigla" style={{ ['--cat' as string]: corDe(e.categoria) }} aria-hidden="true">{e.nome.slice(0, 2)}</span>
                   <span><button type="button" className="link" onClick={() => abrir({ t: 'detalhe', id: e.id })}>{e.nome}</button>
                     <small className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? `${e.quantidade} un.` : 'sem etiqueta')}</small></span>
                 </div>
-                <p className="selos-falta">{FALTAS.filter(([k]) => falta(e, k)).map(([k, r]) => <span key={k}>{r}</span>)}</p>
                 <div className="campos">
-                  {falta(e, 'valor') && <input inputMode="decimal" aria-label={`Valor de ${e.nome}`} placeholder={e.tipo === 'consumivel' ? 'Valor por unidade' : 'Valor (R$)'}
-                    value={rascunhos[e.id]?.valor ?? ''} onChange={ev => escrever(e.id, { valor: ev.target.value })} />}
-                  {falta(e, 'local') && <input list="locais" aria-label={`Local de ${e.nome}`} placeholder="Local"
-                    value={rascunhos[e.id]?.local ?? ''} onChange={ev => escrever(e.id, { local: ev.target.value })} />}
-                  {falta(e, 'categoria') && <input list="categorias" aria-label={`Categoria de ${e.nome}`} placeholder="Categoria"
-                    value={rascunhos[e.id]?.categoria ?? ''} onChange={ev => escrever(e.id, { categoria: ev.target.value })} />}
-                  {falta(e, 'foto') && <label className="btn btn-sec foto-botao"><Icone nome="imagem" tamanho={18} />{ocupado === e.id ? 'Enviando…' : 'Foto'}
-                    <input type="file" accept="image/*" disabled={!!ocupado} aria-label={`Foto de ${e.nome}`} onChange={ev => { void foto(e.id, ev.target.files?.[0]); ev.target.value = '' }} /></label>}
+                  {falta(e, 'valor') ? <label>Valor<input inputMode="decimal" aria-label={`Valor de ${e.nome}`} placeholder={e.tipo === 'consumivel' ? 'por unidade' : '0,00'}
+                    value={rascunhos[e.id]?.valor ?? ''} onChange={ev => escrever(e.id, { valor: ev.target.value })} /></label> : <span className="ja">✓ Valor</span>}
+                  {falta(e, 'local') ? <label>Local<input list="locais" aria-label={`Local de ${e.nome}`} placeholder="Escolher"
+                    value={rascunhos[e.id]?.local ?? ''} onChange={ev => escrever(e.id, { local: ev.target.value })} /></label> : <span className="ja">✓ Local</span>}
+                  {falta(e, 'categoria') ? <label>Categoria<input list="categorias" aria-label={`Categoria de ${e.nome}`} placeholder="Escolher"
+                    value={rascunhos[e.id]?.categoria ?? ''} onChange={ev => escrever(e.id, { categoria: ev.target.value })} /></label> : <span className="ja">✓ Categoria</span>}
+                  {falta(e, 'foto') ? <label className="btn btn-sec foto-botao"><Icone nome="imagem" tamanho={18} />{ocupado === e.id ? 'Enviando…' : 'Foto'}
+                    <input type="file" accept="image/*" disabled={!!ocupado} aria-label={`Foto de ${e.nome}`} onChange={ev => { void foto(e.id, ev.target.files?.[0]); ev.target.value = '' }} /></label> : <span className="ja">✓ Foto</span>}
                 </div>
               </li>
             ))}</ul>
+            {filtrados.length > lista.length && <button type="button" className="btn btn-sec mostrar-mais" onClick={() => setQuantos(q => q + 20)}>Mostrar mais ({filtrados.length - lista.length})</button>}
             {mexidos.length > 0 && <button className="btn salvar-fixo" disabled={!!ocupado} aria-busy={ocupado === 'salvar'}>{ocupado === 'salvar' ? 'Salvando…' : `Salvar ${mexidos.length} ${mexidos.length === 1 ? 'item' : 'itens'}`}</button>}
           </form>
         </>

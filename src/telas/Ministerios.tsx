@@ -96,7 +96,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
       <div className="no-print">
       <h1>Ministérios</h1>
       {erro && <p className="erro" role="alert">{erro}</p>}
-      {somas && <section className="panorama" aria-label="Patrimônio da igreja">
+      {somas && <section className="panorama saldo-caixa" aria-label="Patrimônio da igreja">
         <p>Patrimônio de todos os ministérios</p>
         <div className="panorama-valor"><strong className="valor">{partesDoValor(moeda(totalGeral))[0]}<span>{partesDoValor(moeda(totalGeral))[1]}</span></strong></div>
         <p>{itensGeral} {itensGeral === 1 ? 'item' : 'itens'}{paradas > 0 && <b className="tom-aviso"> · {paradas} em manutenção</b>}</p>
@@ -105,7 +105,10 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
         {caixas && <div><small>Em caixa (todos)</small><b className="caixa-mais">{moeda([...caixas.values()].reduce((s, v) => s + v, 0))}</b></div>}
         {projetos && <div><small>Projetos abertos</small><b>{projetos.length}</b></div>}
       </div>}
-      {somas && <div className="acoes no-print"><button className="btn btn-sec" onClick={() => window.print()}>Relatório geral (PDF)</button></div>}
+      <div className="acoes no-print">
+        {!novo && <button className="btn" onClick={() => setNovo(true)}>+ Novo ministério</button>}
+        {somas && <button className="btn btn-sec" onClick={() => window.print()}>Relatório geral (PDF)</button>}
+      </div>
       <ul className="ministerios">{vinculos.map(v => {
         const r = resumo.find(x => x.id === v.ministerio.id)
         const valor = somas?.get(v.ministerio.id)?.valor ?? 0
@@ -124,7 +127,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
           </li>
         )
       })}</ul>
-      {!novo ? <button className="btn btn-sec" onClick={() => setNovo(true)}>+ Novo ministério</button> : (
+      {novo && (
         <form className="card form-grande" onSubmit={criar}>
           <h2>Novo ministério</h2>
           {faltam.length > 0 && <div className="sugestoes">{faltam.map(n => <button type="button" key={n} className="chip" onClick={() => escolher(n)}>{n}</button>)}</div>}

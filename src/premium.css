@@ -584,3 +584,52 @@ button.barra-toque { cursor: pointer; }
 .vincular small { color: var(--muted); }
 .vincular input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; flex: none; }
 .passos input[type='file']::file-selector-button { margin-right: 10px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--primary-soft); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+/* 5.7: voltar, completar, organograma, escala, ministérios, orçamentos */
+.voltar-tela { display: grid; place-items: center; width: 44px; height: 44px; margin: 8px 0 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--primary); font: 800 20px/1 inherit; cursor: pointer; box-shadow: var(--sombra); }
+.voltar-tela:hover { border-color: var(--ouro); }
+.completar.linhas { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.completar.linhas > li { display: grid; gap: 10px; }
+.completar.linhas .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.completar.linhas .campos label:not(.btn) { display: grid; gap: 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.completar.linhas .campos .foto-botao { justify-content: center; margin: 0; }
+.completar.linhas .ja { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 14px; background: var(--primary-soft); color: var(--success); font-size: 13px; font-weight: 800; }
+@media (min-width: 1000px) { .completar.linhas > li { grid-template-columns: 260px minmax(0, 1fr); align-items: center; } .completar.linhas .campos { grid-template-columns: 1fr 1.3fr 1.3fr 110px; } }
+.mostrar-mais { justify-self: center; }
+.org-arvore section + section { padding-top: 34px; }
+.org-arvore section + section::before { height: 30px; width: 3px; margin-left: -1px; }
+.org-arvore section + section li::before, .org-arvore section + section.varios li::after { display: none; }
+.org-arvore h3 { margin: 0 0 10px; padding: 4px 16px; border: 1px solid var(--ouro); border-radius: 999px; background: var(--surface); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.org-arvore ul { flex-wrap: wrap; justify-content: center; max-width: 960px; }
+.novo-membro { justify-self: start; align-self: flex-start; }
+.escala-cartao { display: grid; gap: 14px; border-top: 3px solid var(--ouro); }
+.escala-cartao header { display: flex; gap: 14px; align-items: center; }
+.escala-cartao h2 { margin: 0; }
+.escala-cartao header span:not(.evento-data) { color: var(--muted); }
+.escala-cartao ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.escala-cartao li { display: grid; gap: 6px; align-content: start; padding: 12px; border: 1px solid var(--border); border-radius: 16px; }
+.escala-cartao li > small { color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.pessoa-escalada { display: flex; gap: 8px; align-items: center; font-weight: 700; min-height: 36px; }
+.pessoa-escalada i { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--cat); color: #111a25; font-style: normal; font-size: 12px; font-weight: 800; }
+.escala-cartao .recado { margin: 0; padding: 10px 12px; border-left: 4px solid var(--ouro); background: var(--primary-soft); border-radius: 10px; }
+.escala-cartao summary { cursor: pointer; min-height: 40px; font-weight: 700; color: var(--primary); }
+.escala-acoes .btn-perigo { margin-left: auto; }
+.ministerios { align-items: stretch; margin-block: 14px; }
+.ministerios li { display: flex; flex-direction: column; }
+.ministerios li .ministerio { flex: 1; }
+.ministerios .apagar { align-self: flex-end; }
+.projetos { margin-block: 14px; }
+[data-rota='ministerios'] .caixa-mes { margin-top: 10px; }
+/* importar com destino */
+.arquivo { display: grid; gap: 12px; border-top: 3px solid var(--ouro); }
+.arquivo-topo { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: end; }
+.arquivo-topo h2 { margin: 0; overflow-wrap: anywhere; }
+.arquivo-topo label { display: grid; gap: 4px; min-width: 220px; }
+.arquivo .card { box-shadow: none; border: 1px solid var(--border); }
+.destinos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.destinos li { display: grid; gap: 2px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; overflow-wrap: anywhere; }
+.destinos li.fora { opacity: .55; }
+@media (min-width: 761px) { .voltar-tela { margin: 0; flex: none; } }
+.completar-topo .link { text-align: left; }
+.ministerios li { position: relative; }
+.ministerios .apagar { position: absolute; right: 12px; bottom: 4px; }
+.ministerios li:has(.apagar) .ministerio { padding-bottom: 38px; }

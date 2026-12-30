@@ -4,7 +4,7 @@ import { Icone } from '../lib/icones'
 export interface OpcaoMenu<T extends string> { id: T; rotulo: string; tambem?: T }
 
 /** Botão no canto direito que abre as telas de uma seção (Estoque, Ministério). */
-export function MenuSecao<T extends string>({ nome, opcoes, rota, ir }: { nome: string; opcoes: OpcaoMenu<T>[]; rota: string; ir: (r: T) => void }) {
+export function MenuSecao<T extends string>({ nome, opcoes, rota, ir, semEscolha }: { nome: string; opcoes: OpcaoMenu<T>[]; rota: string; ir: (r: T) => void; semEscolha?: string }) {
   const [aberto, setAberto] = useState(false)
   const atual = opcoes.find(a => rota === a.id || rota === a.tambem)
   useEffect(() => {
@@ -15,7 +15,7 @@ export function MenuSecao<T extends string>({ nome, opcoes, rota, ir }: { nome: 
   }, [aberto])
   return (
     <div className="menu-estoque no-print">
-      <button className="btn btn-sec" aria-haspopup="true" aria-expanded={aberto} aria-label={nome} onClick={() => setAberto(x => !x)}><Icone nome="mais" tamanho={20} />{atual?.rotulo}</button>
+      <button className="btn btn-sec" aria-haspopup="true" aria-expanded={aberto} aria-label={nome} onClick={() => setAberto(x => !x)}><Icone nome="mais" tamanho={20} />{atual?.rotulo ?? semEscolha}</button>
       {aberto && <>
         <div className="menu-fundo" onClick={() => setAberto(false)} />
         <ul>{opcoes.map(a => (

@@ -14,10 +14,12 @@ const ABAS: OpcaoMenu<AbaEstoque>[] = [
 ]
 
 /** Tudo que é sobre os equipamentos fica dentro do Estoque. */
-export function AbasEstoque({ rota, ir, podeImportar, semMenu }: { rota: string; ir: (r: AbaEstoque) => void; podeImportar: boolean; semMenu?: boolean }) {
+export function AbasEstoque({ rota, ir, podeImportar, soFerramentas }: { rota: string; ir: (r: AbaEstoque) => void; podeImportar: boolean; soFerramentas?: boolean }) {
   return (
     <>
-      {!semMenu && <MenuSecao nome="Menu do estoque" opcoes={ABAS.filter(a => a.id !== 'importar' || podeImportar)} rota={rota} ir={ir} />}
+      {/* No computador, Itens e Reservas estão no menu lateral; aqui ficam as ferramentas de pouco uso. */}
+      <MenuSecao nome={soFerramentas ? 'Ferramentas do estoque' : 'Menu do estoque'} rota={rota} ir={ir} semEscolha={soFerramentas ? 'Ferramentas' : undefined}
+        opcoes={ABAS.filter(a => (a.id !== 'importar' || podeImportar) && !(soFerramentas && (a.id === 'estoque' || a.id === 'emprestimos')))} />
       {(rota === 'emprestimos' || rota === 'agenda') && (
         <div className="chips no-print" role="group" aria-label="Reservas ou empréstimos">
           <button className="chip" aria-pressed={rota === 'emprestimos'} onClick={() => ir('emprestimos')}>Empréstimos (entre ministérios)</button>

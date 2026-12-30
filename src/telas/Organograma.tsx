@@ -32,11 +32,10 @@ export function Organograma({ membros, extra }: { membros: Membro[]; extra?: (me
   const mover = (e: PointerEvent) => { const a = arraste.current, q = quadro.current; if (a && q) { q.scrollLeft = a.l - (e.clientX - a.x); q.scrollTop = a.t - (e.clientY - a.y) } }
   const soltar = () => { arraste.current = null }
 
-  const cartao = (p: Pessoa, i: number) => (
+  const cartao = (p: Pessoa) => (
     <button key={p.id} className="org-cartao" aria-pressed={escolhida === p.id} onClick={() => setEscolhida(escolhida === p.id ? null : p.id)}>
       <span className="iniciais" style={{ ['--cat' as string]: corDe(p.nome) }} aria-hidden="true">{iniciais(p.nome)}</span>
       <span><strong>{p.nome}</strong><small>{p.cargo}</small>{p.funcao && <small>{p.funcao}</small>}</span>
-      {lista[i + 1] && <em title="Membros no nível abaixo">👥 {lista[i + 1].pessoas.length}</em>}
     </button>
   )
 
@@ -49,9 +48,10 @@ export function Organograma({ membros, extra }: { membros: Membro[]; extra?: (me
       </div>
       <div className="org-quadro" ref={quadro} onPointerDown={pegar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>
         <div className="org-arvore" style={{ zoom }}>
-          {lista.map((n, i) => (
+          {lista.map(n => (
             <section key={n.titulo} aria-label={n.titulo} className={n.pessoas.length > 1 ? 'varios' : undefined}>
-              <ul>{n.pessoas.map(p => <li key={p.id}>{cartao(p, i)}</li>)}</ul>
+              <h3>{n.titulo} · {n.pessoas.length}</h3>
+              <ul>{n.pessoas.map(p => <li key={p.id}>{cartao(p)}</li>)}</ul>
             </section>
           ))}
         </div>
