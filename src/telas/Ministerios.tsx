@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { MarcaIgreja } from './MarcaIgreja'
 import { Seletor } from './Seletor'
 import { Barras } from './Barras'
 import { CARGO_GERAL } from '../lib/formato'
@@ -153,6 +154,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
       </form></details>}
       </div>
       <article className="so-impressao">
+        <MarcaIgreja />
         <div className="pdf-cabecalho"><span>Relatório geral dos ministérios</span><span>{new Date().toLocaleDateString('pt-BR')}</span></div>
         <table>
           <thead><tr><th>Ministério</th><th>Membros</th><th>Itens</th><th>Patrimônio</th><th>Em caixa</th><th>Projetos abertos</th></tr></thead>

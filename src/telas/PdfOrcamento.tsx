@@ -1,6 +1,7 @@
 import { dataBR, moeda } from '../lib/formato'
 import { emGrupos, PRIORIDADE, STATUS_ORCAMENTO, subtotal, totais, type ItemOrcamento, type Orcamento } from '../lib/orcamento'
 import { Assinaturas } from './Capa'
+import { MarcaIgreja } from './MarcaIgreja'
 
 /** Folha do orçamento: só aparece na impressão / "Salvar como PDF". */
 export function PdfOrcamento({ o, itens, ministerio, responsavel, equipe, emCaixa, partes }: {
@@ -17,7 +18,7 @@ export function PdfOrcamento({ o, itens, ministerio, responsavel, equipe, emCaix
   return (
     <article className="so-impressao pdf-orc">
       <header>
-        <div><small>Orçamento · Ministério {ministerio}</small><h1>{o.nome}</h1></div>
+        <div><MarcaIgreja /><small>Orçamento · Ministério {ministerio}</small><h1>{o.nome}</h1></div>
         <div className="emitido"><small>Emitido em</small><b>{new Date().toLocaleDateString('pt-BR')}</b></div>
       </header>
       <dl className="meta">

@@ -783,3 +783,10 @@ button.barra-toque { cursor: pointer; }
 .pdf-orc .barra-orc i { height: 8px; border-radius: 9px; background: #e8edf4; overflow: hidden; }
 .pdf-orc .barra-orc i b { display: block; height: 100%; background: #1f4e8c; }
 .pdf-orc .rodape { margin-top: 14px; text-align: center; font-size: 10px; color: #8593a8; }
+/* logo e nome da igreja nos relatórios */
+.marca-igreja { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 14px; }
+.marca-igreja i { display: grid; place-items: center; width: 34px; height: 42px; border-radius: 8px; background: #0f2038; border: 1px solid var(--ouro); flex: none; }
+.marca-igreja img { width: 20px; height: auto; }
+.marca-igreja strong { letter-spacing: .04em; text-transform: uppercase; }
+.capa .marca-igreja span { opacity: 1; }
+@media print { .marca-igreja, .marca-igreja * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
