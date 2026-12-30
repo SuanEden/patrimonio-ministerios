@@ -2,9 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Caixa com o saldo em destaque',
-  'O Caixa mostra quanto falta comprar nos orçamentos',
-  'Novo orçamento em um botão no alto',
+  'Relatório aparece primeiro, com um botão Baixar no alto',
+  'Toque em uma categoria ou local para ver os itens no Estoque',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

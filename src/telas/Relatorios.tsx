@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { Contexto } from '../lib/contexto'
+import type { Contexto, Vista } from '../lib/contexto'
 import { baixarArquivo, paraCSV } from '../lib/csv'
 import { CONSERVACAO, dataBR, estadoGarantia, estadoManutencao, moeda, SITUACAO, TIPO_MOVIMENTACAO } from '../lib/formato'
 import { carregarMovimentacoesPeriodo, resumoPor } from '../lib/relatorios'
@@ -12,7 +12,8 @@ import { coresDistintas } from '../lib/cores'
 
 const hoje = () => new Date().toISOString().slice(0, 10)
 
-export function Relatorios({ ctx }: { ctx: Contexto }) {
+export function Relatorios({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => void }) {
+  const [baixar, setBaixar] = useState(false)
   const [aba, setAba] = useState<'equipamentos' | 'dinheiro' | 'pessoas'>('equipamentos')
   const [dias, setDias] = useState('90')
   const [erro, setErro] = useState('')
@@ -60,30 +61,38 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
     setOcupado(false)
   }
 
-  const Tabela = ({ titulo, linhas }: { titulo: string; linhas: { nome: string; itens: number; valor: number }[] }) => (
+  // Tocar no nome abre o Estoque já filtrado. "Sem categoria" e "Sem local" não têm filtro.
+  const verNoEstoque = (campo: 'categoria' | 'local', nome: string) => ctx.equipamentos.some(e => e[campo] === nome) ? () => abrir({ t: 'lista', [campo]: nome }) : undefined
+
+  const Tabela = ({ titulo, campo, linhas }: { titulo: string; campo: 'categoria' | 'local'; linhas: { nome: string; itens: number; valor: number }[] }) => (
     <table className="tabela"><caption>{titulo}</caption><thead><tr><th>Nome</th><th>Unidades</th><th>Valor</th></tr></thead>
-      <tbody>{linhas.map(l => <tr key={l.nome}><td>{l.nome}</td><td>{l.itens}</td><td className="valor">{moeda(l.valor)}</td></tr>)}</tbody></table>
+      <tbody>{linhas.map(l => <tr key={l.nome}><td>{verNoEstoque(campo, l.nome) ? <button type="button" className="ver-filtrado" onClick={verNoEstoque(campo, l.nome)}>{l.nome} ›</button> : l.nome}</td><td>{l.itens}</td><td className="valor">{moeda(l.valor)}</td></tr>)}</tbody></table>
   )
 
   return (
     <>
       <div className="no-print">
-        <h1>Relatórios</h1>
+        <div className="relatorio-topo">
+          <h1>Relatórios</h1>
+          <button className="btn" aria-expanded={baixar} onClick={() => setBaixar(x => !x)}>Baixar</button>
+        </div>
+        {baixar && <div className="card form-grande baixar" role="group" aria-label="Baixar">
+          <div className="acoes"><button className="btn" onClick={() => { setBaixar(false); setTimeout(() => window.print(), 50) }}>Salvar em PDF</button></div>
+          {aba === 'equipamentos' && <>
+            <p className="muted">Planilhas (CSV, abrem no Excel e no Google Planilhas)</p>
+            <div className="acoes">
+              <button className="btn btn-sec" onClick={inventario} disabled={!ctx.equipamentos.length}>Inventário completo</button>
+              <button className="btn btn-sec" onClick={prazos}>Garantias e revisões a vencer</button>
+            </div>
+            <div className="acoes">
+              <label className="com-botao">Movimentações dos últimos
+                <Seletor value={dias} onChange={e => setDias(e.target.value)}><option value="30">30 dias</option><option value="90">90 dias</option><option value="365">1 ano</option></Seletor></label>
+              <button className="btn btn-sec" disabled={ocupado} onClick={() => void movimentacoes()}>{ocupado ? 'Gerando…' : 'Baixar movimentações'}</button>
+            </div>
+          </>}
+        </div>}
         <div className="chips" role="group" aria-label="Relatório de">{([['equipamentos', 'Equipamentos'], ...(ctx.ehAdmin ? [['dinheiro', 'Dinheiro']] as const : []), ['pessoas', 'Membros']] as const).map(([k, r]) => <button key={k} className="chip" aria-pressed={aba === k} onClick={() => setAba(k)}>{r}</button>)}</div>
         {erro && <p className="erro" role="alert">{erro}</p>}
-        {aba === 'equipamentos' && <div className="card form-grande">
-          <h2>Planilhas (CSV, abre no Excel e no Google Planilhas)</h2>
-          <div className="acoes">
-            <button className="btn btn-sec" onClick={inventario} disabled={!ctx.equipamentos.length}>Inventário completo</button>
-            <button className="btn btn-sec" onClick={prazos}>Garantias e revisões a vencer</button>
-          </div>
-          <div className="acoes">
-            <label className="com-botao">Movimentações dos últimos
-              <Seletor value={dias} onChange={e => setDias(e.target.value)}><option value="30">30 dias</option><option value="90">90 dias</option><option value="365">1 ano</option></Seletor></label>
-            <button className="btn btn-sec" disabled={ocupado} onClick={() => void movimentacoes()}>{ocupado ? 'Gerando…' : 'Baixar movimentações'}</button>
-          </div>
-        </div>}
-        <div className="acoes"><button className="btn" onClick={() => window.print()}>Salvar em PDF</button></div>
       </div>
       {aba === 'dinheiro' && ctx.ehAdmin && <Dinheiro ctx={ctx} />}
       {aba === 'pessoas' && <Pessoas ctx={ctx} />}
@@ -99,10 +108,10 @@ export function Relatorios({ ctx }: { ctx: Contexto }) {
           <h3>Itens por categoria</h3>
           <Grafico fatias={porCategoria.map((r, i) => ({ cor: cores[i], peso: r.itens, nome: r.nome, texto: `${r.itens} un.` }))} numero={String(porCategoria.reduce((s, r) => s + r.itens, 0))} legenda="unidades" />
           <h3>Valor por local</h3>
-          <Barras linhas={porLocal.map(r => ({ nome: r.nome, peso: r.valor, texto: moeda(r.valor) }))} />
+          <Barras linhas={porLocal.map(r => ({ nome: r.nome, peso: r.valor, texto: moeda(r.valor), aoTocar: verNoEstoque('local', r.nome) }))} />
         </>}
-        <Tabela titulo="Por categoria" linhas={porCategoria} />
-        <Tabela titulo="Por local" linhas={porLocal} />
+        <Tabela titulo="Por categoria" campo="categoria" linhas={porCategoria} />
+        <Tabela titulo="Por local" campo="local" linhas={porLocal} />
         <Assinaturas />
       </article>}
     </>

@@ -299,7 +299,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           {rota === 'inventario' && !offline && <Inventarios ctx={ctx} />}
           {rota === 'agenda' && <AgendaTela ctx={ctx} abrir={abrir} />}
           {rota === 'emprestimos' && !offline && <Emprestimos ctx={ctx} />}
-          {rota === 'relatorios' && <Relatorios ctx={ctx} />}
+          {rota === 'relatorios' && <Relatorios ctx={ctx} abrir={abrir} />}
           {rota === 'escalas' && !offline && <Escalas ctx={ctx} />}
           {rota === 'caixa' && !offline && atual.papel !== 'leitor' && <Caixa key={atual.ministerio.id} ctx={ctx} verOrcamentos={() => ir('orcamentos')} />}
           {rota === 'orcamentos' && !offline && <Orcamentos ctx={ctx} abrir={abrir} />}

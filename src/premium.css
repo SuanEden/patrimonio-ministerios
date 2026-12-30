@@ -544,3 +544,10 @@ dialog.ficha-membro::backdrop { background: rgba(8, 18, 30, .6); backdrop-filter
 .falta-comprar em { font-style: normal; font-weight: 700; color: var(--warning); text-align: right; }
 .falta-comprar.da em { color: var(--success); }
 .novo-orcamento { justify-self: start; align-self: flex-start; }
+/* tela 6: relatórios */
+.relatorio-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+[data-rota="relatorios"] .relatorio-topo + .chips, [data-rota="relatorios"] .baixar + .chips { margin: 14px 0; }
+[data-rota="relatorios"] .baixar { margin-top: 10px; }
+.ver-filtrado { min-height: 44px; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+button.barra-toque { cursor: pointer; }
+@media print { .ver-filtrado { color: inherit; min-height: 0; } }
