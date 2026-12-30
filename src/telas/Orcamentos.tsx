@@ -10,7 +10,7 @@ import {
 import type { Documento } from '../lib/tipos'
 import { Seletor } from './Seletor'
 import { Grafico } from './Anel'
-import { Assinaturas, Capa } from './Capa'
+import { PdfOrcamento } from './PdfOrcamento'
 import { avisar, confirmar } from '../lib/interacao'
 import { CampoData } from './Data'
 
@@ -322,34 +322,9 @@ function Detalhe({ ctx, abrir, o, itens, recarregar, voltar }: { abrir: (v: Vist
         </details>
       </div>
 
-      <article className="so-impressao">
-        <div className="resumo-relatorio">
-          <Capa titulo={o.nome} ministerio={ctx.vinculo.ministerio.nome} />
-          <p>{o.data_projeto ? `Data do evento: ${dataBR(o.data_projeto)} · ` : ''}Situação: {STATUS_ORCAMENTO[o.status]}</p>
-          {o.justificativa && <p>{o.justificativa}</p>}
-          <div className="pdf-numeros">
-            <div><small>Total a gastar</small><b>{moeda(t.total)}</b></div>
-            {emCaixa !== null && <div><small>Em caixa</small><b>{moeda(emCaixa)}</b></div>}
-            {emCaixa !== null ? <div><small>Falta arrecadar</small><b>{moeda(Math.max(0, t.faltaComprar - emCaixa))}</b></div> : <div><small>Falta comprar</small><b>{moeda(t.faltaComprar)}</b></div>}
-            {t.pago > 0 && <div><small>Já comprado</small><b>{moeda(t.pago)}</b></div>}
-          </div>
-          {fatias.length > 0 && <Grafico key={verPor} fatias={fatias} numero={String(fatias.length)} legenda={fatias.length === 1 ? 'parte' : 'partes'} />}
-          <table>
-            <thead><tr><th>Item</th><th>Qtd</th><th>Unitário</th><th>Subtotal</th></tr></thead>
-            {grupos.map(g => <tbody key={g.grupo}>
-              {grupos.length > 1 && <tr className="pdf-pasta"><th colSpan={3}>{g.grupo || 'Sem pasta'}</th><th>{moeda(g.total)}</th></tr>}
-              {g.itens.map(i => <tr key={i.id}><td>{i.descricao}{i.origem === 'estoque' ? ' (do estoque)' : i.comprado ? ' (comprado)' : ''}
-                {(i.motivo || i.observacao) && <div className="pdf-item">{[i.motivo, i.observacao && `Obs.: ${i.observacao}`].filter(Boolean).join(' · ')}</div>}
-                {i.link && <div className="pdf-item"><a href={i.link}>Onde comprar</a>{i.link_similar && <> · <a href={i.link_similar}>Parecido</a></>}</div>}</td>
-                <td>{i.quantidade}</td><td>{moeda(i.valor_unit_centavos)}</td><td>{moeda(subtotal(i))}</td></tr>)}
-            </tbody>)}
-          </table>
-          {equipe.length > 0 && <p>Equipe: {equipe.map(e => `${nomeMembro(e.membro_id)}${e.funcao ? ` (${e.funcao})` : ''}`).join(', ')}</p>}
-          {o.observacoes && <p>{o.observacoes}</p>}
-          <p className="pdf-item">Preços estimados, sem frete.</p>
-          <Assinaturas />
-        </div>
-      </article>
+      <PdfOrcamento o={o} itens={itens} ministerio={ctx.vinculo.ministerio.nome} emCaixa={emCaixa} partes={pedacos.map(p => ({ nome: p.nome, peso: p.valor }))}
+        responsavel={ctx.membros.find(m => m.id === o.responsavel_id)?.nome}
+        equipe={equipe.map(e => `${nomeMembro(e.membro_id)}${e.funcao ? ` (${e.funcao})` : ''}`)} />
     </>
   )
 }

@@ -739,3 +739,47 @@ button.barra-toque { cursor: pointer; }
 .manut-campos p { margin: 0; }
 .manut-feitas { list-style: none; margin: 0; padding: 0; }
 .manut-feitas li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+/* PDF do orçamento */
+.pdf-orc { font-size: 12px; line-height: 1.45; color: #1b283a; }
+@media print { .pdf-orc, .pdf-orc * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.pdf-orc header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 12px; background: linear-gradient(120deg, #0f2038, #1f4e8c); border-bottom: 4px solid var(--ouro); color: #fff; }
+.pdf-orc header h1 { margin: 2px 0 0; font-size: 24px; color: #fff; }
+.pdf-orc header h1::after { display: none; }
+.pdf-orc header small { display: block; opacity: .85; }
+.pdf-orc .emitido { text-align: right; white-space: nowrap; }
+.pdf-orc .meta { display: flex; gap: 32px; margin: 12px 4px; }
+.pdf-orc .meta dt, .pdf-orc .orc-valores small { font-size: 10px; color: #5d6c80; }
+.pdf-orc .meta dd { margin: 0; font-weight: 700; }
+.pdf-orc .orc-valores { display: flex; gap: 8px; break-inside: avoid; }
+.pdf-orc .orc-valores > div { flex: 1; padding: 10px 12px; border-radius: 10px; background: #f1f6fc; border-top: 3px solid var(--ouro); }
+.pdf-orc .orc-valores small, .pdf-orc .orc-valores b, .pdf-orc .orc-valores em { display: block; }
+.pdf-orc .orc-valores b { font-size: 17px; }
+.pdf-orc .orc-valores em { font-style: normal; font-size: 10px; font-weight: 700; }
+.pdf-orc .orc-valores em.da { color: #17704a; }
+.pdf-orc .orc-valores em.falta { color: #a12b2b; }
+.pdf-orc .orc-valores > div.total { flex: 1.4; background: #12294a; color: #fff; }
+.pdf-orc .orc-valores > div.total small { color: #e8c77e; }
+.pdf-orc .orc-valores > div.total b { font-size: 24px; }
+.pdf-orc section { margin-top: 16px; }
+.pdf-orc .junto, .pdf-orc tr { break-inside: avoid; }
+.pdf-orc h2 { margin: 0 0 8px; padding-bottom: 3px; border-bottom: 2px solid var(--ouro); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #12294a; break-after: avoid; }
+.pdf-orc h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: #5d6c80; }
+.pdf-orc p { margin: 0 0 3px; }
+.so-impressao.pdf-orc table { margin: 0; }
+.so-impressao.pdf-orc th, .so-impressao.pdf-orc td { border: 0; border-bottom: 1px solid #e3e9f2; padding: 6px 8px; vertical-align: top; font-size: 12px; }
+.so-impressao.pdf-orc thead th { font-size: 10px; text-transform: uppercase; color: #5d6c80; border-bottom-color: #b9c6d8; }
+.so-impressao.pdf-orc .n { text-align: right; white-space: nowrap; }
+.so-impressao.pdf-orc tr.orc-pasta th { background: #f1f6fc; color: #12294a; }
+.so-impressao.pdf-orc tr.soma th { border: 0; border-top: 2px solid #12294a; font-size: 14px; }
+.pdf-orc .obs { font-size: 10.5px; color: #5d6c80; }
+.pdf-orc a { color: #1f4e8c; }
+.pdf-orc .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; }
+.pdf-orc .tag.alta { background: #fde4e4; color: #a12b2b; }
+.pdf-orc .tag.media { background: #fdf0d5; color: #8a5a0a; }
+.pdf-orc .tag.baixa { background: #e8edf4; color: #475a75; }
+.pdf-orc .tag.comprado { background: #dcf3e6; color: #17704a; }
+.pdf-orc .barra-orc { display: grid; grid-template-columns: 110px 1fr 140px; gap: 10px; align-items: center; margin: 4px 0; }
+.pdf-orc .barra-orc > span:last-child { text-align: right; }
+.pdf-orc .barra-orc i { height: 8px; border-radius: 9px; background: #e8edf4; overflow: hidden; }
+.pdf-orc .barra-orc i b { display: block; height: 100%; background: #1f4e8c; }
+.pdf-orc .rodape { margin-top: 14px; text-align: center; font-size: 10px; color: #8593a8; }
