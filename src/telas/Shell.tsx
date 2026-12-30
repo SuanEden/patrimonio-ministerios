@@ -145,7 +145,6 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
     return () => window.removeEventListener('online', voltou)
   }, [recarregar])
 
-  const [etiqueta, setEtiqueta] = useState<string | undefined>()
 
   const ctx: Contexto = useMemo(() => {
     const perm = offline ? [] : membros.find(m => m.id === atual.membroId)?.permissoes ?? []
@@ -171,7 +170,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const [leitor, setLeitor] = useState(false)
   const leitorAberto = useRef(false)
   useEffect(() => { leitorAberto.current = leitor }, [leitor])
-  const ir = useCallback((r: Rota) => { setEtiqueta(undefined); if (r === 'escanear') setLeitor(true); else navegar(r, r === 'estoque' ? { t: 'lista' } : posicao.current.vista) }, [navegar])
+  const ir = useCallback((r: Rota) => { if (r === 'escanear') setLeitor(true); else navegar(r, r === 'estoque' ? { t: 'lista' } : posicao.current.vista) }, [navegar])
   const abrir = useCallback((v: Vista) => navegar('estoque', v), [navegar])
 
   // Histórico do navegador: o "voltar" do Android volta uma tela em vez de sair do app.
@@ -305,13 +304,13 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {!computador && ROTAS_DINHEIRO.includes(rota) && <MenuSecao nome="Menu do dinheiro" rota={rota} ir={ir}
           opcoes={permitidas(ROTAS_DINHEIRO).map(id => ({ id, rotulo: rotulo(id) }))} />}
         {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} />}
-        {rota === 'estoque' && <Estoque ctx={{ ...ctx, imprimirEtiqueta: id => { setEtiqueta(id); navegar('etiquetas', { t: 'lista' }) } }} vista={vista} setVista={abrir} />}
+        {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} />}
         {rota === 'completar' && <Completar ctx={ctx} abrir={abrir} />}
         {rota === 'membros' && <Membros ctx={ctx} abrir={abrir} />}
         {rota === 'locais' && <Locais ctx={ctx} />}
         <Suspense fallback={<p className="muted" role="status">Carregando…</p>}>
           {rota === 'ministerios' && pastor && <Ministerios vinculos={vinculos} meuNome={eu?.nome ?? 'Pastor'} aoMudar={aoMudar} abrir={id => { trocar(id); mostrar('inicio', { t: 'lista' }) }} />}
-          {rota === 'etiquetas' && <Etiquetas ctx={ctx} inicial={etiqueta} />}
+          {rota === 'etiquetas' && <Etiquetas ctx={ctx} />}
           {rota === 'inventario' && !offline && <Inventarios ctx={ctx} />}
           {rota === 'agenda' && <AgendaTela ctx={ctx} abrir={abrir} />}
           {rota === 'emprestimos' && !offline && <Emprestimos ctx={ctx} />}

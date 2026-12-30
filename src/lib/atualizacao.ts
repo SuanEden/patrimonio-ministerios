@@ -2,9 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Edite o item direto na ficha, sem botão Editar',
-  'O resto fica em Informações adicionais',
-  'O botão Gerar próxima saiu do cadastro',
+  'Etiquetas são impressas em massa, em Ferramentas → Etiquetas QR',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

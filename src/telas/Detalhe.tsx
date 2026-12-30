@@ -166,7 +166,6 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
           )}
           {podeMexer && (
             <div className="acoes">
-              {e.codigo && ctx.imprimirEtiqueta && <button className="btn btn-sec" onClick={() => ctx.imprimirEtiqueta!(e.id)}>Imprimir etiqueta</button>}
               {e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Cadastrar item vinculado</button>}
               {ctx.ehAdmin && <button className="btn btn-sec perigo" onClick={excluir}>Excluir</button>}
             </div>
