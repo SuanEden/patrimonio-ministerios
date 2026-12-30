@@ -81,12 +81,6 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
   if (vista.id && !editando) return <div className="card"><p>Equipamento não encontrado.</p></div>
   if (editando ? !ctx.podeItem(editando) : !ctx.algumEquip) return <div className="card"><p>Você não tem permissão para mudar este item.</p></div>
 
-  async function gerarEtiqueta() {
-    const { data, error } = await cliente().rpc('proxima_etiqueta', { m: ctx.vinculo.ministerio.id })
-    if (error || !data) return setErro('Não foi possível gerar a etiqueta agora.')
-    set('codigo', data as string)
-  }
-
   async function escolherFoto(arquivo: File | undefined) {
     if (!arquivo) return
     setErro('')
@@ -211,10 +205,7 @@ export function Formulario({ ctx, vista, setVista }: { ctx: Contexto; vista: Ext
         <div className="grade">
           {patrimonio && (
             <label>Etiqueta
-              <span className="com-botao">
-                <input value={c.codigo} placeholder={`${ctx.vinculo.ministerio.sigla}-0001`} maxLength={11} onChange={e => set('codigo', e.target.value.toUpperCase())} />
-                <button type="button" className="btn btn-sec" onClick={gerarEtiqueta}>Gerar próxima</button>
-              </span>
+              <input value={c.codigo} placeholder={`${ctx.vinculo.ministerio.sigla}-0001`} maxLength={11} onChange={e => set('codigo', e.target.value.toUpperCase())} />
             </label>
           )}
           {!patrimonio && (

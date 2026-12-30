@@ -2,7 +2,8 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Editar e cadastrar item em abas separadas',
+  'Troque o local direto na ficha do item',
+  'O botão Gerar próxima saiu do cadastro',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

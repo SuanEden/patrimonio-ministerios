@@ -13,10 +13,13 @@ import { corDe } from '../lib/cores'
 import { iconeDe } from '../lib/aparencia'
 import { Seletor } from './Seletor'
 import { onde } from '../lib/ligados'
+import { useLocais } from '../lib/locais'
 import { avisar, confirmar } from '../lib/interacao'
 
 export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void; lido?: boolean }) {
   const podeMexer = ctx.podeItem(e)
+  const { locais } = useLocais(ctx.vinculo.ministerio.id)
+  const trocaLocal = podeMexer && e.situacao !== 'baixado' && !!locais
   const [foto, setFoto] = useState<string | null>(null)
   const [docs, setDocs] = useState<Documento[] | null>(null)
   const [erro, setErro] = useState('')
@@ -104,6 +107,18 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
   }
   const limpeza = estadoLimpeza(e)
 
+  async function mudarLocal(local: string) {
+    if (local === (e.local ?? '')) return
+    setErro('')
+    // O que está vinculado anda junto. O lugar exato antigo deixa de valer.
+    const ids = [e.id, ...anexos.filter(a => ctx.podeItem(a)).map(a => a.id)]
+    const { data, error } = await cliente().from('equipamentos').update({ local: local || null, ponto: null }).in('id', ids).select('id')
+    if (error || !data?.length) return setErro('Não foi possível trocar o local.')
+    await ctx.recarregar()
+    setVersao(v => v + 1)
+    avisar(ids.length > 1 ? 'Local trocado, junto com os itens vinculados' : 'Local trocado')
+  }
+
   async function marcarUso(no_uso: boolean) {
     if (no_uso === e.no_uso) return
     const { error } = await cliente().from('equipamentos').update({ no_uso }).eq('id', e.id)
@@ -142,7 +157,14 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
         <div>
           <p className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}</p>
           <h1>{e.nome}</h1>
-          <p className="muted onde"><Icone nome="local" tamanho={15} />{[onde(e), e.categoria, e.conservacao !== 'nao_informado' ? CONSERVACAO[e.conservacao] : null].filter(Boolean).join(' · ')}</p>
+          <p className="muted onde"><Icone nome="local" tamanho={15} />{[trocaLocal ? e.ponto : onde(e), e.categoria, e.conservacao !== 'nao_informado' ? CONSERVACAO[e.conservacao] : null].filter(Boolean).join(' · ') || 'Local do item'}</p>
+          {trocaLocal && <div className="troca-local">
+            <span>Local</span>
+            <Seletor aria-label="Trocar local" value={e.local ?? ''} onChange={ev => void mudarLocal(ev.target.value)}>
+              <option value="">Sem local</option>
+              {[...new Set([...locais!.map(l => l.nome), ...(e.local ? [e.local] : [])])].map(n => <option key={n} value={n}>{n}</option>)}
+            </Seletor>
+          </div>}
           <p className="selos"><SeloSituacao e={e} /><SeloGarantia e={e} /><SeloManutencao e={e} />{e.emprestavel && <span className="selo selo-info">Emprestável</span>}
             {e.tipo === 'consumivel' && <span className="selo selo-neutro">{e.quantidade} em estoque{e.quantidade_minima != null ? ` (mín. ${e.quantidade_minima})` : ''}</span>}</p>
           <div className="numeros">
