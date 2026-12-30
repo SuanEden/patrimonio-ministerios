@@ -201,6 +201,16 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar, aba, i
   const tipos = [['patrimonio', 'Patrimônio', 'Um objeto que dura. Ganha etiqueta. Ex.: câmera, projetor, caixa de som.'],
     ['consumivel', 'Consumível', 'Acaba com o uso e é contado. Ex.: pilha, fita, álcool.']] as const
   const tipoAtual = patrimonio ? 'patrimonio' : 'consumivel'
+  // Item emprestado, em manutenção, baixado ou com outros vinculados não muda de tipo.
+  const tipoPreso = !editando ? '' : editando.situacao !== 'disponivel' ? 'Para mudar o tipo, o item precisa estar disponível (não emprestado, em manutenção ou baixado).'
+    : jaDentro.length ? 'Para virar consumível, primeiro solte os itens vinculados a este.' : ''
+  function escolherTipo(k: Campos['tipo']) {
+    set('tipo', k)
+    if (editando && k === 'patrimonio' && !c.codigo && ctx.algumEquip)
+      void Promise.resolve(cliente().rpc('proxima_etiqueta', { m: ctx.vinculo.ministerio.id }))
+        .then(({ data }) => { if (data) setC(x => (x.codigo ? x : { ...x, codigo: data as string })) })
+        .catch(() => undefined)
+  }
 
   return (
     <form className="form-grande passos abas-form" onSubmit={salvar} onInvalidCapture={ev => {
@@ -212,12 +222,13 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar, aba, i
       {compra && <p className="aviso-regra" role="status"><strong>Vindo do orçamento:</strong> {compra.quantidade}× {compra.nome}. Confira os dados e salve.{compra.quantidade > 1 && patrimonio ? ' Cada patrimônio tem a sua etiqueta: cadastre um por vez.' : ''}</p>}
 
       <Secao aba="dados" ativa={embutido ? aba : undefined} titulo="Dados principais" icone="etiquetas" aberto>
-        {!editando && <>
         <div className="tipos" role="group" aria-label="Tipo">
-          {tipos.map(([k, r, d]) => <button type="button" key={k} aria-pressed={tipoAtual === k} disabled={(!!editando || obrigatorio) && tipoAtual !== k} onClick={() => set('tipo', k)}>
+          {tipos.map(([k, r, d]) => <button type="button" key={k} aria-pressed={tipoAtual === k} disabled={(!!tipoPreso || obrigatorio) && tipoAtual !== k} onClick={() => { if (tipoAtual !== k) escolherTipo(k) }}>
             <strong>{r}</strong><small>{d}</small></button>)}
         </div>
-        </>}
+        {tipoPreso && <p className="muted">{tipoPreso}</p>}
+        {editando && editando.tipo === 'patrimonio' && !patrimonio && <p className="aviso-regra" role="status"><strong>Ao salvar:</strong> {editando.codigo ? `a etiqueta ${editando.codigo} deixa de valer e ` : ''}os dados de manutenção e limpeza são apagados.</p>}
+        {editando && editando.tipo === 'consumivel' && patrimonio && <p className="aviso-regra" role="status"><strong>Ao salvar:</strong> vira 1 unidade com etiqueta própria.{editando.quantidade > 1 ? ` Hoje são ${editando.quantidade}: cadastre as outras separadamente.` : ''}</p>}
         <label className="c-nome">Nome<input data-nome autoFocus={!vista.id} required maxLength={160} value={c.nome} onChange={e => set('nome', e.target.value)} />
           {!editando && <Sugestoes opcoes={sugerirNomes(ctx.equipamentos.map(e => e.nome), c.nome)} atual={c.nome} escolher={v => set('nome', v)} />}</label>
         <div className="grade">

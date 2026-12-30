@@ -2,13 +2,12 @@ import type { Equipamento } from './tipos'
 import { cliente } from './dados'
 import { avisar } from './interacao'
 
-/** Só patrimônio disponível alterna entre guardado e em uso. */
-export const podeAlternar = (e: Equipamento) => e.tipo === 'patrimonio' && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean'
+/** Todo item disponível (patrimônio ou consumo) alterna entre guardado e em uso. */
+export const podeAlternar = (e: Equipamento) => e.situacao === 'disponivel' && typeof e.no_uso === 'boolean'
 
 /** Explica por que o toque na situação não troca este item. */
 export function motivoSemTroca(e: Equipamento, offline: boolean): string {
   if (offline) return 'Sem conexão: não dá para trocar agora.'
-  if (e.tipo === 'consumivel') return 'Item de consumo não tem Guardado/Em uso.'
   if (e.situacao === 'em_uso') return 'Item emprestado: devolva em Movimentar.'
   if (e.situacao === 'manutencao') return 'Item em manutenção: registre a volta em Movimentar.'
   if (e.situacao === 'baixado') return 'Item baixado não pode ser alterado.'

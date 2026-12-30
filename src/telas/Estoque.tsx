@@ -160,7 +160,7 @@ function SeloGarantiaPerto({ e }: { e: Equipamento }) {
 }
 
 function Estado({ e }: { e: Equipamento }) {
-  if (e.tipo === 'consumivel') return <small className={estoqueBaixo(e) ? 'tom-aviso' : undefined}>{e.quantidade} un.{estoqueBaixo(e) ? ' · repor' : ''}</small>
+  if (e.tipo === 'consumivel') return <small className={estoqueBaixo(e) ? 'qtd tom-aviso' : 'qtd'}>{e.quantidade} un.{estoqueBaixo(e) ? ' · repor' : ''}</small>
   if (e.situacao === 'disponivel') return <small>pronto</small>
   return <small className={e.situacao === 'manutencao' ? 'tom-aviso' : e.situacao === 'em_uso' ? 'tom-info' : undefined}>{rotuloSituacao(e).toLowerCase()}</small>
 }

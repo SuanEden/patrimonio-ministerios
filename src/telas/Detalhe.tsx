@@ -149,7 +149,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
       {lido && <section className="card lido no-print" aria-label="Etiqueta lida">
         <p><strong>Etiqueta lida:</strong> {e.nome}. O que fazer?</p>
         <div className="acoes">
-          {podeMexer && e.tipo === 'patrimonio' && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean' &&
+          {podeMexer && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean' &&
             <button className="btn" onClick={() => void marcarUso(!e.no_uso)}>{e.no_uso ? 'Guardar' : 'Marcar em uso'}</button>}
           <button className="btn btn-sec" onClick={() => { setAba('movimentar'); document.getElementById('aba-mov')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{e.situacao === 'em_uso' ? 'Devolver' : 'Emprestar'}</button>
         </div>
@@ -173,7 +173,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
               {emprestimo.devolucao_prevista && ` · devolução prevista ${dataBR(emprestimo.devolucao_prevista.slice(0, 10))}${emAtraso(emprestimo.devolucao_prevista) ? ' (em atraso)' : ''}`}
             </p>
           )}
-          {podeMexer && e.tipo === 'patrimonio' && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean' && (
+          {podeMexer && e.situacao === 'disponivel' && typeof e.no_uso === 'boolean' && (
             <div className="uso" role="group" aria-label="Guardado ou em uso">
               <button aria-pressed={!e.no_uso} onClick={() => void marcarUso(false)}>Guardado</button>
               <button aria-pressed={e.no_uso} onClick={() => void marcarUso(true)}>Em uso</button>

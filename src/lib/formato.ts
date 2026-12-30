@@ -6,7 +6,7 @@ export const SITUACAO: Record<Situacao, string> = {
 
 /** Item disponível aparece como "Guardado" ou "Em uso" (no próprio lugar); emprestado é outra coisa. */
 export function rotuloSituacao(e: { situacao: Situacao; tipo: string; no_uso?: boolean }): string {
-  if (e.situacao === 'disponivel' && e.tipo === 'patrimonio' && typeof e.no_uso === 'boolean') return e.no_uso ? 'Em uso' : 'Guardado'
+  if (e.situacao === 'disponivel' && typeof e.no_uso === 'boolean') return e.no_uso ? 'Em uso' : 'Guardado'
   return SITUACAO[e.situacao]
 }
 export const CONSERVACAO: Record<Conservacao, string> = {
