@@ -109,7 +109,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
         </div>
       </div>
       <p className="muted" role="status">{lista.length} {lista.length === 1 ? 'item' : 'itens'}{lista.length > 0 && <span> · valor <span className="valor">{moeda(total)}</span></span>}</p>
-      {todos.length === 0 && <div className="card"><p>Nenhum equipamento cadastrado ainda.</p>{ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>Cadastrar o primeiro</button>}</div>}
+      {todos.length === 0 && <div className="card"><p>Nenhum equipamento cadastrado no ministério <strong>{ctx.vinculo.ministerio.nome}</strong>.{ctx.vinculo.pastor && ' Se esperava ver itens, troque o ministério no alto do menu.'}</p>{ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>Cadastrar o primeiro</button>}</div>}
       {todos.length > 0 && lista.length === 0 && <div className="card"><p>Nada encontrado com esses filtros.</p></div>}
       {computador ? lista.length > 0 && <Tabela trocarUso={trocarUso} itens={raizes} dentro={dentro} aberto={estaAberto} alternar={alternar} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : grupos.map(g => (
         <section key={g.nome} className="grupo-local" aria-label={g.nome || 'Sem local'}>

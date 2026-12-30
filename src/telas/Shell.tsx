@@ -90,7 +90,9 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const computador = useComputador()
   const [rota, setRota] = useState<Rota>(() => (pastor && !new URLSearchParams(window.location.search).size ? 'ministerios' : 'inicio'))
   const [vista, setVista] = useState<Vista>({ t: 'lista' })
-  const [atualId, setAtualId] = useState(vinculos[0].ministerio.id)
+  // Abre no último ministério usado; na primeira vez, naquele em que a pessoa é membro.
+  const [atualId, setAtualId] = useState(() => lerCopia<string>('ministerio-atual')?.dados
+    ?? (vinculos.find(v => v.membroId) ?? vinculos[0]).ministerio.id)
   const atual = vinculos.find(v => v.ministerio.id === atualId) ?? vinculos[0]
   const [equipamentos, setEquipamentos] = useState<Equipamento[]>([])
   const [membros, setMembros] = useState<Membro[]>([])
@@ -229,7 +231,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
     abrirCodigo(codigo)
   }, [carregado, abrirCodigo])
 
-  const trocar = (id: string) => { if (id !== atual.ministerio.id) { setAtualId(id); setCarregado(false); setVista({ t: 'lista' }) } }
+  const trocar = (id: string) => { salvarCopia('ministerio-atual', id); if (id !== atual.ministerio.id) { setAtualId(id); setCarregado(false); setVista({ t: 'lista' }) } }
   const cargo = atual.pastor ? CARGO_GERAL[atual.cargoGeral ?? 'pastor'] : PAPEL[atual.papel]
   const eu = membros.find(m => m.id === atual.membroId)
   const inicial = (eu?.nome ?? atual.ministerio.nome).charAt(0).toUpperCase()

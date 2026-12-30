@@ -2,10 +2,7 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Seta para voltar',
-  'Ferramentas do estoque em um botão só',
-  'Importar várias planilhas, cada uma para o seu lugar',
-  'Completar, membros, escalas, organograma e ministérios mais organizados',
+  'O app abre no último ministério que você usou',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
