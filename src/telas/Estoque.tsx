@@ -14,7 +14,8 @@ import { Deslizar } from './Deslizar'
 import { Tabela } from './Tabela'
 import { Detalhe } from './Detalhe'
 import { emArvore, onde } from '../lib/ligados'
-import { alternarUso, podeAlternar } from '../lib/uso'
+import { alternarUso, motivoSemTroca, podeAlternar } from '../lib/uso'
+import { avisar } from '../lib/interacao'
 import { Formulario } from './Formulario'
 import { SeloGarantia, SeloSituacao } from './Selos'
 import { Seletor } from './Seletor'
@@ -111,7 +112,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
       <p className="muted" role="status">{lista.length} {lista.length === 1 ? 'item' : 'itens'}{lista.length > 0 && <span> · valor <span className="valor">{moeda(total)}</span></span>}</p>
       {todos.length === 0 && <div className="card"><p>Nenhum equipamento cadastrado no ministério <strong>{ctx.vinculo.ministerio.nome}</strong>.{ctx.vinculo.pastor && ' Se esperava ver itens, troque o ministério no alto do menu.'}</p>{ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>Cadastrar o primeiro</button>}</div>}
       {todos.length > 0 && lista.length === 0 && <div className="card"><p>Nada encontrado com esses filtros.</p></div>}
-      {computador ? lista.length > 0 && <Tabela trocarUso={trocarUso} itens={raizes} dentro={dentro} aberto={estaAberto} alternar={alternar} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : grupos.map(g => (
+      {computador ? lista.length > 0 && <Tabela trocarUso={trocarUso} semTroca={e => avisar(motivoSemTroca(e, ctx.offline))} itens={raizes} dentro={dentro} aberto={estaAberto} alternar={alternar} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : grupos.map(g => (
         <section key={g.nome} className="grupo-local" aria-label={g.nome || 'Sem local'}>
           {(grupos.length > 1 || g.nome) && <h2><span>{g.nome || 'Sem local'}</span>{g.valor > 0 && <span className="valor">{moeda(g.valor)}</span>}</h2>}
           <ul className="lista">{g.itens.map(e => { const filhos = dentro(e.id), ver = estaAberto(e.id); return (

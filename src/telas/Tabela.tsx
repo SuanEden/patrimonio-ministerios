@@ -12,7 +12,7 @@ type Coluna = 'nome' | 'codigo' | 'categoria' | 'local' | 'valor_centavos'
 const COLUNAS: [Coluna, string][] = [['nome', 'Item'], ['codigo', 'Etiqueta'], ['categoria', 'Categoria'], ['local', 'Local'], ['valor_centavos', 'Valor']]
 
 /** Estoque em tabela, com ordenação por coluna (computador). */
-export function Tabela({ itens, trocarUso, dentro, aberto, alternar, aoAbrir }: { trocarUso: (e: Equipamento) => (() => void) | undefined; itens: Equipamento[]; dentro: (id: string) => Equipamento[]; aberto: (id: string) => boolean; alternar: (id: string) => void; aoAbrir: (id: string) => void }) {
+export function Tabela({ itens, trocarUso, semTroca, dentro, aberto, alternar, aoAbrir }: { trocarUso: (e: Equipamento) => (() => void) | undefined; semTroca: (e: Equipamento) => void; itens: Equipamento[]; dentro: (id: string) => Equipamento[]; aberto: (id: string) => boolean; alternar: (id: string) => void; aoAbrir: (id: string) => void }) {
   const [ordem, setOrdem] = useState<{ por: Coluna; sobe: boolean }>({ por: 'nome', sobe: true })
   const ordenados = [...itens].sort((a, b) => {
     const x = a[ordem.por] ?? '', y = b[ordem.por] ?? ''
@@ -28,7 +28,7 @@ export function Tabela({ itens, trocarUso, dentro, aberto, alternar, aoAbrir }: 
       <td>{e.categoria ?? '—'}</td>
       <td>{e.local || e.ponto ? onde(e) : '—'}</td>
       <td className="valor">{moeda(e.valor_centavos)}</td>
-      <td><span className="selos">{trocarUso(e) ? <button className="troca-uso" title="Toque para trocar" onClick={ev => { ev.stopPropagation(); trocarUso(e)!() }}><SeloSituacao e={e} /></button> : <SeloSituacao e={e} />}<SeloGarantia e={e} />{estoqueBaixo(e) && <span className="selo selo-aviso">Estoque baixo</span>}</span></td>
+      <td onClick={ev => { ev.stopPropagation(); (trocarUso(e) ?? (() => semTroca(e)))() }}><span className="selos">{trocarUso(e) ? <button className="troca-uso" title="Toque para trocar" onClick={ev => { ev.stopPropagation(); trocarUso(e)!() }}><SeloSituacao e={e} /></button> : <SeloSituacao e={e} />}<SeloGarantia e={e} />{estoqueBaixo(e) && <span className="selo selo-aviso">Estoque baixo</span>}</span></td>
     </tr>
   )
   return (
