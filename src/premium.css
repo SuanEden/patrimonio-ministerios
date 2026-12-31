@@ -892,9 +892,14 @@ button.barra-toque { cursor: pointer; }
 .pessoa-ministerios { display: grid; gap: 8px; }
 .pessoa-ministerios h3 { margin: 0; padding-left: 8px; border-left: 3px solid var(--ouro); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .pessoa-ministerios ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.pessoa-ministerios li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; }
-.pessoa-ministerios li > span:first-child { flex: 1 1 110px; display: grid; }
-.pessoa-ministerios li > :not(span:first-child, button) { flex: 1 1 170px; }
+.pessoa-ministerios li { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; border-radius: 16px; background: var(--primary-soft); }
+.pessoa-ministerios li > i { width: 6px; align-self: stretch; min-height: 32px; flex: none; border-radius: 4px; }
+.pessoa-ministerios li > span:first-of-type { flex: 1; min-width: 0; display: grid; }
+.pessoa-ministerios li > :not(i, span:first-of-type, button.tirar) { flex: 0 1 190px; min-width: 0; }
+.pessoa-ministerios li .seletor { min-height: 40px; max-width: none; font-size: 14px; background: var(--surface); }
+.pessoa-ministerios .tirar { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--danger, #c2415b) 14%, transparent); color: var(--danger, #c2415b); cursor: pointer; }
+.pessoa-ministerios .tirar:hover { background: color-mix(in srgb, var(--danger, #c2415b) 28%, transparent); }
+.pessoa-ministerios .tirar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pessoa-ministerios small { color: var(--muted); }
 .pessoa-ministerios label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
 /* Ficha ao lado da lista */

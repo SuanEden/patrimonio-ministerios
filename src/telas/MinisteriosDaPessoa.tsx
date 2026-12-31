@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { cargosQuePossoDar, type Cargo } from '../lib/cargos'
+import { corDe } from '../lib/cores'
 import type { Contexto } from '../lib/contexto'
 import { cliente } from '../lib/dados'
 import { PAPEL } from '../lib/formato'
@@ -78,11 +79,13 @@ export function MinisteriosDaPessoa({ ctx, m, ministerios, fechar }: { ctx: Cont
         const posso = dou(v)
         const mudo = posso.includes(l.papel as Cargo)
         return <li key={l.id}>
+          <i aria-hidden="true" style={{ background: v.ministerio.cor || corDe(v.ministerio.nome) }} />
           <span><strong>{v.ministerio.nome}</strong>{!l.ativo && <small>Inativo</small>}{!mudo && <small>{PAPEL[l.papel]}</small>}</span>
           {mudo && <Seletor aria-label={`Cargo em ${v.ministerio.nome}`} value={l.papel} onChange={e => void mudarCargo(l, e.target.value as Papel)}>
             {Object.entries(PAPEL).filter(([k]) => posso.includes(k as Cargo)).map(([k, r]) => <option key={k} value={k}>{r}</option>)}
           </Seletor>}
-          {mudo && podeTirar && <button type="button" className="btn btn-sec" aria-label={`Tirar de ${v.ministerio.nome}`} onClick={() => void tirar(l, v.ministerio.nome)}>✕</button>}
+          {mudo && podeTirar && <button type="button" className="tirar" aria-label={`Tirar de ${v.ministerio.nome}`} title="Tirar deste ministério" onClick={() => void tirar(l, v.ministerio.nome)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13M10 11v5M14 11v5" /></svg></button>}
         </li>
       })}</ul>
       {fora.length > 0 && (mail || conta
