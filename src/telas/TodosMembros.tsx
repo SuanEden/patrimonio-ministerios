@@ -7,8 +7,8 @@ import type { Vinculo } from '../lib/tipos'
 
 interface Linha { id: string; ministerio_id: string; nome: string; email: string | null; papel: string; ativo: boolean }
 
-/** Membros separados por ministério, para a liderança geral. Tocar numa pessoa abre o ministério dela. */
-export function TodosMembros({ vinculos, abrirMinisterio }: { vinculos: Vinculo[]; abrirMinisterio: (id: string) => void }) {
+/** Membros separados por ministério, para a liderança geral. Tocar numa pessoa abre a ficha dela, no ministério dela. */
+export function TodosMembros({ vinculos, abrirMinisterio }: { vinculos: Vinculo[]; abrirMinisterio: (id: string, membroId: string) => void }) {
   const [linhas, setLinhas] = useState<Linha[] | null>(null)
   const [gerais, setGerais] = useState<Map<string, string>>(new Map())
   const [erro, setErro] = useState('')
@@ -45,7 +45,7 @@ export function TodosMembros({ vinculos, abrirMinisterio }: { vinculos: Vinculo[
           {dele.length === 0 && <p className="muted">Nenhum membro.</p>}
           <ul className="lista membros-curtos">{dele.map(l => (
             <li key={l.id} className="card membro pessoa">
-              <button type="button" className="pessoa-topo" onClick={() => abrirMinisterio(v.ministerio.id)}>
+              <button type="button" className="pessoa-topo" aria-haspopup="dialog" onClick={() => abrirMinisterio(v.ministerio.id, l.id)}>
                 <span className="pessoa-letras" style={{ background: corDe(l.nome) }} aria-hidden="true">{iniciais(l.nome)}</span>
                 <span className="linha-corpo"><strong>{l.nome}</strong>
                   <span className="muted">{gerais.get(l.email?.toLowerCase() ?? '') ?? PAPEL[l.papel]}{l.ativo ? '' : ' · Inativo'}</span></span>
