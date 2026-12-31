@@ -928,10 +928,12 @@ button.barra-toque { cursor: pointer; }
 .ficha-conteudo .editar-pessoa { border: 0; padding: 0; margin: 0; }
 .ficha-conteudo .editar-pessoa .grade { grid-template-columns: 1fr; }
 .funcoes-linha { display: grid; gap: 8px; }
-.funcoes-linha > div:first-child { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-.funcoes-linha > div:first-child button { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 46px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
-.funcoes-linha button b { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 6px; border: 2px solid var(--border); font-size: 12px; }
-.funcoes-linha button[aria-pressed="true"] { border-color: var(--ouro); background: var(--primary-soft); }
+.funcoes-linha > div:first-child { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.funcoes-linha > div:first-child button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-bottom: 1px solid var(--border); background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.funcoes-linha > div:first-child button:last-child { border-bottom: 0; }
+.funcoes-linha button b { order: -1; width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--border); font-size: 12px; }
+.funcoes-linha button:hover { background: var(--primary-soft); }
+.funcoes-linha button[aria-pressed="true"] { background: var(--primary-soft); font-weight: 800; box-shadow: inset 4px 0 0 var(--ouro); }
 .funcoes-linha button[aria-pressed="true"] b { border-color: var(--ouro); background: var(--ouro); color: #111a25; }
 .funcao-aba { display: grid; gap: 14px; }
 .funcao-aba section { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 16px; }
@@ -965,3 +967,6 @@ button.barra-toque { cursor: pointer; }
 .et-cargo { background: var(--ouro); color: #111a25; }
 .et-funcao { background: none; border: 1px solid var(--border); color: var(--muted); }
 .seta { font-size: 22px; color: var(--muted); }
+.funcao-aba section { padding: 0; border: 0; gap: 8px; }
+.funcao-aba h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.funcao-aba section + section { padding-top: 14px; border-top: 1px solid var(--border); }
