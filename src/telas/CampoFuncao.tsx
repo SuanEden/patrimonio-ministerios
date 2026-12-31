@@ -5,7 +5,7 @@ import type { Contexto } from '../lib/contexto'
 import { Icone } from '../lib/icones'
 
 /** Mesma janela do Cargo (folha no celular), mas aceita várias funções e permite criar uma nova. */
-export function CampoFuncao({ ctx, valor, mudar }: { ctx: Contexto; valor: string; mudar: (v: string) => void }) {
+export function CampoFuncao({ ctx, valor, mudar, emLinha }: { ctx: Contexto; valor: string; mudar: (v: string) => void; emLinha?: boolean }) {
   const [aberto, setAberto] = useState(false)
   const [nova, setNova] = useState('')
   const marcadas = separarFuncoes(valor)
@@ -18,6 +18,17 @@ export function CampoFuncao({ ctx, valor, mudar }: { ctx: Contexto; valor: strin
     if (f && !marcadas.includes(f)) mudar(alternarFuncao(valor, f))
     setNova('')
   }
+
+  if (emLinha) return (
+    <div className="funcoes-linha" role="group" aria-label="Função principal">
+      <div>{opcoes.map(o => <button type="button" className="chip" key={o} aria-pressed={marcadas.includes(o)} onClick={() => mudar(alternarFuncao(valor, o))}>{marcadas.includes(o) ? '✓ ' : ''}{o}</button>)}</div>
+      <div className="nova-funcao">
+        <input aria-label="Nova função" placeholder="Nova função" maxLength={40} value={nova} onChange={e => setNova(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); criar() } }} />
+        <button type="button" className="btn btn-sec" disabled={!nova.trim()} onClick={criar}>Criar</button>
+      </div>
+    </div>
+  )
 
   return (
     <div className="campo-funcao">

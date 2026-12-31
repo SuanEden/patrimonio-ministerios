@@ -5,6 +5,7 @@ const NOVIDADES = [
   'Membros de todos os ministérios, separados',
   'Na ficha, veja e mude todos os ministérios da pessoa',
   'Edite nome, telefone e e-mail na ficha',
+  'Ficha nova ao lado da lista, em abas',
   'Toque na foto do item para ampliar',
   'Peças do item e cadastro sem etiqueta',
   'Apagar agora pede duas confirmações',

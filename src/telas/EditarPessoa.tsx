@@ -41,7 +41,7 @@ export function EditarPessoa({ ctx, m, fechar }: { ctx: Contexto; m: Membro; fec
   return (
     <form className="form-grande editar-pessoa" onSubmit={salvar}>
       <div className="grade">
-        <CampoFuncao ctx={ctx} valor={funcao} mudar={setFuncao} />
+        <CampoFuncao ctx={ctx} valor={funcao} mudar={setFuncao} emLinha />
         <label>Área (para o organograma)<input maxLength={60} list="areas" placeholder="Som, Transmissão…" value={area} onChange={e => setArea(e.target.value)} /></label>
         <datalist id="areas">{areas.map(a => <option key={a} value={a} />)}</datalist>
       </div>
