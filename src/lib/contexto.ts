@@ -20,7 +20,7 @@ export interface Contexto {
   podeEscalar: boolean
   /** Líder ou coordenador do ministério. */
   ehAdmin: boolean
-  /** Só o líder (e pastor/coordenador geral): coloca pessoas e muda cargos. */
+  /** Líder ou coordenador (e pastor/coordenador geral): coloca pessoas e muda cargos. */
   ehLider: boolean
   /** Abre a tela de etiquetas com este item já marcado. */
 }

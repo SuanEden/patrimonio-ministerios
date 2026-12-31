@@ -16,12 +16,12 @@ import { corDe } from '../lib/cores'
 import { separarFuncoes } from '../lib/funcoes'
 import { avisar, confirmar } from '../lib/interacao'
 
-// Cargos da liderança geral: só o primeiro pastor dá (o banco confere).
+// Cargos da liderança geral: o primeiro pastor ou o coordenador geral dão (o banco confere).
 const GERAL: Record<string, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral' }
 
 const SOBRE_CARGO: Record<string, string> = {
   pastor: 'Todos os ministérios.', coordenador: 'Coordena todos os ministérios.',
-  admin: 'Tudo no ministério, inclusive membros.', editor: 'Ajuda o líder em tudo, menos colocar e apagar membros.', leitor: 'Consulta e escaneia.',
+  admin: 'Tudo no ministério, inclusive membros.', editor: 'Tudo no ministério, igual ao líder.', leitor: 'Consulta e escaneia.',
 }
 const iniciais = (nome: string) => { const p = nome.trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)); return ((p[0]?.[0] ?? '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() }
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
@@ -59,7 +59,7 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
   const [minhaSenha, setMinhaSenha] = useState(false)
   const [tambem, setTambem] = useState<string[]>([])
   const [destino, setDestino] = useState(ctx.vinculo.ministerio.id)
-  const [souDono, setSouDono] = useState(false)
+  const [mandaGeral, setMandaGeral] = useState(false)
   const [gerais, setGerais] = useState<Map<string, string>>(new Map())
   const [acesso, setAcesso] = useState<{ email: string; senha: string; telefone: string; nova?: boolean } | null>(null)
 
@@ -67,7 +67,7 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
     void (async () => {
       const [g, p] = await Promise.all([cliente().rpc('lideranca_geral'), cliente().from('pastores').select('user_id, email')])
       const lideres = Array.isArray(g.data) ? (g.data as { user_id: string; cargo: string; eu: boolean }[]) : []
-      setSouDono(lideres[0]?.eu === true && lideres[0].cargo === 'pastor')
+      setMandaGeral((lideres[0]?.eu === true && lideres[0].cargo === 'pastor') || lideres.some(l => l.eu && l.cargo === 'coordenador'))
       const emails = Array.isArray(p.data) ? (p.data as { user_id: string; email: string | null }[]) : []
       setGerais(new Map(emails.flatMap(x => {
         const cargo = lideres.find(l => l.user_id === x.user_id)?.cargo
@@ -166,7 +166,7 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
         <p className="muted">
           {ctx.ehLider
             ? 'Cadastre quem participa do ministério. Com um e-mail, o membro já consegue entrar.'
-            : 'Só o líder cadastra membros. Você pode consultar quem participa.'}
+            : 'Só o líder e o coordenador cadastram membros. Você pode consultar quem participa.'}
         </p>
       </div>
       {ctx.ehLider && !adicionando && <button type="button" className="btn novo-membro" onClick={() => setAdicionando(true)}>+ Adicionar membro</button>}
@@ -251,7 +251,7 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
           </fieldset>
           <fieldset className="passo"><legend><b aria-hidden="true">3</b>No ministério</legend>
             <div className="tipos" role="group" aria-label="Cargo">
-              {Object.entries(souDono ? { ...GERAL, ...PAPEL } : PAPEL).map(([k, v]) => <button type="button" key={k} aria-pressed={papel === k} onClick={() => setPapel(k as typeof papel)}>
+              {Object.entries(mandaGeral ? { ...GERAL, ...PAPEL } : PAPEL).map(([k, v]) => <button type="button" key={k} aria-pressed={papel === k} onClick={() => setPapel(k as typeof papel)}>
                 <strong>{v}</strong><small>{SOBRE_CARGO[k]}</small></button>)}
             </div>
             <div className="grade">

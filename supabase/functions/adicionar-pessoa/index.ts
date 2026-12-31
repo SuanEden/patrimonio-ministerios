@@ -1,5 +1,5 @@
 // Função do Supabase: cria a conta (e-mail e senha inicial) de uma pessoa da equipe.
-// Só líder daquele ministério ou pastor. Ao cadastrar, nunca troca a senha de uma conta que já existe.
+// Só líder ou coordenador daquele ministério, ou pastor. Ao cadastrar, nunca troca a senha de uma conta que já existe.
 // Com acao 'resetar', dá uma senha nova; quem pode é decidido no banco (conta_para_resetar).
 // A chave service_role fica só aqui, no servidor; o site nunca a recebe.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -32,7 +32,7 @@ Deno.serve(async req => {
     return responder(400, { erro: 'Informe e-mail, ministério e uma senha com 8 caracteres ou mais.' })
   }
   const { data: papel, error } = await quem.rpc('papel_no_ministerio', { m: ministerio })
-  if (error || papel !== 'admin') return responder(403, { erro: 'Só o líder ou o pastor cadastram pessoas.' })
+  if (error || (papel !== 'admin' && papel !== 'editor')) return responder(403, { erro: 'Só o líder, o coordenador ou o pastor cadastram pessoas.' })
 
   const admin = servidor()
   const criada = await admin.auth.admin.createUser({

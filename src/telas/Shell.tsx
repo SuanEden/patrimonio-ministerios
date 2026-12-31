@@ -149,7 +149,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const ctx: Contexto = useMemo(() => {
     const perm = offline ? [] : membros.find(m => m.id === atual.membroId)?.permissoes ?? []
     return {
-      limite, vinculo: atual, outrosQueLidero: vinculos.filter(v => v.papel === 'admin' && v.ministerio.id !== atual.ministerio.id), equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar, ehAdmin: (atual.papel === 'admin' || atual.papel === 'editor') && !offline, ehLider: atual.papel === 'admin' && !offline,
+      limite, vinculo: atual, outrosQueLidero: vinculos.filter(v => v.papel !== 'leitor' && v.ministerio.id !== atual.ministerio.id), equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar, ehAdmin: (atual.papel === 'admin' || atual.papel === 'editor') && !offline, ehLider: atual.papel !== 'leitor' && !offline,
       podeItem: e => podeEditar || podeEquipamento(perm, categoriaDoKit(e, equipamentos)),
       algumEquip: podeEditar || perm.some(p => p.startsWith('equip:')),
       podeOrcar: podeEditar || perm.includes('orcamentos'),

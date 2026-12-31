@@ -74,9 +74,9 @@ describe('papéis', () => {
     expect((await um<{ n: number }>('select count(*)::int as n from equipamentos'))!.n).toBe(0)
   })
 
-  it('dado editor, quando tenta virar admin, então é recusado', async () => {
-    await expect(como(db, LUCAS, null, () => db.query(`update membros set papel = 'admin' where user_id = $1`, [LUCAS]))).rejects.toThrow('Só o líder')
-    expect((await um<{ papel: string }>('select papel from membros where user_id = $1', [LUCAS]))!.papel).toBe('editor')
+  it('dado editor (coordenador), quando muda o cargo para admin, então é aceito como o líder', async () => {
+    await como(db, LUCAS, null, () => db.query(`update membros set papel = 'admin' where user_id = $1`, [LUCAS]))
+    expect((await um<{ papel: string }>('select papel from membros where user_id = $1', [LUCAS]))!.papel).toBe('admin')
   })
 
   it('dado convite por e-mail com maiúsculas, quando a pessoa entra, então é vinculada', async () => {

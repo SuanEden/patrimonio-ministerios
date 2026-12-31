@@ -2,12 +2,12 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from '
 import { iniciais } from '../lib/comQuem'
 import { corDe } from '../lib/cores'
 import { cliente } from '../lib/dados'
-import { niveis, type Pessoa } from '../lib/organograma'
+import { niveis, type LiderGeral, type Pessoa } from '../lib/organograma'
 import type { Membro } from '../lib/tipos'
 
 /** Organograma que se arrasta e aproxima. Toque numa pessoa para ver quem trabalha com ela. */
 export function Organograma({ membros, extra }: { membros: Membro[]; extra?: (membroId: string) => ReactNode }) {
-  const [pastores, setPastores] = useState<string[]>([])
+  const [gerais, setGerais] = useState<LiderGeral[]>([])
   const [zoom, setZoom] = useState(1)
   const [escolhida, setEscolhida] = useState<string | null>(null)
   const quadro = useRef<HTMLDivElement>(null)
@@ -15,11 +15,17 @@ export function Organograma({ membros, extra }: { membros: Membro[]; extra?: (me
 
   useEffect(() => {
     let vivo = true
-    void Promise.resolve(cliente().rpc('nomes_pastores')).then(({ data }) => { if (vivo && Array.isArray(data)) setPastores(data as string[]) }).catch(() => undefined)
+    void (async () => {
+      const novo = await cliente().rpc('nomes_lideranca')
+      if (Array.isArray(novo.data)) { if (vivo) setGerais(novo.data as LiderGeral[]); return }
+      // Banco ainda sem a atualização: só os nomes, todos como pastor.
+      const { data } = await cliente().rpc('nomes_pastores')
+      if (vivo && Array.isArray(data)) setGerais((data as string[]).map(nome => ({ nome, cargo: 'pastor' })))
+    })().catch(() => undefined)
     return () => { vivo = false }
   }, [])
 
-  const lista = niveis(membros, pastores)
+  const lista = niveis(membros, gerais)
   // Abre no meio do desenho.
   useEffect(() => { const q = quadro.current; if (q) q.scrollLeft = (q.scrollWidth - q.clientWidth) / 2 }, [lista.length, zoom])
 

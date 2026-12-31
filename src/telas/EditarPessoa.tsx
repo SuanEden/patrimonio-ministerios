@@ -7,7 +7,7 @@ import type { Membro } from '../lib/tipos'
 import { CampoFuncao } from './CampoFuncao'
 import { TambemEm } from './TambemEm'
 
-/** Função, área e, para liderados, o que a pessoa pode mudar. Líder e coordenadores; permissões só o líder muda. */
+/** Função, área e, para liderados, o que a pessoa pode mudar. Líder e coordenadores. */
 export function EditarPessoa({ ctx, m, fechar }: { ctx: Contexto; m: Membro; fechar: () => void }) {
   const [funcao, setFuncao] = useState(m.funcao ?? '')
   const [area, setArea] = useState(m.area ?? '')

@@ -29,14 +29,17 @@ describe('nova senha', () => {
   })
   it('o líder não alcança outro ministério, pastor, a si mesmo nem quem não tem conta', async () => {
     await expect(pedir(LIDER, 'dois')).rejects.toThrow('peça ao pastor')
-    await expect(pedir(LIDER, 'outro')).rejects.toThrow('Só o líder ou o pastor')
-    await expect(pedir(LIDER, 'coord')).rejects.toThrow('primeiro pastor')
+    await expect(pedir(LIDER, 'outro')).rejects.toThrow('Só o líder, o coordenador')
+    await expect(pedir(LIDER, 'coord')).rejects.toThrow('liderança geral')
     await expect(pedir(LIDER, 'lider')).rejects.toThrow('própria senha')
     await expect(pedir(LIDER, 'sem')).rejects.toThrow('não tem conta')
-    await expect(pedir(LIDERADO, 'dois')).rejects.toThrow('Só o líder ou o pastor')
+    await expect(pedir(LIDERADO, 'dois')).rejects.toThrow('Só o líder, o coordenador')
   })
   it('a liderança geral alcança os ministérios; só o dono alcança outro da liderança', async () => {
     expect(await pedir(COORD, 'dois')).toBe(DOIS)
     expect(await pedir(DONO, 'coord')).toBe(COORD)
+    await db.query(`insert into membros (ministerio_id, user_id, nome, papel) values ($1, $2, 'dono-m', 'leitor') on conflict do nothing`, [louvor, DONO])
+    linha['dono-m'] = (await db.query<{ id: string }>(`select id from membros where user_id = $1 and ministerio_id = $2`, [DONO, midia])).rows[0].id
+    await expect(pedir(COORD, 'dono-m')).rejects.toThrow('senha de um pastor')
   })
 })
