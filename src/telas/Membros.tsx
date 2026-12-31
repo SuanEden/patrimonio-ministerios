@@ -24,6 +24,15 @@ const SOBRE_CARGO: Record<string, string> = {
   pastor: 'Todos os ministérios.', coordenador: 'Coordena todos os ministérios.',
   admin: 'Tudo no ministério, inclusive membros.', editor: 'Ajuda o líder; cria só liderados.', leitor: 'Consulta e escaneia.',
 }
+const GRUPOS_CARGO: [string, Cargo[]][] = [['Liderança geral', ['pastor', 'coordenador']], ['Deste ministério', ['admin', 'editor', 'leitor']]]
+const NOME_CURTO: Record<Cargo, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral', admin: 'Líder', editor: 'Coordenador', leitor: 'Liderado' }
+const DESENHO_CARGO: Record<Cargo, string> = {
+  pastor: 'M12 3v18M7 8h10',
+  coordenador: 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',
+  admin: 'M12 3l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.5l-5.3 2.8 1.1-5.9-4.4-4.1 6-.8z',
+  editor: 'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 11l2 2 3.5-4',
+  leitor: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5',
+}
 const iniciais = (nome: string) => { const p = nome.trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)); return ((p[0]?.[0] ?? '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() }
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
 
@@ -253,9 +262,17 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
             </div>
           </fieldset>
           <fieldset className="passo"><legend><b aria-hidden="true">3</b>No ministério</legend>
-            <div className="tipos" role="group" aria-label="Cargo">
-              {Object.entries({ ...GERAL, ...PAPEL }).filter(([k]) => possoEm.includes(k as Cargo)).map(([k, v]) => <button type="button" key={k} aria-pressed={papel === k} onClick={() => setPapel(k as typeof papel)}>
-                <strong>{v}</strong><small>{SOBRE_CARGO[k]}</small></button>)}
+            <div className="cargos" role="group" aria-label="Cargo">
+              {GRUPOS_CARGO.map(([titulo, cargos]) => {
+                const visiveis = cargos.filter(k => possoEm.includes(k))
+                return visiveis.length > 0 && <div key={titulo}>
+                  <h3>{titulo}</h3>
+                  <div>{visiveis.map(k => <button type="button" key={k} aria-pressed={papel === k} onClick={() => setPapel(k)}>
+                    <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d={DESENHO_CARGO[k]} /></svg></i>
+                    <span><strong>{NOME_CURTO[k]}</strong><small>{SOBRE_CARGO[k]}</small></span>
+                    <b aria-hidden="true">{papel === k ? '✓' : ''}</b></button>)}</div>
+                </div>
+              })}
             </div>
             <div className="grade">
               <label>Ministério<Seletor value={destino} onChange={e => setDestino(e.target.value)}>

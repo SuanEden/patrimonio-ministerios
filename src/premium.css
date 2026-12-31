@@ -876,3 +876,16 @@ button.barra-toque { cursor: pointer; }
 .peca > span:last-child { display: grid; gap: 4px; justify-items: start; min-width: 0; }
 .peca .miniatura { width: 48px; height: 48px; flex: none; }
 .sem-etiqueta { justify-self: center; min-height: 44px; font-size: 13px; color: var(--muted); text-decoration: underline; }
+
+/* Escolha de cargo: dois grupos, um cartão por linha no celular. */
+.cargos { display: grid; gap: 16px; }
+.cargos h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cargos > div > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.cargos button { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 12px 14px; text-align: left; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.cargos button[aria-pressed='true'] { border-color: var(--ouro); box-shadow: 0 0 0 1px var(--ouro), 0 6px 20px rgba(212, 165, 69, .18); background: var(--primary-soft); }
+.cargos i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); }
+.cargos svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cargos button > span { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.cargos small { color: var(--muted); }
+.cargos button > b { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border); font-size: 12px; }
+.cargos button[aria-pressed='true'] :is(i, b) { background: var(--ouro); border-color: var(--ouro); color: #0f2038; }
