@@ -49,8 +49,8 @@ describe('pastor', () => {
   it('escolhe outro pastor e nunca fica sem nenhum', async () => {
     await expect(lider(() => db.query(`select tornar_pastor('lider@exemplo.test')`))).rejects.toThrow()
     await expect(pastor(() => db.query('select remover_pastor($1)', [PASTOR]))).rejects.toThrow('ao menos um')
-    await pastor(() => db.query(`select tornar_pastor('Lider@exemplo.test')`))
-    await expect(lider(() => db.query('select remover_pastor($1)', [PASTOR]))).rejects.toThrow('primeiro pastor')
+    await expect(pastor(() => db.query(`select tornar_pastor('lider@exemplo.test')`))).rejects.toThrow('coordenador geral')
+    await pastor(() => db.query(`select tornar_pastor('Lider@exemplo.test', 'coordenador')`))
     await pastor(() => db.query('select remover_pastor($1)', [LIDER]))
     expect(await pastor(() => linhas('select 1 from pastores'))).toHaveLength(1)
   })

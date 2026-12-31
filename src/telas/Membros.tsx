@@ -1,3 +1,4 @@
+import { cargosQuePossoDar, type Cargo } from '../lib/cargos'
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { cliente } from '../lib/dados'
@@ -16,12 +17,12 @@ import { corDe } from '../lib/cores'
 import { separarFuncoes } from '../lib/funcoes'
 import { avisar, confirmar } from '../lib/interacao'
 
-// Cargos da liderança geral: o primeiro pastor ou o coordenador geral dão (o banco confere).
+// Cargos da liderança geral.
 const GERAL: Record<string, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral' }
 
 const SOBRE_CARGO: Record<string, string> = {
   pastor: 'Todos os ministérios.', coordenador: 'Coordena todos os ministérios.',
-  admin: 'Tudo no ministério, inclusive membros.', editor: 'Tudo no ministério, igual ao líder.', leitor: 'Consulta e escaneia.',
+  admin: 'Tudo no ministério, inclusive membros.', editor: 'Ajuda o líder; cria só liderados.', leitor: 'Consulta e escaneia.',
 }
 const iniciais = (nome: string) => { const p = nome.trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)); return ((p[0]?.[0] ?? '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() }
 const vazio = (t: string) => (t.trim() === '' ? null : t.trim())
@@ -59,7 +60,6 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
   const [minhaSenha, setMinhaSenha] = useState(false)
   const [tambem, setTambem] = useState<string[]>([])
   const [destino, setDestino] = useState(ctx.vinculo.ministerio.id)
-  const [mandaGeral, setMandaGeral] = useState(false)
   const [gerais, setGerais] = useState<Map<string, string>>(new Map())
   const [acesso, setAcesso] = useState<{ email: string; senha: string; telefone: string; nova?: boolean } | null>(null)
 
@@ -67,7 +67,6 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
     void (async () => {
       const [g, p] = await Promise.all([cliente().rpc('lideranca_geral'), cliente().from('pastores').select('user_id, email')])
       const lideres = Array.isArray(g.data) ? (g.data as { user_id: string; cargo: string; eu: boolean }[]) : []
-      setMandaGeral((lideres[0]?.eu === true && lideres[0].cargo === 'pastor') || lideres.some(l => l.eu && l.cargo === 'coordenador'))
       const emails = Array.isArray(p.data) ? (p.data as { user_id: string; email: string | null }[]) : []
       setGerais(new Map(emails.flatMap(x => {
         const cargo = lideres.find(l => l.user_id === x.user_id)?.cargo
@@ -77,6 +76,10 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
   }, [ctx.membros])
 
   const lidero = [ctx.vinculo, ...ctx.outrosQueLidero]
+  const meuGeral = ctx.vinculo.pastor ? ctx.vinculo.cargoGeral ?? 'pastor' : undefined
+  const posso = cargosQuePossoDar(ctx.vinculo.papel, meuGeral)
+  // No outro ministério marcado, o meu cargo pode ser diferente.
+  const possoEm = cargosQuePossoDar(lidero.find(v => v.ministerio.id === destino)?.papel ?? ctx.vinculo.papel, meuGeral)
   const escolhido = ctx.membros.find(m => m.id === aberto)
   const cargoDe = (m: Membro) => gerais.get(m.email?.toLowerCase() ?? '') ?? PAPEL[m.papel]
   const abrirFicha = (id: string) => { setErro(''); setEditando(''); setMinhaSenha(false); setAberto(id) }
@@ -217,16 +220,16 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
           <VidaDoMembro ctx={ctx} membroId={m.id} abrir={abrir} />
           {(ctx.ehAdmin || m.id === ctx.vinculo.membroId) && (
             <div className="pessoa-acoes">
-              {ctx.ehLider && <Seletor aria-label={`Cargo de ${m.nome}`} value={m.papel} onChange={e => void mudar(m, { papel: e.target.value as Papel })}>
-                {Object.entries(PAPEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              {ctx.ehLider && posso.includes(m.papel) && <Seletor aria-label={`Cargo de ${m.nome}`} value={m.papel} onChange={e => void mudar(m, { papel: e.target.value as Papel })}>
+                {Object.entries(PAPEL).filter(([k]) => posso.includes(k as Cargo)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </Seletor>}
               <div className="pessoa-botoes">
                 {ctx.ehAdmin && <button className="btn btn-sec" aria-expanded={editando === m.id} onClick={() => setEditando(editando === m.id ? '' : m.id)}>{ctx.ehLider ? 'Função e permissões' : 'Função'}</button>}
                 {m.id === ctx.vinculo.membroId && <button className="btn btn-sec" aria-expanded={minhaSenha} onClick={() => setMinhaSenha(!minhaSenha)}>Trocar minha senha</button>}
-                {ctx.ehLider && m.email && m.id !== ctx.vinculo.membroId && <button className="btn btn-sec" onClick={() => void novaSenha(m)}>Nova senha</button>}
-                {ctx.ehLider && m.id !== ctx.vinculo.membroId && <button className="btn btn-sec" onClick={() => void mudar(m, { ativo: !m.ativo })}>{m.ativo ? 'Desativar' : 'Reativar'}</button>}
+                {ctx.ehLider && posso.includes(m.papel) && m.email && m.id !== ctx.vinculo.membroId && <button className="btn btn-sec" onClick={() => void novaSenha(m)}>Nova senha</button>}
+                {ctx.ehLider && posso.includes(m.papel) && m.id !== ctx.vinculo.membroId && <button className="btn btn-sec" onClick={() => void mudar(m, { ativo: !m.ativo })}>{m.ativo ? 'Desativar' : 'Reativar'}</button>}
               </div>
-              {ctx.ehLider && m.id !== ctx.vinculo.membroId && <button className="pessoa-apagar" onClick={() => void apagar(m)}>Apagar membro</button>}
+              {ctx.ehLider && posso.includes(m.papel) && m.id !== ctx.vinculo.membroId && <button className="pessoa-apagar" onClick={() => void apagar(m)}>Apagar membro</button>}
             </div>
           )}
           {m.id === ctx.vinculo.membroId && minhaSenha && <Senha />}
@@ -251,7 +254,7 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
           </fieldset>
           <fieldset className="passo"><legend><b aria-hidden="true">3</b>No ministério</legend>
             <div className="tipos" role="group" aria-label="Cargo">
-              {Object.entries(mandaGeral ? { ...GERAL, ...PAPEL } : PAPEL).map(([k, v]) => <button type="button" key={k} aria-pressed={papel === k} onClick={() => setPapel(k as typeof papel)}>
+              {Object.entries({ ...GERAL, ...PAPEL }).filter(([k]) => possoEm.includes(k as Cargo)).map(([k, v]) => <button type="button" key={k} aria-pressed={papel === k} onClick={() => setPapel(k as typeof papel)}>
                 <strong>{v}</strong><small>{SOBRE_CARGO[k]}</small></button>)}
             </div>
             <div className="grade">

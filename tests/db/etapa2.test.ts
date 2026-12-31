@@ -50,7 +50,7 @@ describe('membros', () => {
   })
 
   it('dado segundo administrador, quando o primeiro vira editor, então é permitido', async () => {
-    await como(db, SUAN, null, () => db.query(`update membros set papel = 'admin' where id = $1`, [membroLucas]))
+    await db.query(`update membros set papel = 'admin' where id = $1`, [membroLucas])
     const meu = await id(`select id from membros where user_id = $1`, [SUAN])
     await como(db, SUAN, null, () => db.query(`update membros set papel = 'editor' where id = $1`, [meu]))
     expect((await db.query(`select papel from membros where id = $1`, [meu])).rows[0]).toEqual({ papel: 'editor' })

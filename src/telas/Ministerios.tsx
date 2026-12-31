@@ -26,7 +26,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
   const [email, setEmail] = useState('')
   const [caixas, setCaixas] = useState<Map<string, number> | null>(null)
   const [projetos, setProjetos] = useState<string[] | null>(null)
-  const [cargoNovo, setCargoNovo] = useState('pastor')
+  const [cargoNovo, setCargoNovo] = useState('coordenador')
   /** null = banco ainda sem a atualização dos cargos gerais. */
   const [geral, setGeral] = useState<{ user_id: string; cargo: string; eu: boolean }[] | null>(null)
   const [erro, setErro] = useState('')
@@ -53,10 +53,11 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
   }, [])
   useEffect(() => { void carregar() }, [carregar])
 
-  // O dono é o primeiro pastor. Ele e o coordenador geral dão cargos; só o dono tira um pastor.
+  // O coordenador geral (TI) dá e tira qualquer cargo; o pastor, só o de coordenador geral. O banco confere.
   const cargoDe = (id: string) => CARGO_GERAL[geral?.find(g => g.user_id === id)?.cargo ?? 'pastor']
-  const souDono = !geral || pastores.find(p => cargoDe(p.user_id) === CARGO_GERAL.pastor)?.user_id === eu
-  const mando = souDono || !!geral?.some(g => g.eu && g.cargo === 'coordenador')
+  const meuCargo = geral ? geral.find(g => g.eu)?.cargo : 'pastor'
+  const souTI = meuCargo === 'coordenador'
+  const posso = souTI ? Object.entries(CARGO_GERAL) : Object.entries(CARGO_GERAL).filter(([k]) => k === 'coordenador')
   const nomes = vinculos.map(v => v.ministerio.nome)
   const siglas = vinculos.map(v => v.ministerio.sigla)
   const totalGeral = vinculos.reduce((s, v) => s + (somas?.get(v.ministerio.id)?.valor ?? 0), 0)
@@ -88,7 +89,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
   async function mudarPastor(rpc: 'tornar_pastor' | 'remover_pastor', args: Record<string, string>) {
     setErro('')
     const { error } = await cliente().rpc(rpc, args)
-    if (error) return setErro(/conta no sistema|ao menos um|primeiro pastor|próprio cargo|tira um pastor/.test(error.message) ? error.message : 'Não foi possível salvar.')
+    if (error) return setErro(/conta no sistema|ao menos um|próprio cargo|coordenador geral/.test(error.message) ? error.message : 'Não foi possível salvar.')
     setEmail('')
     await carregar()
   }
@@ -143,13 +144,13 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
       <ul className="lista">{pastores.map(p => (
         <li key={p.user_id} className="card membro">
           <div className="linha-corpo"><strong>{p.nome}{p.user_id === eu ? ' (você)' : ''}</strong><span className="muted">{cargoDe(p.user_id)} · {p.email}</span></div>
-          {mando && (souDono || cargoDe(p.user_id) !== CARGO_GERAL.pastor) && pastores.length > 1 && p.user_id !== eu && <div className="acoes"><button className="btn btn-sec" onClick={() => void mudarPastor('remover_pastor', { p_user: p.user_id })}>Remover</button></div>}
+          {(souTI || (meuCargo === 'pastor' && cargoDe(p.user_id) !== CARGO_GERAL.pastor)) && pastores.length > 1 && p.user_id !== eu && <div className="acoes"><button className="btn btn-sec" onClick={() => void mudarPastor('remover_pastor', { p_user: p.user_id })}>Remover</button></div>}
         </li>
       ))}</ul>
-      {mando && <details className="card dar-cargo"><summary>Dar um cargo geral a alguém</summary><form className="form-grande" onSubmit={e => { e.preventDefault(); void mudarPastor('tornar_pastor', geral ? { p_email: email, p_cargo: cargoNovo } : { p_email: email }) }}>
+      {meuCargo && <details className="card dar-cargo"><summary>Dar um cargo geral a alguém</summary><form className="form-grande" onSubmit={e => { e.preventDefault(); void mudarPastor('tornar_pastor', geral ? { p_email: email, p_cargo: souTI ? cargoNovo : 'coordenador' } : { p_email: email }) }}>
         <label>E-mail de quem já tem conta<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
-        {geral && <label>Cargo<Seletor value={cargoNovo} onChange={e => setCargoNovo(e.target.value)}>
-          {Object.entries(CARGO_GERAL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        {geral && <label>Cargo<Seletor value={souTI ? cargoNovo : 'coordenador'} onChange={e => setCargoNovo(e.target.value)}>
+          {posso.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </Seletor></label>}
         <button className="btn btn-sec">Dar o cargo</button>
       </form></details>}
