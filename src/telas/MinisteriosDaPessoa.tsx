@@ -32,6 +32,10 @@ export function MinisteriosDaPessoa({ ctx, m, ministerios, fechar }: { ctx: Cont
   })
   const fora = ministerios.filter(v => !dele.some(d => d.v === v) && dou(v).includes('leitor'))
 
+  const souEu = !!conta && conta === ctx.membros.find(x => x.id === ctx.vinculo.membroId)?.user_id
+  // A si mesmo, só a liderança geral tira, e nunca do último ministério (ficaria sem ficha).
+  const podeTirar = !souEu || (!!meuGeral && dele.length > 1)
+
   const falhou = (msg: string) => setErro(msg.includes('ao menos um administrador') ? 'O ministério precisa ter ao menos um líder ativo.'
     : msg.includes('abaixo do seu') ? msg : 'Não foi possível salvar. Tente de novo.')
   async function depois(texto: string) { avisar(texto); await carregar(); await ctx.recarregar() }
@@ -62,7 +66,7 @@ export function MinisteriosDaPessoa({ ctx, m, ministerios, fechar }: { ctx: Cont
     const { data, error } = await cliente().from('membros').delete().eq('id', l.id).select('id')
     if (error || !data?.length) return falhou(error?.message ?? '')
     if (l.id === m.id) fechar()
-    await depois('Tirado do ministério')
+    await depois(souEu ? 'Você saiu do ministério' : 'Tirado do ministério')
   }
 
   if (!linhas) return erro ? <p className="erro" role="alert">{erro}</p> : <p className="muted" role="status">Carregando ministérios…</p>
@@ -78,7 +82,7 @@ export function MinisteriosDaPessoa({ ctx, m, ministerios, fechar }: { ctx: Cont
           {mudo && <Seletor aria-label={`Cargo em ${v.ministerio.nome}`} value={l.papel} onChange={e => void mudarCargo(l, e.target.value as Papel)}>
             {Object.entries(PAPEL).filter(([k]) => posso.includes(k as Cargo)).map(([k, r]) => <option key={k} value={k}>{r}</option>)}
           </Seletor>}
-          {mudo && !(conta && conta === ctx.membros.find(x => x.id === ctx.vinculo.membroId)?.user_id) && <button type="button" className="btn btn-sec" aria-label={`Tirar de ${v.ministerio.nome}`} onClick={() => void tirar(l, v.ministerio.nome)}>✕</button>}
+          {mudo && podeTirar && <button type="button" className="btn btn-sec" aria-label={`Tirar de ${v.ministerio.nome}`} onClick={() => void tirar(l, v.ministerio.nome)}>✕</button>}
         </li>
       })}</ul>
       {fora.length > 0 && (mail || conta

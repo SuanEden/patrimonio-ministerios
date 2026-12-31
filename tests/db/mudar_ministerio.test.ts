@@ -23,3 +23,17 @@ describe('mudar de ministério', () => {
     expect(r.rows.map(x => x.ativo)).toEqual([false, true])
   })
 })
+
+describe('sair de um ministério', () => {
+  it('a liderança geral se tira e se coloca de novo; o líder comum não se apaga', async () => {
+    const [{ id }] = await q<{ id: string }>(`insert into membros (ministerio_id, user_id, nome, papel) values ($1, $2, 'Lider', 'leitor') returning id`, [midia, '00000000-0000-0000-0000-000000000002']).catch(async () =>
+      (await db.query<{ id: string }>(`select id from membros where ministerio_id = $1 and user_id = $2`, [midia, ANA])).rows)
+    await db.query(`update membros set papel = 'admin', ativo = true where id = $1`, [id])
+    const comoAna = await como(db, ANA, '2@exemplo.test', async () => (await db.query(`delete from membros where id = $1 returning id`, [id])).rows)
+    expect(comoAna).toEqual([])
+    const meu = (await db.query<{ id: string }>(`select id from membros where ministerio_id = $1 and user_id = $2`, [midia, DONO])).rows[0].id
+    await db.query(`update membros set papel = 'leitor' where id = $1`, [meu])
+    expect(await q(`delete from membros where id = $1 returning id`, [meu])).toHaveLength(1)
+    await q(`insert into membros (ministerio_id, user_id, nome, email, papel) values ($1, $2, 'Dono', '1@exemplo.test', 'leitor')`, [midia, DONO])
+  })
+})
