@@ -1,3 +1,4 @@
+import { confirmar } from '../lib/interacao'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { BarrasFolha, Folha } from './Folha'
 import { Seletor } from './Seletor'
@@ -144,7 +145,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
       <ul className="lista">{pastores.map(p => (
         <li key={p.user_id} className="card membro">
           <div className="linha-corpo"><strong>{p.nome}{p.user_id === eu ? ' (você)' : ''}</strong><span className="muted">{cargoDe(p.user_id)} · {p.email}</span></div>
-          {(souTI || (meuCargo === 'pastor' && cargoDe(p.user_id) !== CARGO_GERAL.pastor)) && pastores.length > 1 && p.user_id !== eu && <div className="acoes"><button className="btn btn-sec" onClick={() => void mudarPastor('remover_pastor', { p_user: p.user_id })}>Remover</button></div>}
+          {(souTI || (meuCargo === 'pastor' && cargoDe(p.user_id) !== CARGO_GERAL.pastor)) && pastores.length > 1 && p.user_id !== eu && <div className="acoes"><button className="btn btn-sec" onClick={async () => { if (await confirmar(`Tirar o cargo de ${cargoDe(p.user_id)} de ${p.nome}?`, 'Remover', true)) await mudarPastor('remover_pastor', { p_user: p.user_id }) }}>Remover</button></div>}
         </li>
       ))}</ul>
       {meuCargo && <details className="card dar-cargo"><summary>Dar um cargo geral a alguém</summary><form className="form-grande" onSubmit={e => { e.preventDefault(); void mudarPastor('tornar_pastor', geral ? { p_email: email, p_cargo: souTI ? cargoNovo : 'coordenador' } : { p_email: email }) }}>
