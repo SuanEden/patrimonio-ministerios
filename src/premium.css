@@ -875,3 +875,4 @@ button.barra-toque { cursor: pointer; }
 .vinculo button.peca { display: flex; gap: 12px; align-items: center; text-align: left; }
 .peca > span:last-child { display: grid; gap: 4px; justify-items: start; min-width: 0; }
 .peca .miniatura { width: 48px; height: 48px; flex: none; }
+.sem-etiqueta { justify-self: center; min-height: 44px; font-size: 13px; color: var(--muted); text-decoration: underline; }

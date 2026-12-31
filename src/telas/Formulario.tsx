@@ -70,6 +70,9 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar, aba, i
   // Item novo a partir do limite é patrimônio. Quem já existe não é bloqueado, só aparece como pendente.
   const obrigatorio = !vista.id && exigePatrimonio(lerValor(c.valor), ctx.limite)
   const patrimonio = obrigatorio || c.tipo === 'patrimonio'
+  // Item sem etiqueta: dura, mas não é patrimônio nem consumível (cabo, extensão…). No banco é um patrimônio sem código.
+  const [marcadoSimples, setSimples] = useState(() => !!editando && editando.tipo === 'patrimonio' && !editando.codigo && !exigePatrimonio(editando.valor_centavos, ctx.limite))
+  const simples = marcadoSimples && patrimonio && !obrigatorio
   const jaDentro = editando ? ctx.equipamentos.filter(e => e.anexado_a === editando.id).map(e => e.id) : []
   const [vinculados, setVinculados] = useState<Set<string>>(() => new Set(jaDentro))
   const temAnexos = vinculados.size > 0
@@ -129,7 +132,7 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar, aba, i
     const id = editando?.id ?? crypto.randomUUID()
     const m = ctx.vinculo.ministerio
     const linha = {
-      tipo: patrimonio ? 'patrimonio' as const : 'consumivel' as const, codigo: patrimonio ? vazio(c.codigo.toUpperCase()) : null, nome: c.nome.trim(), categoria: vazio(c.categoria),
+      tipo: patrimonio ? 'patrimonio' as const : 'consumivel' as const, codigo: patrimonio && !simples ? vazio(c.codigo.toUpperCase()) : null, nome: c.nome.trim(), categoria: vazio(c.categoria),
       marca: vazio(c.marca), modelo: vazio(c.modelo), numero_serie: vazio(c.numero_serie), conservacao: c.conservacao,
       ...(c.ponto.trim() || editando?.ponto ? { ponto: vazio(c.ponto) } : {}),
       local: vazio(c.local), anexado_a: c.anexado_a || null, quantidade: qtd, quantidade_minima: patrimonio ? null : min,
@@ -200,13 +203,14 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar, aba, i
 
   const tipos = [['patrimonio', 'Patrimônio', 'Um objeto que dura. Ganha etiqueta. Ex.: câmera, projetor, caixa de som.'],
     ['consumivel', 'Consumível', 'Acaba com o uso e é contado. Ex.: pilha, fita, álcool.']] as const
-  const tipoAtual = patrimonio ? 'patrimonio' : 'consumivel'
+  const tipoAtual = simples ? '' : patrimonio ? 'patrimonio' : 'consumivel'
   // Item emprestado, em manutenção, baixado ou com outros vinculados não muda de tipo.
   const tipoPreso = !editando ? '' : editando.situacao !== 'disponivel' ? 'Para mudar o tipo, o item precisa estar disponível (não emprestado, em manutenção ou baixado).'
     : jaDentro.length ? 'Para virar consumível, primeiro solte os itens vinculados a este.' : ''
   function escolherTipo(k: Campos['tipo']) {
     set('tipo', k)
-    if (editando && k === 'patrimonio' && !c.codigo && ctx.algumEquip)
+    setSimples(false)
+    if ((editando || vista.id) && k === 'patrimonio' && !c.codigo && ctx.algumEquip)
       void Promise.resolve(cliente().rpc('proxima_etiqueta', { m: ctx.vinculo.ministerio.id }))
         .then(({ data }) => { if (data) setC(x => (x.codigo ? x : { ...x, codigo: data as string })) })
         .catch(() => undefined)
@@ -226,6 +230,9 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar, aba, i
           {tipos.map(([k, r, d]) => <button type="button" key={k} aria-pressed={tipoAtual === k} disabled={(!!tipoPreso || obrigatorio) && tipoAtual !== k} onClick={() => { if (tipoAtual !== k) escolherTipo(k) }}>
             <strong>{r}</strong><small>{d}</small></button>)}
         </div>
+        {!obrigatorio && !tipoPreso && (simples
+          ? <p className="aviso-regra" role="status"><strong>Sem etiqueta.</strong> Nem patrimônio nem consumível. Para voltar, toque em uma das opções acima.{editando?.codigo ? ` Ao salvar, a etiqueta ${editando.codigo} deixa de valer.` : ''}</p>
+          : <button type="button" className="link sem-etiqueta" onClick={() => { set('tipo', 'patrimonio'); setSimples(true) }}>Nenhum dos dois? Cadastrar sem etiqueta</button>)}
         {tipoPreso && <p className="muted">{tipoPreso}</p>}
         {editando && editando.tipo === 'patrimonio' && !patrimonio && <p className="aviso-regra" role="status"><strong>Ao salvar:</strong> {editando.codigo ? `a etiqueta ${editando.codigo} deixa de valer e ` : ''}os dados de manutenção e limpeza são apagados.</p>}
         {editando && editando.tipo === 'consumivel' && patrimonio && <p className="aviso-regra" role="status"><strong>Ao salvar:</strong> vira 1 unidade com etiqueta própria.{editando.quantidade > 1 ? ` Hoje são ${editando.quantidade}: cadastre as outras separadamente.` : ''}</p>}
@@ -253,7 +260,7 @@ export function Formulario({ ctx, vista, setVista, embutido, aoDescartar, aba, i
         </label>
         </div>
         <div className="grade">
-          {patrimonio && (
+          {patrimonio && !simples && (
             <label className="c-etiqueta">Etiqueta
               <input value={c.codigo} placeholder={`${ctx.vinculo.ministerio.sigla}-0001`} maxLength={11} onChange={e => set('codigo', e.target.value.toUpperCase())} />
             </label>
