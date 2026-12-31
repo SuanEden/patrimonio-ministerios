@@ -889,3 +889,4 @@ button.barra-toque { cursor: pointer; }
 .cargos small { color: var(--muted); }
 .cargos button > b { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border); font-size: 12px; }
 .cargos button[aria-pressed='true'] :is(i, b) { background: var(--ouro); border-color: var(--ouro); color: #0f2038; }
+.acesso-geral { margin: 0; padding: 10px 14px; border-left: 3px solid var(--ouro); border-radius: 10px; background: var(--primary-soft); font-size: 14px; }

@@ -103,6 +103,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
   const possoEm = cargosQuePossoDar(lidero.find(v => v.ministerio.id === destino)?.papel ?? ctx.vinculo.papel, meuGeral)
   const escolhido = ctx.membros.find(m => m.id === aberto)
   const cargoDe = (m: Membro) => gerais.get(m.email?.toLowerCase() ?? '') ?? PAPEL[m.papel]
+  const eGeral = (m: Membro) => gerais.has(m.email?.toLowerCase() ?? '')
   const abrirFicha = (id: string) => { setErro(''); setEditando(''); setMinhaSenha(false); setAberto(id) }
   const fecharFicha = () => setAberto('')
 
@@ -261,9 +262,10 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
             {!m.email && !m.telefone && <span className="muted">Sem contato</span>}
           </div>
           <VidaDoMembro ctx={ctx} membroId={m.id} abrir={abrir} />
+          {eGeral(m) && <p className="acesso-geral">Liderança geral: acessa todos os ministérios.</p>}
           {(ctx.ehAdmin || m.id === ctx.vinculo.membroId) && (
             <div className="pessoa-acoes">
-              {ctx.ehLider && posso.includes(m.papel) && <Seletor aria-label={`Cargo de ${m.nome}`} value={m.papel} onChange={e => void mudar(m, { papel: e.target.value as Papel })}>
+              {ctx.ehLider && posso.includes(m.papel) && !eGeral(m) && <Seletor aria-label={`Cargo de ${m.nome}`} value={m.papel} onChange={e => void mudar(m, { papel: e.target.value as Papel })}>
                 {Object.entries(PAPEL).filter(([k]) => posso.includes(k as Cargo)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </Seletor>}
               {geral && m.ativo && m.id !== ctx.vinculo.membroId && geral.vinculos.length > 1 && <label>Mudar de ministério
