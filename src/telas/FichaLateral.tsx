@@ -17,7 +17,7 @@ interface Props {
 
 /** Ficha ao lado da lista, em abas. */
 export function FichaLateral({ ctx, m, cargo, erro, eu, abaixo, ministerios, abrir, fechar, novaSenha, ativar, apagar }: Props) {
-  const abas = [...(ctx.ehAdmin ? ['Função', 'Ministérios'] : []), 'Dados', 'Agenda e itens']
+  const abas = [...(ctx.ehAdmin ? ['Ministérios'] : []), 'Dados', 'Agenda e itens', ...(ctx.ehAdmin ? ['Função'] : [])]
   const [aba, setAba] = useState(abas[0]!)
   const [editando, setEditando] = useState(false)
   const [minhaSenha, setMinhaSenha] = useState(false)

@@ -927,8 +927,19 @@ button.barra-toque { cursor: pointer; }
 .ficha-conteudo .pessoa-ministerios h3 { display: none; }
 .ficha-conteudo .editar-pessoa { border: 0; padding: 0; margin: 0; }
 .ficha-conteudo .editar-pessoa .grade { grid-template-columns: 1fr; }
-.funcoes-linha { display: grid; gap: 10px; }
-.funcoes-linha > div:first-child { display: flex; flex-wrap: wrap; gap: 8px; }
+.funcoes-linha { display: grid; gap: 8px; }
+.funcoes-linha > div:first-child { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.funcoes-linha > div:first-child button { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 46px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
+.funcoes-linha button b { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 6px; border: 2px solid var(--border); font-size: 12px; }
+.funcoes-linha button[aria-pressed="true"] { border-color: var(--ouro); background: var(--primary-soft); }
+.funcoes-linha button[aria-pressed="true"] b { border-color: var(--ouro); background: var(--ouro); color: #111a25; }
+.funcao-aba { display: grid; gap: 14px; }
+.funcao-aba section { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 16px; }
+.funcao-aba h3 { margin: 0; font-size: 15px; }
+.funcao-aba p { margin: 0; font-size: 13px; }
+.funcao-aba .chave { margin: 0; }
+.funcao-aba summary { padding: 8px 0; font-size: 14px; font-weight: 700; color: var(--primary); cursor: pointer; }
+.funcao-aba .salvar { position: sticky; bottom: 10px; justify-content: center; margin: 0; }
 .ficha-lateral footer { display: flex; justify-content: space-between; padding: 10px 18px; border-top: 1px solid var(--border); }
 .ficha-lateral footer button { min-height: 40px; border: 0; background: none; color: var(--danger, #c2415b); font: inherit; font-weight: 700; cursor: pointer; }
 @media (min-width: 900px) {
@@ -938,3 +949,19 @@ button.barra-toque { cursor: pointer; }
 @media (max-width: 899px) { .membros-lado.aberta .membros-col { display: none; } }
 .ficha-conteudo .nova-funcao { display: flex; gap: 8px; margin: 0; padding: 0; border: 0; }
 .ficha-conteudo .nova-funcao input { flex: 1; min-width: 0; }
+/* Membros: visões, barra e lista */
+.visoes { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.segmentos { display: inline-flex; max-width: 100%; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.segmentos button { min-height: 38px; padding: 0 16px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.segmentos button[aria-pressed="true"] { background: var(--primary); color: var(--surface); }
+.membros-barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.membros-barra p { margin: 0; font-size: 14px; }
+.membros-barra .novo-membro { margin: 0; }
+.membros-curtos { gap: 10px; }
+.membros-curtos button.pessoa-topo { display: flex; align-items: center; gap: 14px; }
+.membros-curtos .linha-corpo { flex: 1; gap: 6px; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; }
+.et { padding: 2px 9px; border-radius: 999px; background: var(--primary-soft); font-size: 12px; font-weight: 700; }
+.et-cargo { background: var(--ouro); color: #111a25; }
+.et-funcao { background: none; border: 1px solid var(--border); color: var(--muted); }
+.seta { font-size: 22px; color: var(--muted); }

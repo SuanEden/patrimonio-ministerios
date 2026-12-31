@@ -21,7 +21,7 @@ export function CampoFuncao({ ctx, valor, mudar, emLinha }: { ctx: Contexto; val
 
   if (emLinha) return (
     <div className="funcoes-linha" role="group" aria-label="Função principal">
-      <div>{opcoes.map(o => <button type="button" className="chip" key={o} aria-pressed={marcadas.includes(o)} onClick={() => mudar(alternarFuncao(valor, o))}>{marcadas.includes(o) ? '✓ ' : ''}{o}</button>)}</div>
+      <div>{opcoes.map(o => <button type="button" key={o} aria-pressed={marcadas.includes(o)} onClick={() => mudar(alternarFuncao(valor, o))}><span>{o}</span><b aria-hidden="true">{marcadas.includes(o) ? '✓' : ''}</b></button>)}</div>
       <div className="nova-funcao">
         <input aria-label="Nova função" placeholder="Nova função" maxLength={40} value={nova} onChange={e => setNova(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); criar() } }} />

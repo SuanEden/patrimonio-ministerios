@@ -182,18 +182,16 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
   return (
     <>
       <h1>Membros</h1>
-      <div className="chips" role="group" aria-label="Como ver">{([['lista', 'Lista'], ['organograma', 'Organograma']] as const).map(([k, r]) => <button key={k} className="chip" aria-pressed={ver === k} onClick={() => setVer(k)}>{r}</button>)}</div>
-      {ver === 'lista' && geral && !ctx.offline && <div className="chips" role="group" aria-label="De qual ministério">{([[false, ctx.vinculo.ministerio.nome], [true, 'Todos os ministérios']] as const).map(([k, r]) => <button key={r} className="chip" aria-pressed={todos === k} onClick={() => setTodos(k)}>{r}</button>)}</div>}
+      <div className="visoes">
+        <div className="segmentos" role="group" aria-label="Como ver">{([['lista', 'Lista'], ['organograma', 'Organograma']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={ver === k} onClick={() => setVer(k)}>{r}</button>)}</div>
+        {ver === 'lista' && geral && !ctx.offline && <div className="segmentos" role="group" aria-label="De qual ministério">{([[false, ctx.vinculo.ministerio.nome], [true, 'Todos os ministérios']] as const).map(([k, r]) => <button key={r} type="button" aria-pressed={todos === k} onClick={() => setTodos(k)}>{r}</button>)}</div>}
+      </div>
       {ver === 'lista' && todos && geral && !ctx.offline ? <TodosMembros {...geral} /> : ver === 'organograma' ? <Organograma membros={ctx.membros} extra={id => <VidaDoMembro ctx={ctx} membroId={id} abrir={abrir} />} /> : <div className={escolhido ? 'membros-lado aberta' : 'membros-lado'}><div className="membros-col">
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
-      <div className="card">
-        <p className="muted">
-          {ctx.ehLider
-            ? 'Cadastre quem participa do ministério. Com um e-mail, o membro já consegue entrar.'
-            : 'Só o líder e o coordenador cadastram membros. Você pode consultar quem participa.'}
-        </p>
+      <div className="membros-barra">
+        <p className="muted"><strong>{ctx.membros.length} {ctx.membros.length === 1 ? 'pessoa' : 'pessoas'}</strong>{ctx.ehLider ? ' · toque em alguém para ver e mudar' : ' · só o líder e o coordenador cadastram membros'}</p>
+        {ctx.ehLider && !adicionando && <button type="button" className="btn novo-membro" onClick={() => setAdicionando(true)}>+ Adicionar membro</button>}
       </div>
-      {ctx.ehLider && !adicionando && <button type="button" className="btn novo-membro" onClick={() => setAdicionando(true)}>+ Adicionar membro</button>}
       {erro && !escolhido && <p className="erro" role="alert">{erro}</p>}
       {recado && <p className="ok" role="status">{recado}</p>}
       {acesso && <div className="card" role="status" ref={d => d?.scrollIntoView({ block: 'center' })}>
@@ -212,12 +210,14 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
               <span className="pessoa-letras" style={{ background: corDe(m.nome) }} aria-hidden="true">{iniciais(m.nome)}</span>
               <span className="linha-corpo">
                 <strong>{m.nome}{m.id === ctx.vinculo.membroId ? ' (você)' : ''}</strong>
-                <span className="muted">{[cargoDe(m), ...separarFuncoes(m.funcao)].join(' · ')}</span>
-                {(!m.ativo || !m.user_id) && <span className="selos">
+                <span className="etiquetas">
+                  <span className={gerais.has(m.email?.toLowerCase() ?? '') || m.papel !== 'leitor' ? 'et et-cargo' : 'et'}>{cargoDe(m)}</span>
+                  {separarFuncoes(m.funcao).map(f => <span key={f} className="et et-funcao">{f}</span>)}
                   {!m.ativo && <span className="selo selo-neutro">Inativo</span>}
                   {!m.user_id && <span className="selo selo-aviso">Aguardando primeiro acesso</span>}
-                </span>}
+                </span>
               </span>
+              <span className="seta" aria-hidden="true">›</span>
             </button>
           </li>
         ))}
