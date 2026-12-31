@@ -1,3 +1,4 @@
+import { EditarDados } from './EditarDados'
 import { MinisteriosDaPessoa } from './MinisteriosDaPessoa'
 import { TodosMembros } from './TodosMembros'
 import { cargosQuePossoDar, type Cargo } from '../lib/cargos'
@@ -71,6 +72,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
   const [ocupado, setOcupado] = useState(false)
   const [ver, setVer] = useState<'lista' | 'organograma'>('lista')
   const [editando, setEditando] = useState('')
+  const [dados, setDados] = useState('')
   const [aberto, setAberto] = useState('')
   const [adicionando, setAdicionando] = useState(false)
   const [minhaSenha, setMinhaSenha] = useState(false)
@@ -247,6 +249,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
           {(ctx.ehAdmin || m.id === ctx.vinculo.membroId) && (
             <div className="pessoa-acoes">
               <div className="pessoa-botoes">
+                {ctx.ehAdmin && (m.id === ctx.vinculo.membroId || posso.includes(m.papel)) && <button className="btn btn-sec" aria-expanded={dados === m.id} onClick={() => setDados(dados === m.id ? '' : m.id)}>Editar dados</button>}
                 {ctx.ehAdmin && <button className="btn btn-sec" aria-expanded={editando === m.id} onClick={() => setEditando(editando === m.id ? '' : m.id)}>{ctx.ehLider ? 'Função e permissões' : 'Função'}</button>}
                 {m.id === ctx.vinculo.membroId && <button className="btn btn-sec" aria-expanded={minhaSenha} onClick={() => setMinhaSenha(!minhaSenha)}>Trocar minha senha</button>}
                 {ctx.ehLider && posso.includes(m.papel) && m.email && m.id !== ctx.vinculo.membroId && <button className="btn btn-sec" onClick={() => void novaSenha(m)}>Nova senha</button>}
@@ -256,6 +259,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
             </div>
           )}
           {m.id === ctx.vinculo.membroId && minhaSenha && <Senha />}
+          {ctx.ehAdmin && dados === m.id && <EditarDados key={m.id} ctx={ctx} m={m} fechar={() => setDados('')} />}
           {ctx.ehAdmin && editando === m.id && <EditarPessoa ctx={ctx} m={m} fechar={() => setEditando('')} />}
         </div>
       </dialog>)(escolhido)}

@@ -1,6 +1,6 @@
 // Função do Supabase: cria a conta (e-mail e senha inicial) de uma pessoa da equipe.
 // Só líder ou coordenador daquele ministério, ou pastor. Ao cadastrar, nunca troca a senha de uma conta que já existe.
-// Com acao 'resetar', dá uma senha nova; quem pode é decidido no banco (conta_para_resetar).
+// Com acao 'email', troca o e-mail de entrada. Com acao 'resetar', dá uma senha nova; quem pode é decidido no banco (conta_para_resetar).
 // A chave service_role fica só aqui, no servidor; o site nunca a recebe.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -20,6 +20,27 @@ Deno.serve(async req => {
   })
   const { acao, membro, email, senha, ministerio } = await req.json().catch(() => ({}))
   const servidor = () => createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
+  if (acao === 'email') {
+    // Trocar o e-mail de entrada: a própria pessoa, ou quem pode trocar a senha dela.
+    const novo = typeof email === 'string' ? email.trim().toLowerCase() : ''
+    if (typeof membro !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(novo)) return responder(400, { erro: 'Esse e-mail não é válido.' })
+    const eu = (await quem.auth.getUser()).data.user
+    const linha = (await quem.from('membros').select('user_id, email').eq('id', membro).maybeSingle()).data
+    if (!eu || !linha) return responder(403, { erro: 'Só quem está acima troca o e-mail de alguém.' })
+    let conta = linha.user_id as string | null
+    if (conta !== eu.id) {
+      const alvo = await quem.rpc('conta_para_resetar', { p: membro })
+      if (alvo.error?.message.includes('não tem conta')) return responder(200, { semConta: true })
+      if (alvo.error || !alvo.data) return responder(403, { erro: alvo.error?.message ?? 'Não permitido.' })
+      conta = alvo.data as string
+    }
+    const admin = servidor()
+    const trocada = await admin.auth.admin.updateUserById(conta!, { email: novo, email_confirm: true })
+    if (trocada.error) return responder(400, { erro: 'Esse e-mail já está em uso ou não é aceito.' })
+    await admin.from('membros').update({ email: novo }).eq('user_id', conta!)
+    await admin.from('pastores').update({ email: novo }).eq('user_id', conta!)
+    return responder(200, { trocado: true })
+  }
   if (acao === 'resetar') {
     if (typeof membro !== 'string' || typeof senha !== 'string' || senha.length < 8) return responder(400, { erro: 'Pedido incompleto.' })
     const alvo = await quem.rpc('conta_para_resetar', { p: membro })
