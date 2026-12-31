@@ -889,4 +889,11 @@ button.barra-toque { cursor: pointer; }
 .cargos small { color: var(--muted); }
 .cargos button > b { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border); font-size: 12px; }
 .cargos button[aria-pressed='true'] :is(i, b) { background: var(--ouro); border-color: var(--ouro); color: #0f2038; }
-.acesso-geral { margin: 0; padding: 10px 14px; border-left: 3px solid var(--ouro); border-radius: 10px; background: var(--primary-soft); font-size: 14px; }
+.pessoa-ministerios { display: grid; gap: 8px; }
+.pessoa-ministerios h3 { margin: 0; padding-left: 8px; border-left: 3px solid var(--ouro); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pessoa-ministerios ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pessoa-ministerios li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; }
+.pessoa-ministerios li > span:first-child { flex: 1 1 110px; display: grid; }
+.pessoa-ministerios li > :not(span:first-child, button) { flex: 1 1 170px; }
+.pessoa-ministerios small { color: var(--muted); }
+.pessoa-ministerios label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }

@@ -3,7 +3,7 @@ import { comemorar } from './efeitos'
 
 const NOVIDADES = [
   'Membros de todos os ministérios, separados',
-  'Toque na pessoa para abrir a ficha e mudar de ministério',
+  'Na ficha, veja e mude todos os ministérios da pessoa',
   'Toque na foto do item para ampliar',
   'Peças do item e cadastro sem etiqueta',
   'Apagar agora pede duas confirmações',

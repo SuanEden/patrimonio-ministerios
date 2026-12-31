@@ -1,0 +1,93 @@
+import { useCallback, useEffect, useState } from 'react'
+import { cargosQuePossoDar, type Cargo } from '../lib/cargos'
+import type { Contexto } from '../lib/contexto'
+import { cliente } from '../lib/dados'
+import { PAPEL } from '../lib/formato'
+import { avisar, confirmarExclusao } from '../lib/interacao'
+import type { Membro, Papel, Vinculo } from '../lib/tipos'
+import { Seletor } from './Seletor'
+
+interface Linha { id: string; ministerio_id: string; user_id: string | null; email: string | null; papel: Papel; ativo: boolean }
+
+/** Todos os ministérios de uma pessoa (a mesma conta ou o mesmo e-mail), com o cargo em cada um. O banco confere quem pode. */
+export function MinisteriosDaPessoa({ ctx, m, ministerios, fechar }: { ctx: Contexto; m: Membro; ministerios: Vinculo[]; fechar: () => void }) {
+  const [linhas, setLinhas] = useState<Linha[] | null>(null)
+  const [erro, setErro] = useState('')
+  const meuGeral = ctx.vinculo.pastor ? ctx.vinculo.cargoGeral ?? 'pastor' : undefined
+  const ids = ministerios.map(v => v.ministerio.id).join(',')
+  const mail = m.email?.toLowerCase() ?? ''
+  const conta = m.user_id
+
+  const carregar = useCallback(async () => {
+    const r = await cliente().from('membros').select('id, ministerio_id, user_id, email, papel, ativo').in('ministerio_id', ids.split(','))
+    if (r.error) return setErro('Não foi possível carregar os ministérios dessa pessoa.')
+    setLinhas((r.data as Linha[]).filter(l => l.id === m.id || (!!conta && l.user_id === conta) || (!!mail && l.email?.toLowerCase() === mail)))
+  }, [ids, m.id, mail, conta])
+  useEffect(() => { void carregar() }, [carregar, m])
+
+  const dou = (v: Vinculo) => cargosQuePossoDar(v.papel, meuGeral)
+  const dele = ministerios.flatMap(v => {
+    const l = linhas?.find(x => x.ministerio_id === v.ministerio.id && (x.ativo || x.id === m.id))
+    return l ? [{ v, l }] : []
+  })
+  const fora = ministerios.filter(v => !dele.some(d => d.v === v) && dou(v).includes('leitor'))
+
+  const falhou = (msg: string) => setErro(msg.includes('ao menos um administrador') ? 'O ministério precisa ter ao menos um líder ativo.'
+    : msg.includes('abaixo do seu') ? msg : 'Não foi possível salvar. Tente de novo.')
+  async function depois(texto: string) { avisar(texto); await carregar(); await ctx.recarregar() }
+
+  async function mudarCargo(l: Linha, papel: Papel) {
+    setErro('')
+    const { error } = await cliente().from('membros').update({ papel }).eq('id', l.id)
+    if (error) return falhou(error.message)
+    await depois('Cargo salvo')
+  }
+
+  async function colocar(para: string) {
+    setErro('')
+    const dados = { nome: m.nome, telefone: m.telefone, papel: 'leitor', ativo: true }
+    let { error } = await cliente().from('membros').insert({ ...dados, ministerio_id: para, email: m.email, user_id: conta })
+    // Já passou por lá antes: reativa o cadastro antigo.
+    const antigo = linhas?.find(l => l.ministerio_id === para)
+    if (error?.message.includes('membros_email_unico') && antigo) ({ error } = await cliente().from('membros').update({ ativo: true }).eq('id', antigo.id))
+    if (error) return falhou(error.message)
+    await depois('Colocado no ministério')
+  }
+
+  async function tirar(l: Linha, nome: string) {
+    setErro('')
+    const emprestado = await cliente().from('emprestimos_abertos').select('membro_id').eq('membro_id', l.id)
+    if (emprestado.data?.length) return setErro(`${m.nome} está com item emprestado em ${nome}. Registre a devolução antes.`)
+    if (!await confirmarExclusao(`Tirar ${m.nome} de ${nome}? Some das escalas e equipes desse ministério.`, 'Tirar')) return
+    const { data, error } = await cliente().from('membros').delete().eq('id', l.id).select('id')
+    if (error || !data?.length) return falhou(error?.message ?? '')
+    if (l.id === m.id) fechar()
+    await depois('Tirado do ministério')
+  }
+
+  if (!linhas) return erro ? <p className="erro" role="alert">{erro}</p> : <p className="muted" role="status">Carregando ministérios…</p>
+  return (
+    <section className="pessoa-ministerios" aria-label="Ministérios desta pessoa">
+      <h3>Ministérios desta pessoa · {dele.length}</h3>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      <ul>{dele.map(({ v, l }) => {
+        const posso = dou(v)
+        const mudo = posso.includes(l.papel as Cargo)
+        return <li key={l.id}>
+          <span><strong>{v.ministerio.nome}</strong>{!l.ativo && <small>Inativo</small>}{!mudo && <small>{PAPEL[l.papel]}</small>}</span>
+          {mudo && <Seletor aria-label={`Cargo em ${v.ministerio.nome}`} value={l.papel} onChange={e => void mudarCargo(l, e.target.value as Papel)}>
+            {Object.entries(PAPEL).filter(([k]) => posso.includes(k as Cargo)).map(([k, r]) => <option key={k} value={k}>{r}</option>)}
+          </Seletor>}
+          {mudo && !(conta && conta === ctx.membros.find(x => x.id === ctx.vinculo.membroId)?.user_id) && <button type="button" className="btn btn-sec" aria-label={`Tirar de ${v.ministerio.nome}`} onClick={() => void tirar(l, v.ministerio.nome)}>✕</button>}
+        </li>
+      })}</ul>
+      {fora.length > 0 && (mail || conta
+        ? <label>Colocar em outro ministério
+          <Seletor aria-label="Colocar em outro ministério" value="" onChange={e => { if (e.target.value) void colocar(e.target.value) }}>
+            <option value="">Escolher…</option>
+            {fora.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
+          </Seletor></label>
+        : <p className="muted">Para colocar em outro ministério, o membro precisa de e-mail.</p>)}
+    </section>
+  )
+}

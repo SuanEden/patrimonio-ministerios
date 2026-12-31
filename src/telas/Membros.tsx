@@ -1,3 +1,4 @@
+import { MinisteriosDaPessoa } from './MinisteriosDaPessoa'
 import { TodosMembros } from './TodosMembros'
 import { cargosQuePossoDar, type Cargo } from '../lib/cargos'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -103,7 +104,6 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
   const possoEm = cargosQuePossoDar(lidero.find(v => v.ministerio.id === destino)?.papel ?? ctx.vinculo.papel, meuGeral)
   const escolhido = ctx.membros.find(m => m.id === aberto)
   const cargoDe = (m: Membro) => gerais.get(m.email?.toLowerCase() ?? '') ?? PAPEL[m.papel]
-  const eGeral = (m: Membro) => gerais.has(m.email?.toLowerCase() ?? '')
   const abrirFicha = (id: string) => { setErro(''); setEditando(''); setMinhaSenha(false); setAberto(id) }
   const fecharFicha = () => setAberto('')
 
@@ -176,25 +176,6 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
     await ctx.recarregar()
   }
 
-  /** O banco não move cadastro entre ministérios: entra no destino e fica inativo aqui, sem perder o histórico. */
-  async function transferir(m: Membro, para: string) {
-    const nomeDestino = geral?.vinculos.find(v => v.ministerio.id === para)?.ministerio.nome
-    if (!nomeDestino) return
-    setErro(''); setRecado(''); setAcesso(null)
-    if (ctx.emprestimos.some(e => e.membro_id === m.id)) return setErro(`${m.nome} está com item emprestado. Registre a devolução antes.`)
-    if (m.papel === 'admin' && !ctx.membros.some(x => x.id !== m.id && x.ativo && x.papel === 'admin')) return setErro('Antes de mudar, escolha outro líder para este ministério.')
-    if (!await confirmar(`Mudar ${m.nome} para ${nomeDestino}? Fica inativo em ${ctx.vinculo.ministerio.nome}, com o histórico guardado. Confira depois as escalas.`, 'Mudar')) return
-    const dados = { nome: m.nome, telefone: m.telefone, funcao: m.funcao, papel: m.papel, ativo: true }
-    let { error } = await cliente().from('membros').insert({ ...dados, ministerio_id: para, email: m.email, user_id: m.user_id })
-    // Já passou por lá antes: reativa o cadastro antigo.
-    if (error?.message.includes('membros_email_unico') && m.email) ({ error } = await cliente().from('membros').update(dados).eq('ministerio_id', para).ilike('email', m.email.replace(/[\\%_]/g, '\\$&')))
-    if (error) return setErro(traduzir(error.message))
-    const saiu = await cliente().from('membros').update({ ativo: false }).eq('id', m.id)
-    if (saiu.error) setErro(`Entrou em ${nomeDestino}, mas continua ativo aqui. ${traduzir(saiu.error.message)}`)
-    else { fecharFicha(); avisar(`Mudou para ${nomeDestino}`) }
-    await ctx.recarregar()
-  }
-
   async function mudar(m: Membro, campos: Partial<Pick<Membro, 'papel' | 'ativo'>>) {
     setErro('')
     const { error } = await cliente().from('membros').update(campos).eq('id', m.id)
@@ -262,17 +243,9 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
             {!m.email && !m.telefone && <span className="muted">Sem contato</span>}
           </div>
           <VidaDoMembro ctx={ctx} membroId={m.id} abrir={abrir} />
-          {eGeral(m) && <p className="acesso-geral">Liderança geral: acessa todos os ministérios.</p>}
+          {ctx.ehAdmin && <MinisteriosDaPessoa key={m.id} ctx={ctx} m={m} ministerios={geral?.vinculos ?? lidero} fechar={fecharFicha} />}
           {(ctx.ehAdmin || m.id === ctx.vinculo.membroId) && (
             <div className="pessoa-acoes">
-              {ctx.ehLider && posso.includes(m.papel) && !eGeral(m) && <Seletor aria-label={`Cargo de ${m.nome}`} value={m.papel} onChange={e => void mudar(m, { papel: e.target.value as Papel })}>
-                {Object.entries(PAPEL).filter(([k]) => posso.includes(k as Cargo)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </Seletor>}
-              {geral && m.ativo && m.id !== ctx.vinculo.membroId && geral.vinculos.length > 1 && <label>Mudar de ministério
-                <Seletor aria-label={`Mudar ${m.nome} de ministério`} value="" onChange={e => { if (e.target.value) void transferir(m, e.target.value) }}>
-                  <option value="">Escolher…</option>
-                  {geral.vinculos.filter(v => v.ministerio.id !== ctx.vinculo.ministerio.id).map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
-                </Seletor></label>}
               <div className="pessoa-botoes">
                 {ctx.ehAdmin && <button className="btn btn-sec" aria-expanded={editando === m.id} onClick={() => setEditando(editando === m.id ? '' : m.id)}>{ctx.ehLider ? 'Função e permissões' : 'Função'}</button>}
                 {m.id === ctx.vinculo.membroId && <button className="btn btn-sec" aria-expanded={minhaSenha} onClick={() => setMinhaSenha(!minhaSenha)}>Trocar minha senha</button>}
