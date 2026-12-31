@@ -1,9 +1,10 @@
+import { TodosMembros } from './TodosMembros'
 import { cargosQuePossoDar, type Cargo } from '../lib/cargos'
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { cliente } from '../lib/dados'
 import { PAPEL } from '../lib/formato'
-import type { Membro, Papel } from '../lib/tipos'
+import type { Membro, Papel, Vinculo } from '../lib/tipos'
 import { Seletor } from './Seletor'
 import { Pedidos } from './Acessos'
 import { Organograma } from './Organograma'
@@ -56,7 +57,8 @@ function linkWhatsApp(a: { email: string; senha: string; telefone: string }) {
   return `https://wa.me/${n.length === 10 || n.length === 11 ? '55' + n : n.length > 11 ? n : ''}?text=${encodeURIComponent(textoAcesso(a))}`
 }
 
-export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => void }) {
+export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista) => void; geral?: { vinculos: Vinculo[]; abrirMinisterio: (id: string) => void } }) {
+  const [todos, setTodos] = useState(false)
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [funcao, setFuncao] = useState('')
@@ -178,7 +180,8 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
     <>
       <h1>Membros</h1>
       <div className="chips" role="group" aria-label="Como ver">{([['lista', 'Lista'], ['organograma', 'Organograma']] as const).map(([k, r]) => <button key={k} className="chip" aria-pressed={ver === k} onClick={() => setVer(k)}>{r}</button>)}</div>
-      {ver === 'organograma' ? <Organograma membros={ctx.membros} extra={id => <VidaDoMembro ctx={ctx} membroId={id} abrir={abrir} />} /> : <>
+      {ver === 'lista' && geral && !ctx.offline && <div className="chips" role="group" aria-label="De qual ministério">{([[false, ctx.vinculo.ministerio.nome], [true, 'Todos os ministérios']] as const).map(([k, r]) => <button key={r} className="chip" aria-pressed={todos === k} onClick={() => setTodos(k)}>{r}</button>)}</div>}
+      {ver === 'lista' && todos && geral && !ctx.offline ? <TodosMembros {...geral} /> : ver === 'organograma' ? <Organograma membros={ctx.membros} extra={id => <VidaDoMembro ctx={ctx} membroId={id} abrir={abrir} />} /> : <>
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
       <div className="card">
         <p className="muted">
