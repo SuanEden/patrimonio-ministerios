@@ -12,6 +12,8 @@ import { corDe } from '../lib/cores'
 import { iconeDe } from '../lib/aparencia'
 import { Seletor } from './Seletor'
 import { onde } from '../lib/ligados'
+import { useMiniaturas } from '../lib/miniaturas'
+import { Miniatura } from './Miniatura'
 import { Formulario } from './Formulario'
 import { Manutencao } from './Manutencao'
 import { avisar, confirmar } from '../lib/interacao'
@@ -21,6 +23,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
   const [foto, setFoto] = useState<string | null>(null)
   const [docs, setDocs] = useState<Documento[] | null>(null)
   const [erro, setErro] = useState('')
+  const [ampliada, setAmpliada] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [versao, setVersao] = useState(0)
   const [rev, setRev] = useState(0)
@@ -29,6 +32,8 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
   const anexos = ctx.equipamentos.filter(x => x.anexado_a === e.id)
   // Itens soltos que podem passar a ficar dentro deste (cada um continua com o próprio cadastro).
   const soltos = e.tipo === 'patrimonio' && !e.anexado_a ? ctx.equipamentos.filter(x => x.id !== e.id && !x.anexado_a && x.situacao !== 'baixado' && ctx.podeItem(x) && !ctx.equipamentos.some(y => y.anexado_a === x.id)) : []
+  const fotosPecas = useMiniaturas(anexos.map(a => a.foto_path))
+  const podeTerPecas = podeMexer && e.tipo === 'patrimonio' && !e.anexado_a
   const emprestimo = ctx.emprestimos.find(x => x.equipamento_id === e.id)
   const quemTem = emprestimo?.membro_id ? ctx.membros.find(m => m.id === emprestimo.membro_id)?.nome : undefined
   const kit = e.anexado_a ? ctx.equipamentos.find(x => x.id === e.anexado_a) : undefined
@@ -127,13 +132,13 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
     ...(e.ultima_manutencao ? [['Última manutenção', dataBR(e.ultima_manutencao)] as [string, string]] : []),
   ]
 
-  const temVinculos = !!kit || anexos.length > 0 || (podeMexer && soltos.length > 0)
+  const temVinculos = !!kit || anexos.length > 0 || podeTerPecas
   const temLimpeza = !!e.limpeza_cada_dias && e.situacao !== 'baixado'
   const temManutencao = e.tipo === 'patrimonio' && e.situacao !== 'baixado' && (podeMexer || !!e.manutencao_cada_dias)
   const abas: [string, string][] = [
     ['dados', 'Dados'],
     ...(podeMexer ? [['adicionais', 'Adicionais'] as [string, string]] : []),
-    ...(temVinculos ? [['vinculados', kit ? 'Vinculado a' : `Vinculados${anexos.length ? ` (${anexos.length})` : ''}`] as [string, string]] : []),
+    ...(temVinculos ? [['vinculados', kit ? 'Vinculado a' : `Peças${anexos.length ? ` (${anexos.length})` : ''}`] as [string, string]] : []),
     ['movimentar', 'Movimentar'],
     ...(temManutencao ? [['manutencao', estadoManutencao(e).tipo === 'vencida' ? 'Manutenção •' : 'Manutenção'] as [string, string]] : []),
     ...(temLimpeza ? [['limpeza', limpeza.dias != null && limpeza.dias <= 0 ? 'Limpeza •' : 'Limpeza'] as [string, string]] : []),
@@ -158,8 +163,12 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
         <aside className="card lado-item">
           <div className="foto-item">
             {foto
-              ? <img className="foto" src={foto} alt={`Foto de ${e.nome}`} />
+              ? <button type="button" className="ampliar" aria-label="Ampliar foto" onClick={() => setAmpliada(true)}><img className="foto" src={foto} alt={`Foto de ${e.nome}`} /></button>
               : <div className="foto foto-vazia" style={{ ['--cat' as string]: corDe(e.categoria) }} aria-hidden="true"><Icone nome={iconeDe(e.categoria, e.tipo)} /></div>}
+            {ampliada && foto && <dialog className="foto-ampliada" aria-label={`Foto de ${e.nome}`} ref={d => { if (d && !d.open) d.showModal?.() }} onClose={() => setAmpliada(false)} onClick={() => setAmpliada(false)}>
+              <button type="button" className="btn btn-sec" aria-label="Fechar foto">✕</button>
+              <img src={foto} alt={`Foto de ${e.nome}`} onClick={ev => ev.stopPropagation()} />
+            </dialog>}
             {podeMexer && <label htmlFor="foto-item" className="trocar-foto">{e.foto_path ? 'Trocar foto' : 'Adicionar foto'}</label>}
           </div>
           <p className="muted">{e.codigo ?? (e.tipo === 'consumivel' ? 'Consumível' : 'Sem etiqueta')}</p>
@@ -179,7 +188,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
               <button aria-pressed={e.no_uso} onClick={() => void marcarUso(true)}>Em uso</button>
             </div>
           )}
-          {podeMexer && e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Item vinculado</button>}
+          {podeMexer && e.tipo === 'patrimonio' && !e.anexado_a && <button className="btn btn-sec" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Adicionar peça</button>}
           {podeMexer && ctx.ehAdmin && <button className="btn btn-sec perigo" onClick={excluir}>Excluir</button>}
         </aside>
 
@@ -203,12 +212,15 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
         </section>
           </div>}
           {temVinculos && <div className="painel-aba" hidden={aba !== 'vinculados'}>
-        <section className="card vinculos" aria-label="Itens vinculados">
+        <section className="card vinculos" aria-label="Peças e itens vinculados">
           {kit && <div className="vinculo"><button onClick={() => setVista({ t: 'detalhe', id: kit.id })}><strong>{kit.codigo ? `${kit.codigo} · ` : ''}{kit.nome}</strong><span className="muted">{onde(kit)}</span></button>
             {podeMexer && <button className="btn btn-sec" onClick={() => void desvincular(e)}>Desvincular</button>}</div>}
           {anexos.map(a => (
-            <div key={a.id} className="vinculo"><button onClick={() => setVista({ t: 'detalhe', id: a.id })}><strong>{a.nome}</strong><span className="muted">{a.codigo ?? `${a.quantidade} un.`} · {onde(a)}</span></button>
+            <div key={a.id} className="vinculo"><button className="peca" onClick={() => setVista({ t: 'detalhe', id: a.id })}><Miniatura e={a} url={fotosPecas.get(a.foto_path ?? '')} />
+              <span><strong>{a.nome}</strong><span className="muted">{[a.codigo ?? `${a.quantidade} un.`, a.valor_centavos ? moeda(a.valor_centavos) : '', onde(a)].filter(Boolean).join(' · ')}</span><SeloSituacao e={a} /></span></button>
               {podeMexer && ctx.podeItem(a) && <button className="btn btn-sec" onClick={() => void desvincular(a)}>Desvincular</button>}</div>))}
+          {podeTerPecas && anexos.length === 0 && <p className="muted">Nenhuma peça ainda. Ex.: memória, SSD, fonte.</p>}
+          {podeTerPecas && <button type="button" className="btn" onClick={() => setVista({ t: 'form', anexarA: e.id })}>+ Adicionar peça</button>}
           {podeMexer && soltos.length > 0 && <label>Vincular um item que já existe
             <Seletor value="" onChange={ev => { if (ev.target.value) void ligar(ev.target.value) }}>
               <option value="">Escolher…</option>

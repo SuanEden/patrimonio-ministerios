@@ -865,3 +865,13 @@ button.barra-toque { cursor: pointer; }
 .it-icones { display: flex; gap: 6px; flex: none; }
 .it-acoes .ligar-compra > .btn { border-color: var(--ouro); }
 .sec-seta { font-size: 30px; line-height: 1; }
+
+/* Foto do item em tela cheia e lista de peças. */
+.ampliar { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.foto-ampliada { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0; background: #05080c; }
+.foto-ampliada[open] { display: flex; flex-direction: column; gap: 12px; }
+.foto-ampliada .btn { align-self: flex-end; }
+.foto-ampliada img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.vinculo button.peca { display: flex; gap: 12px; align-items: center; text-align: left; }
+.peca > span:last-child { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.peca .miniatura { width: 48px; height: 48px; flex: none; }
