@@ -970,3 +970,4 @@ button.barra-toque { cursor: pointer; }
 .funcao-aba section { padding: 0; border: 0; gap: 8px; }
 .funcao-aba h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .funcao-aba section + section { padding-top: 14px; border-top: 1px solid var(--border); }
+.funcao-aba section { border-radius: 0; }
