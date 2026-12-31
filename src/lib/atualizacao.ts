@@ -2,8 +2,11 @@ import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
 const NOVIDADES = [
-  'Nova ficha do item: foto ao lado e abas em cima',
-  'Trocar foto direto na imagem',
+  'Membros de todos os ministérios, separados',
+  'Toque na pessoa para abrir a ficha e mudar de ministério',
+  'Toque na foto do item para ampliar',
+  'Peças do item e cadastro sem etiqueta',
+  'Apagar agora pede duas confirmações',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
