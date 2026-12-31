@@ -31,6 +31,10 @@ describe('cargos gerais', () => {
     await q(DONO, `select remover_pastor($1)`, [COORD])
     expect(await q(COORD, `select * from membros where ministerio_id = $1 and nome <> 'Dono'`, [m])).toEqual([])
   })
+  it('o organograma recebe os cadastros de cada um, sem e-mail', async () => {
+    const r = await q<Record<string, unknown>>(DONO, `select * from lideranca_organograma()`)
+    expect(Object.keys(r[0])).toEqual(['nome', 'cargo', 'membros'])
+  })
   it('mostra quem é quem', async () => {
     const linhas = await q(PASTOR2, `select cargo, eu from lideranca_geral() order by eu`)
     expect(linhas).toEqual([{ cargo: 'pastor', eu: false }, { cargo: 'pastor', eu: true }])

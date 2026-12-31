@@ -16,6 +16,8 @@ export function Organograma({ membros, extra }: { membros: Membro[]; extra?: (me
   useEffect(() => {
     let vivo = true
     void (async () => {
+      const porPessoa = await cliente().rpc('lideranca_organograma')
+      if (Array.isArray(porPessoa.data)) { if (vivo) setGerais(porPessoa.data as LiderGeral[]); return }
       const novo = await cliente().rpc('nomes_lideranca')
       if (Array.isArray(novo.data)) { if (vivo) setGerais(novo.data as LiderGeral[]); return }
       // Banco ainda sem a atualização: só os nomes, todos como pastor.

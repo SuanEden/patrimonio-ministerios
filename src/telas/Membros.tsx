@@ -44,6 +44,10 @@ function traduzir(msg: string): string {
   return 'Não foi possível salvar. Confira os dados e tente de novo.'
 }
 
+/** Os motivos que o banco dá ao recusar um cargo geral já vêm prontos para mostrar. */
+const motivoDoCargo = (msg?: string) => !msg ? 'A conta não foi criada: confira a internet e tente de novo.'
+  : /conta no sistema|ao menos um|próprio cargo|coordenador geral/.test(msg) ? msg : 'Tente em Ministérios → Dar um cargo geral.'
+
 const textoAcesso = (a: { email: string; senha: string }) =>
   `Seu acesso ao sistema:\n${location.origin}${location.pathname}\nE-mail: ${a.email}\nSenha provisória: ${a.senha}\nNo primeiro acesso você cria a sua.`
 // Com DDD e sem código do país, assume Brasil; sem telefone, a pessoa escolhe o contato no WhatsApp.
@@ -115,11 +119,13 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
       ministerio_id: destino, nome: nome.trim(), email: vazio(mail), funcao: vazio(funcao), telefone: vazio(telefone), papel: geral ? 'leitor' : papel,
     })
     // A conta já pode ter sido criada: a senha aparece mesmo que o cadastro na equipe falhe.
-    if (error) { setOcupado(false); setAcesso(novoAcesso); return setErro(traduzir(error.message)) }
+    // Cargo geral que falhou antes deixa o cadastro feito: com o mesmo e-mail, segue para dar o cargo.
+    const jaCadastrado = !!geral && !!error?.message.includes('membros_email_unico')
+    if (error && !jaCadastrado) { setOcupado(false); setAcesso(novoAcesso); return setErro(traduzir(error.message)) }
     let semCargo = ''
     if (geral) {
       const r = temConta ? await cliente().rpc('tornar_pastor', { p_email: mail, p_cargo: geral }) : null
-      if (!r || r.error) semCargo = `O cargo de ${GERAL[geral]} não foi dado. Dê o cargo em Ministérios.`
+      if (!r || r.error) semCargo = `O cargo de ${GERAL[geral]} não foi dado. ${motivoDoCargo(r?.error?.message)}`
     }
     // Mesma pessoa nos outros ministérios marcados; a conta é uma só, ligada pelo e-mail.
     const falhas: string[] = []
