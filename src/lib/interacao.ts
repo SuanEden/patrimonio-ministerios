@@ -31,3 +31,8 @@ export function confirmar(texto: string, acao = 'Confirmar', perigo = false): Pr
     nao.focus()
   })
 }
+
+/** Apagar pede duas vezes: a primeira explica o que sai, a segunda confirma. */
+export async function confirmarExclusao(texto: string, acao = 'Excluir'): Promise<boolean> {
+  return await confirmar(texto, acao, true) && await confirmar('Tem certeza? Esta é a segunda confirmação.', `Sim, ${acao.toLowerCase()}`, true)
+}

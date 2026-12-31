@@ -6,7 +6,7 @@ import { linkWhatsApp } from '../lib/orcamento'
 import { separarFuncoes } from '../lib/funcoes'
 import { iniciais } from '../lib/comQuem'
 import { corDe } from '../lib/cores'
-import { avisar, confirmar } from '../lib/interacao'
+import { avisar, confirmarExclusao } from '../lib/interacao'
 import { CampoData } from './Data'
 import { Seletor } from './Seletor'
 
@@ -42,7 +42,7 @@ export function Escalas({ ctx }: { ctx: Contexto }) {
   if (ev) {
     const texto = mensagemEscala(ev, nomes, m.nome)
     const excluir = async () => {
-      if (!await confirmar(`Excluir "${ev.nome}" e a escala dele?`, 'Excluir', true)) return
+      if (!await confirmarExclusao(`Excluir "${ev.nome}" e a escala dele?`, 'Excluir')) return
       const { error } = await cliente().from('eventos').delete().eq('id', ev.id)
       if (error) return setErro('Não foi possível excluir.')
       avisar('Evento excluído'); await carregar(); ir({ t: 'lista' })

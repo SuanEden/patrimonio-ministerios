@@ -16,7 +16,7 @@ import { useMiniaturas } from '../lib/miniaturas'
 import { Miniatura } from './Miniatura'
 import { Formulario } from './Formulario'
 import { Manutencao } from './Manutencao'
-import { avisar, confirmar } from '../lib/interacao'
+import { avisar, confirmar, confirmarExclusao } from '../lib/interacao'
 
 export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void; lido?: boolean }) {
   const podeMexer = ctx.podeItem(e)
@@ -87,12 +87,12 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
   }
 
   async function removerDoc(d: Documento) {
-    if (!await confirmar(`Excluir o documento "${d.nome}"?`, 'Excluir', true)) return
+    if (!await confirmarExclusao(`Excluir o documento "${d.nome}"?`, 'Excluir')) return
     try { await excluirDocumento(d); await carregarDocs(); setVersao(v => v + 1); avisar('Documento excluído') } catch { setErro('Não foi possível excluir o documento.') }
   }
 
   async function excluir() {
-    if (!await confirmar(`Excluir "${e.nome}" definitivamente? Fotos, documentos e histórico dele também serão apagados.`, 'Excluir', true)) return
+    if (!await confirmarExclusao(`Excluir "${e.nome}" definitivamente? Fotos, documentos e histórico dele também serão apagados.`, 'Excluir')) return
     try {
       await limparArquivos(e)
       const { error } = await cliente().from('equipamentos').delete().eq('id', e.id)

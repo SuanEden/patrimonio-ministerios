@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import type { Contexto } from '../lib/contexto'
 import { cliente } from '../lib/dados'
 import { Icone } from '../lib/icones'
-import { avisar, confirmar } from '../lib/interacao'
+import { avisar, confirmarExclusao } from '../lib/interacao'
 import { useLocais, type Local } from '../lib/locais'
 
 /** A lista de locais que aparece ao cadastrar um item. */
@@ -23,7 +23,7 @@ export function Locais({ ctx }: { ctx: Contexto }) {
   const renomear = async (ev: FormEvent) => { ev.preventDefault(); if (editando?.nome.trim()) await feito((await cliente().from('locais').update({ nome: editando.nome.trim() }).eq('id', editando.id)).error, 'Local renomeado') }
   async function apagar(l: Local) {
     const n = itens(l.nome)
-    if (!await confirmar(n ? `Tirar "${l.nome}" da lista? ${n === 1 ? 'O item continua' : `Os ${n} itens continuam`} com esse local escrito.` : `Tirar "${l.nome}" da lista?`, 'Tirar', true)) return
+    if (!await confirmarExclusao(n ? `Tirar "${l.nome}" da lista? ${n === 1 ? 'O item continua' : `Os ${n} itens continuam`} com esse local escrito.` : `Tirar "${l.nome}" da lista?`, 'Tirar')) return
     await feito((await cliente().from('locais').delete().eq('id', l.id)).error, 'Local tirado')
   }
 

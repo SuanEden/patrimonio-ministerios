@@ -13,7 +13,7 @@ import { Grafico } from './Anel'
 import { PdfOrcamento } from './PdfOrcamento'
 import { Icone } from '../lib/icones'
 import { corDe } from '../lib/cores'
-import { avisar, confirmar } from '../lib/interacao'
+import { avisar, confirmarExclusao } from '../lib/interacao'
 import { CampoData } from './Data'
 
 /** Cores bem diferentes entre si: o gráfico mostra no máximo sete partes. */
@@ -195,7 +195,7 @@ function Detalhe({ ctx, abrir, o, itens, recarregar, voltar }: { abrir: (v: Vist
   async function abrirDoc(d: Documento) { const u = await urlAssinada('documentos', d.path, 300); if (u) window.open(u, '_blank', 'noopener') }
 
   async function excluir() {
-    if (!await confirmar(`Excluir o orçamento "${o.nome}" e seus itens?`, 'Excluir', true)) return
+    if (!await confirmarExclusao(`Excluir o orçamento "${o.nome}" e seus itens?`, 'Excluir')) return
     const { error } = await c().from('orcamentos').delete().eq('id', o.id)
     if (error) return falha('Só administradores podem excluir.')
     avisar('Orçamento excluído')
@@ -282,7 +282,7 @@ function Detalhe({ ctx, abrir, o, itens, recarregar, voltar }: { abrir: (v: Vist
                   aoLancar={carregarCaixa} />}
                 <span className="it-icones">
                 <button className="bt-icone" title="Editar" aria-label={`Editar ${i.descricao}`} aria-expanded={editando === i.id} onClick={() => setEditando(editando === i.id ? '' : i.id)}><Icone nome="lapis" tamanho={18} /></button>
-                <button className="bt-icone" title="Remover" aria-label={`Remover ${i.descricao}`} onClick={async () => { if (await confirmar(`Remover "${i.descricao}" do orçamento?`, 'Remover', true)) await op(() => c().from('orcamento_itens').delete().eq('id', i.id)) }}><Icone nome="lixo" tamanho={18} /></button>
+                <button className="bt-icone" title="Remover" aria-label={`Remover ${i.descricao}`} onClick={async () => { if (await confirmarExclusao(`Remover "${i.descricao}" do orçamento?`, 'Remover')) await op(() => c().from('orcamento_itens').delete().eq('id', i.id)) }}><Icone nome="lixo" tamanho={18} /></button>
                 </span>
               </div>}
               {editar && editando === i.id && <EditarItem i={i} fechar={() => setEditando('')} salvo={async () => { setEditando(''); avisar('Item salvo'); await recarregar() }} />}
@@ -320,7 +320,7 @@ function Detalhe({ ctx, abrir, o, itens, recarregar, voltar }: { abrir: (v: Vist
             <li key={e.membro_id}>
               <span className="avatar" style={{ background: corDe(nomeMembro(e.membro_id)) }} aria-hidden="true">{iniciais(nomeMembro(e.membro_id))}</span>
               <div className="sec-texto"><strong>{nomeMembro(e.membro_id)}</strong>{e.funcao && <span className="muted">{e.funcao}</span>}</div>
-              {editar && <button className="bt-icone" title="Tirar" aria-label={`Tirar ${nomeMembro(e.membro_id)} da equipe`} onClick={() => void op(() => c().from('orcamento_membros').delete().eq('orcamento_id', o.id).eq('membro_id', e.membro_id), carregarExtras)}><Icone nome="lixo" tamanho={18} /></button>}
+              {editar && <button className="bt-icone" title="Tirar" aria-label={`Tirar ${nomeMembro(e.membro_id)} da equipe`} onClick={async () => { if (await confirmarExclusao(`Tirar ${nomeMembro(e.membro_id)} da equipe?`, 'Tirar')) await op(() => c().from('orcamento_membros').delete().eq('orcamento_id', o.id).eq('membro_id', e.membro_id), carregarExtras) }}><Icone nome="lixo" tamanho={18} /></button>}
             </li>))}</ul>}
           {editar && membrosLivres.length > 0 && (
             <div className="sec-nova">
@@ -338,7 +338,7 @@ function Detalhe({ ctx, abrir, o, itens, recarregar, voltar }: { abrir: (v: Vist
                 <span className={d.mime === 'application/pdf' ? 'tipo-arq pdf' : 'tipo-arq'} aria-hidden="true">{d.mime === 'application/pdf' ? 'PDF' : 'IMG'}</span>
                 <span className="sec-texto"><strong>{d.nome}</strong><span className="muted">{CATEGORIA_DOC[d.categoria]} · {tamanhoLegivel(d.tamanho)}</span></span>
               </button>
-              {editar && <button className="bt-icone" title="Excluir" aria-label={`Excluir ${d.nome}`} onClick={async () => { if (await confirmar(`Excluir o arquivo "${d.nome}"?`, 'Excluir', true)) await excluirDocumento(d).then(carregarExtras) }}><Icone nome="lixo" tamanho={18} /></button>}
+              {editar && <button className="bt-icone" title="Excluir" aria-label={`Excluir ${d.nome}`} onClick={async () => { if (await confirmarExclusao(`Excluir o arquivo "${d.nome}"?`, 'Excluir')) await excluirDocumento(d).then(carregarExtras) }}><Icone nome="lixo" tamanho={18} /></button>}
             </li>))}</ul>}
           {editar && <label className="solta">+ Anexar arquivo<small>PDF ou imagem, até 5 MB</small>
             <input className="so-leitor" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => { void anexar(e.target.files?.[0]); e.target.value = '' }} /></label>}

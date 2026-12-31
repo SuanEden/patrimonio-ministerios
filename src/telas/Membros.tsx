@@ -15,7 +15,7 @@ import { gerarSenha } from '../lib/senha'
 import { Senha } from './Senha'
 import { corDe } from '../lib/cores'
 import { separarFuncoes } from '../lib/funcoes'
-import { avisar, confirmar } from '../lib/interacao'
+import { avisar, confirmar, confirmarExclusao } from '../lib/interacao'
 
 // Cargos da liderança geral.
 const GERAL: Record<string, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral' }
@@ -159,7 +159,7 @@ export function Membros({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) => vo
   async function apagar(m: Membro) {
     const comEle = ctx.emprestimos.filter(e => e.membro_id === m.id).length
     if (comEle) return setErro(`${m.nome} está com ${comEle === 1 ? '1 item emprestado' : `${comEle} itens emprestados`}. Registre a devolução antes de apagar.`)
-    if (!await confirmar(`Apagar ${m.nome} deste ministério? Some das escalas e equipes e não dá para desfazer. Para guardar o histórico, use Desativar.`, 'Apagar', true)) return
+    if (!await confirmarExclusao(`Apagar ${m.nome} deste ministério? Some das escalas e equipes e não dá para desfazer. Para guardar o histórico, use Desativar.`, 'Apagar')) return
     setErro(''); setRecado(''); setAcesso(null)
     const { data, error } = await cliente().from('membros').delete().eq('id', m.id).select('id')
     if (error || !data?.length) setErro(error ? traduzir(error.message) : 'Não foi possível apagar.')

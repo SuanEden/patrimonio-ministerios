@@ -3,7 +3,7 @@ import type { Contexto, Vista } from '../lib/contexto'
 import { cliente } from '../lib/dados'
 import { dataHoraBR } from '../lib/formato'
 import type { Equipamento, Reserva } from '../lib/tipos'
-import { avisar, confirmar } from '../lib/interacao'
+import { avisar, confirmarExclusao } from '../lib/interacao'
 import { CampoData } from './Data'
 
 function traduzir(m: string): string {
@@ -38,7 +38,7 @@ export function ReservasEquipamento({ ctx, e }: { ctx: Contexto; e: Equipamento 
   }
 
   async function cancelar(r: Reserva) {
-    if (!await confirmar(`Cancelar a reserva "${r.titulo}"?`, 'Cancelar reserva', true)) return
+    if (!await confirmarExclusao(`Cancelar a reserva "${r.titulo}"?`, 'Cancelar reserva')) return
     const { error } = await cliente().from('reservas').update({ cancelada: true }).eq('id', r.id)
     if (error) setErro('Não foi possível cancelar.')
     else avisar('Reserva cancelada')
