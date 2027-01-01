@@ -69,7 +69,8 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [ ] Organograma igual à ordem de poder
 - [ ] Botão "Ligar" (membros e convidados) pelo WhatsApp: o link abre a conversa e a pessoa toca no telefone
 - [ ] Novidades só com as mais recentes
-- [ ] Início novo e busca única (item, pessoa, evento)
+- [x] Início: minha próxima escala; próximos eventos; "esperando você" (aprovações); atalhos do cargo; equipamentos só para quem cuida
+- [ ] Busca única (item, pessoa, evento)
 - [ ] Caixa e Orçamentos no visual novo
 - [ ] Novo nome e novo link
 
