@@ -44,6 +44,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [x] Cozinha: escala por evento; lista de compras ligada ao caixa; estoque de mantimentos com validade
 - [x] Zeladoria (antes "Limpeza"): escala por dia e área; lista de tarefas; estoque de produtos com aviso de acabando
 - [ ] Obreiros: 3 escalas — Portaria frente, Portaria lateral e Recolhimento de dízimo
+  - Obreiros só recolhem; o Financeiro registra o valor do dízimo (e vê quem estava escalado)
 - [x] Financeiro: é o ministério do Tesoureiro Geral (ele é o líder; os membros são os tesoureiros; vê o caixa de todos)
 - [ ] Coordenação: ministério do Coordenador Geral; os membros são os coordenadores (confirmar regras)
 - [ ] Família
