@@ -28,7 +28,7 @@
 - Sem coordenador ou tesoureiro, os líderes assumem o cargo
 - Na tela, os cargos são caixinhas de marcar
 
-## 2. Ministérios específicos — A PLANEJAR (não esquecer)
+## 2. Ministérios específicos — FECHADO
 Regra geral: só é cadastrado quem faz parte do ministério (líderes, equipe e apoio, como liderados). Quem é atendido (ex.: as crianças) não tem cadastro.
 Ao planejar cada ministério, sempre sugerir ideias possíveis.
 
@@ -48,7 +48,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
   - Obreiros só recolhem; o Financeiro registra o valor do dízimo (e vê quem estava escalado)
   - Ocorrências do culto, visíveis só para a liderança; sem contagem de presença
 - [x] Financeiro: é o ministério do Tesoureiro Geral (ele é o líder; os membros são os tesoureiros; vê o caixa de todos)
-- [ ] Coordenação: ministério do Coordenador Geral; os membros são os coordenadores (confirmar regras)
+- [x] Coordenação: ministério do Coordenador Geral; os membros são os coordenadores; sem regra especial
 - [x] Família: agenda de encontros (casais, pais e filhos); agenda de visitas; inscrição em evento só com vagas ocupadas, sem cadastro
 - [x] Mídia: escala por posto; conferência antes do culto com a internet (microfones são do Louvor, não da Mídia); sem pedidos de arte
 
