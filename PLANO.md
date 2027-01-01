@@ -83,7 +83,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - Os links dos grupos ficam só no banco, nunca no repositório
 
 ## Escala do evento da Juventude (4º domingo) — em ajuste
-- Saudação: 2 (1ª e 2ª; confirmar)
+- Saudação: 2 (1ª e 2ª), uma pessoa em cada
 - Dízimos: 4 (o Financeiro registra o valor)
 - Recepção: 6
 - Venda: 6
