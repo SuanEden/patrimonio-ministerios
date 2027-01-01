@@ -20,8 +20,12 @@ interface Saldo { ministerio_id: string; nome: string; saldo: number }
 const hoje = () => new Date().toLocaleDateString('en-CA')
 const sinal = (v: number) => `${v < 0 ? '−' : '+'} ${moeda(Math.abs(v))}`
 
-export function Caixa({ ctx, verOrcamentos }: { ctx: Contexto; verOrcamentos: () => void }) {
-  const m = ctx.vinculo.ministerio
+export function Caixa({ ctx: base, verOrcamentos }: { ctx: Contexto; verOrcamentos: () => void }) {
+  // O tesoureiro geral escolhe o caixa de qualquer ministério.
+  const souGeral = base.tesoureiros.some(t => t.geral && t.eu)
+  const [alvo, setAlvo] = useState(base.vinculo.ministerio)
+  const m = souGeral ? alvo : base.vinculo.ministerio
+  const ctx: Contexto = { ...base, vinculo: { ...base.vinculo, ministerio: m } }
   const [lista, setLista] = useState<Lancamento[] | null>(null)
   const [saldos, setSaldos] = useState<Saldo[]>([])
   const [tela, setTela] = useState<Tela>({ t: 'lista' })
@@ -80,6 +84,9 @@ export function Caixa({ ctx, verOrcamentos }: { ctx: Contexto; verOrcamentos: ()
     <>
       <h1>Caixa</h1>
       {erro && <p className="erro" role="alert">{erro}</p>}
+      {souGeral && saldos.length > 1 && <label className="caixa-filtro"><span>Caixa de</span><Seletor value={m.id} onChange={e => { const x = saldos.find(s => s.ministerio_id === e.target.value)!; setLista(null); setAlvo({ ...base.vinculo.ministerio, id: x.ministerio_id, nome: x.nome }) }}>
+        {saldos.map(s => <option key={s.ministerio_id} value={s.ministerio_id}>{s.nome}</option>)}
+      </Seletor></label>}
       <section className="panorama saldo-caixa" aria-label="Saldo">
         <p>Em caixa · {m.nome}</p>
         <div className="panorama-valor"><strong className="valor">{inteiro}<span>,{centavos}</span></strong></div>

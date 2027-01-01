@@ -104,6 +104,8 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
   const cargoDe = (m: Membro) => gerais.get(m.email?.toLowerCase() ?? '') ?? PAPEL[m.papel]
   const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
   const achados = ctx.membros.filter(m => simples(`${m.nome} ${m.funcao ?? ''} ${cargoDe(m)}`).includes(simples(busca)))
+  const tesoureiroDe = (m: Membro) => ctx.tesoureiros.some(t => t.geral && !!m.user_id && t.user_id === m.user_id) ? 'Tesoureiro geral'
+    : ctx.tesoureiros.some(t => t.membro_id === m.id) ? 'Tesoureiro' : ''
   const abrirFicha = (id: string) => { setErro(''); setAberto(id) }
   const fecharFicha = () => setAberto('')
 
@@ -218,6 +220,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
                 <strong>{m.nome}{m.id === ctx.vinculo.membroId ? ' (você)' : ''}</strong>
                 <span className="etiquetas">
                   <span className={gerais.has(m.email?.toLowerCase() ?? '') || m.papel !== 'leitor' ? 'et et-cargo' : 'et'}>{cargoDe(m)}</span>
+                  {tesoureiroDe(m) && <span className="et et-cargo">{tesoureiroDe(m)}</span>}
                   {separarFuncoes(m.funcao).map(f => <span key={f} className="et et-funcao">{f}</span>)}
                   {!m.ativo && <span className="selo selo-neutro">Inativo</span>}
                   {!m.user_id && <span className="selo selo-aviso">Aguardando primeiro acesso</span>}
@@ -270,7 +273,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
         </form>
       )}
       </div>
-      {escolhido && <FichaLateral key={escolhido.id} m={escolhido} cargo={cargoDe(escolhido)} erro={erro} fechar={fecharFicha}
+      {escolhido && <FichaLateral key={escolhido.id} m={escolhido} cargo={[cargoDe(escolhido), tesoureiroDe(escolhido)].filter(Boolean).join(' · ')} erro={erro} fechar={fecharFicha}
         eu={escolhido.id === ctx.vinculo.membroId} abaixo={posso.includes(escolhido.papel)} ctx={ctx} abrir={abrir} ministerios={geral?.vinculos ?? lidero}
         novaSenha={() => void novaSenha(escolhido)} ativar={() => void mudar(escolhido, { ativo: !escolhido.ativo })} apagar={() => void apagar(escolhido)} />}
       </div>}

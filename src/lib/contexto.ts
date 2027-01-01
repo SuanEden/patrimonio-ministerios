@@ -1,5 +1,7 @@
 import type { Reserva, Emprestimo, Equipamento, Membro, Vinculo } from './tipos'
 
+export interface Tesoureiro { membro_id: string | null; user_id: string | null; geral: boolean; eu: boolean }
+
 export interface Contexto {
   /** A partir deste valor (centavos) o item é patrimônio. */
   limite: number
@@ -8,6 +10,9 @@ export interface Contexto {
   outrosQueLidero: Vinculo[]
   equipamentos: Equipamento[]
   membros: Membro[]
+  /** Tesoureiros que a pessoa pode ver: do ministério (membro) ou gerais (conta). */
+  tesoureiros: Tesoureiro[]
+  carregarTesoureiros: () => Promise<void>
   emprestimos: Emprestimo[]
   reservas: Reserva[]
   offline: boolean

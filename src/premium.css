@@ -1036,3 +1036,6 @@ button.barra-toque { cursor: pointer; }
 .topo-busca { flex: 1; max-width: 560px; }
 .topo-busca .busca-membros { margin: 0; }
 @media (min-width: 761px) { .so-celular { display: none !important; } }
+.pessoa-ministerios li { flex-wrap: wrap; }
+.pessoa-ministerios li .chave.tesoureiro { flex: 1 0 100%; margin: 0; padding-top: 8px; border-top: 1px solid var(--border); }
+.pessoa-ministerios .tesoureiro-geral { margin: 0; padding: 12px; border: 1px solid var(--ouro); border-radius: 16px; }

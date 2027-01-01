@@ -9,7 +9,7 @@ import { useInstalar } from '../lib/instalar'
 import { notarNovos } from '../lib/efeitos'
 import { Marca } from './Marca'
 import { trocarTema, useComputador } from '../lib/movimento'
-import type { Contexto, Vista } from '../lib/contexto'
+import type { Contexto, Tesoureiro, Vista } from '../lib/contexto'
 import { carregarEmprestimos, carregarEquipamentos, carregarMembros, carregarReservas } from '../lib/dados'
 import { lerEtiqueta } from '../lib/etiqueta'
 import { bancoDesatualizado, lerCopia, sair, salvarCopia } from '../lib/offline'
@@ -117,6 +117,14 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const offline = offlineDesde !== null
   const instalar = useInstalar()
   const podeEditar = atual.papel !== 'leitor' && !offline
+  const [tesoureiros, setTesoureiros] = useState<Tesoureiro[]>([])
+  // Sem a atualização no banco, a consulta falha e ninguém é tesoureiro.
+  const carregarTesoureiros = useCallback(async () => {
+    const r = await supabase?.rpc('tesoureiros')
+    if (r && Array.isArray(r.data)) setTesoureiros(r.data as Tesoureiro[])
+  }, [])
+  useEffect(() => { void carregarTesoureiros() }, [carregarTesoureiros, atual.ministerio.id])
+  const veCaixa = atual.papel !== 'leitor' || tesoureiros.some(t => t.eu && (t.geral || t.membro_id === atual.membroId))
 
   const aplicar = useCallback((p: Pacote) => { setEquipamentos(p.equipamentos); setMembros(p.membros); setEmprestimos(p.emprestimos); setReservas(p.reservas) }, [])
 
@@ -150,7 +158,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const ctx: Contexto = useMemo(() => {
     const perm = offline ? [] : membros.find(m => m.id === atual.membroId)?.permissoes ?? []
     return {
-      limite, vinculo: atual, outrosQueLidero: vinculos.filter(v => v.papel !== 'leitor' && v.ministerio.id !== atual.ministerio.id), equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar, ehAdmin: (atual.papel === 'admin' || atual.papel === 'editor') && !offline, ehLider: atual.papel !== 'leitor' && !offline,
+      limite, vinculo: atual, tesoureiros, carregarTesoureiros, outrosQueLidero: vinculos.filter(v => v.papel !== 'leitor' && v.ministerio.id !== atual.ministerio.id), equipamentos, membros, emprestimos, reservas, offline, recarregar, podeEditar, ehAdmin: (atual.papel === 'admin' || atual.papel === 'editor') && !offline, ehLider: atual.papel !== 'leitor' && !offline,
       podeItem: e => podeEditar || podeEquipamento(perm, categoriaDoKit(e, equipamentos)),
       algumEquip: podeEditar || perm.some(p => p.startsWith('equip:')),
       podeOrcar: podeEditar || perm.includes('orcamentos'),
@@ -240,7 +248,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const telaDeItens = !['membros', 'ministerios', 'escalas', 'caixa', 'orcamentos', 'mais'].includes(rota)
   const noBarra = ['inicio', 'estoque', 'escanear', 'membros', 'mais']
   const rotulo = (id: Rota) => ROTAS.find(r => r.id === id)!.rotulo
-  const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor) && (id !== 'caixa' || atual.papel !== 'leitor'))
+  const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor) && (id !== 'caixa' || veCaixa))
   const marcada = (id: Rota) => rota === id || (id === 'estoque' && ROTAS_ESTOQUE.includes(rota as AbaEstoque))
   const NA_PASTA: Partial<Record<Rota, string>> = { membros: 'Membros', estoque: 'Itens', emprestimos: 'Reservas e empréstimos', completar: 'Completar', importar: 'Importar' }
   const itemLateral = (id: Rota) => (
@@ -321,7 +329,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           {rota === 'emprestimos' && !offline && <Emprestimos ctx={ctx} />}
           {rota === 'relatorios' && <Relatorios ctx={ctx} abrir={abrir} />}
           {rota === 'escalas' && !offline && <Escalas ctx={ctx} />}
-          {rota === 'caixa' && !offline && atual.papel !== 'leitor' && <Caixa key={atual.ministerio.id} ctx={ctx} verOrcamentos={() => ir('orcamentos')} />}
+          {rota === 'caixa' && !offline && veCaixa && <Caixa key={atual.ministerio.id} ctx={ctx} verOrcamentos={() => ir('orcamentos')} />}
           {rota === 'orcamentos' && !offline && <Orcamentos ctx={ctx} abrir={abrir} />}
           {rota === 'importar' && !offline && <Importar ctx={ctx} pastor={pastor} meuNome={eu?.nome ?? 'Pastor'} aoMudar={aoMudar} />}
           {['inventario', 'emprestimos', 'orcamentos', 'importar', 'escalas', 'caixa'].includes(rota) && offline && <><h1>{titulo}</h1><div className="card"><p>Esta área precisa de conexão.</p></div></>}

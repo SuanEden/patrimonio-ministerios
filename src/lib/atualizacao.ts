@@ -10,6 +10,7 @@ const NOVIDADES = [
   'Mais movimento: telas, listas, fichas e toques respondem',
   'Busca de pessoas; o item abre para ver, com botão Editar',
   'O botão e a busca do topo mudam conforme a aba',
+  'Novos cargos: tesoureiro ministerial e tesoureiro geral',
   'Toque na foto do item para ampliar',
   'Peças do item e cadastro sem etiqueta',
   'Apagar agora pede duas confirmações',
