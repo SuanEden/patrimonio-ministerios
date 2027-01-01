@@ -1,6 +1,6 @@
 # Planejamento
 
-**Regra principal:** não implementar nada antes de terminar o planejamento. Depois, uma implementação só, para evitar remendos.
+**Planejamento fechado.** Implementar só quando o usuário autorizar; uma publicação só, para evitar remendos.
 
 ## 1. Cargos — FECHADO
 
@@ -104,10 +104,15 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [x] Histórico de mudanças: cargos e aprovações de convidado, com data
 - Na implementação: organizar o código do visual e testar as telas
 
-## Sugestões ainda sem resposta (confirmar antes de implementar)
-- Marcar quem pagou na lista de evento (visível só para a equipe)
-- Lista de espera quando o evento lota (hoje: não deixa passar do total)
-- Telas já propostas: "Cargos e funções", busca única, novidades mais curtas, Caixa e Orçamentos no visual novo, organograma pela ordem de poder
+## Sugestões — TODAS APROVADAS
+- [x] Tela "Cargos e funções"
+- [x] Busca única (item, pessoa, evento)
+- [x] Organograma pela ordem de poder
+- [x] Novidades só com as mais recentes
+- [x] Caixa e Orçamentos no visual novo
+- [x] Marcar quem pagou na lista de evento (só a equipe vê; total para o Financeiro)
+- [x] Lista de espera quando o evento lota
+- [x] Aviso de pessoa em dois eventos no mesmo horário
 
 ## Ordem sugerida de implementação (uma publicação só)
 1. Banco: cargos acumulados, tesoureiros, eventos fixos, convidados, histórico
