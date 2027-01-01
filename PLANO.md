@@ -64,6 +64,15 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - Área que mostra quem entrou e quem saiu da lista
 - Gerar a mensagem da escala, com texto melhorado, e facilitar o envio nos grupos
 
+## Eventos fixos (a agenda cria sozinha; dá para mudar cada um)
+- 1º domingo do mês: Missões
+- 2º domingo: Família
+- 3º domingo: Santa Ceia
+- 4º domingo: Juventude ou Celebração (pode mudar)
+- Segunda: Oração, só um obreiro na portaria
+- Quinta: Culto de Ensino
+- A confirmar: 5º domingo e horários
+
 ## 3. Telas — A PLANEJAR
 - [ ] "Cargos e funções" em Membros (há um exemplo enviado)
 - [ ] Organograma igual à ordem de poder
