@@ -1,3 +1,4 @@
+import { linkConversa } from '../lib/lista'
 import { useState } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { separarFuncoes } from '../lib/funcoes'
@@ -38,7 +39,7 @@ export function FichaLateral({ ctx, m, cargo, erro, eu, abaixo, ministerios, abr
         </div>
         <div className="ficha-atalhos">
           {telefone && <a target="_blank" rel="noopener noreferrer" href={`https://wa.me/${telefone.replace('+', '')}`}>WhatsApp</a>}
-          {telefone && <a href={`tel:${telefone}`}>Ligar</a>}
+          {telefone && <a href={linkConversa(telefone)} target="_blank" rel="noopener noreferrer" title="Abre a conversa no WhatsApp: toque no ícone de telefone">Ligar</a>}
           {podeEditar && <button type="button" onClick={() => { setAba('Dados'); setEditando(true) }}>Editar</button>}
         </div>
       </header>

@@ -76,3 +76,19 @@ describe('confirmar presença', () => {
     await expect(q(FORA, 'select responder_escala($1, true)', [ev])).rejects.toThrow()
   })
 })
+
+describe('lista, convidado e grupos', () => {
+  it('convidado de quem não é líder entra aguardando e só o líder aprova', async () => {
+    const ev = (await q<{ id: string }>(LIDER, `insert into eventos (ministerio_id, nome, inicio) values ($1, 'Ensaio', now()) returning id`, [m]))[0].id
+    await dar([])
+    await expect(q(ANA, `insert into evento_nomes (evento_id, ministerio_id, nome) values ($1, $2, 'Zé')`, [ev, m])).rejects.toThrow()
+    await q(ANA, `insert into evento_nomes (evento_id, ministerio_id, tipo, nome, estado) values ($1, $2, 'convidado', 'Carlos', 'ok')`, [ev, m])
+    expect(await q(LIDER, 'select estado, pedido_por from evento_nomes where evento_id = $1', [ev])).toEqual([{ estado: 'aguardando', pedido_por: 'Ana' }])
+    expect(await q(ANA, `update evento_nomes set estado = 'ok' where evento_id = $1 returning id`, [ev])).toEqual([])
+    expect(await q(FORA, 'select * from evento_nomes')).toEqual([])
+    await q(LIDER, `update evento_nomes set estado = 'ok' where evento_id = $1`, [ev])
+    await q(LIDER, `insert into grupos (ministerio_id, nome, link) values ($1, 'Grupo', 'https://chat.whatsapp.com/abc123')`, [m])
+    await expect(q(LIDER, `insert into grupos (ministerio_id, nome, link) values ($1, 'X', 'https://exemplo.test')`, [m])).rejects.toThrow()
+    await expect(q(ANA, `insert into grupos (ministerio_id, nome, link) values ($1, 'Y', 'https://chat.whatsapp.com/abc')`, [m])).rejects.toThrow()
+  })
+})

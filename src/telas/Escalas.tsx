@@ -1,4 +1,6 @@
 import { NoTopo } from './NoTopo'
+import { ListaEvento } from './ListaEvento'
+import { EnviarGrupo } from './EnviarGrupo'
 import { cultosFixos, postosDe, type Fixo } from '../lib/agenda'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { Contexto } from '../lib/contexto'
@@ -93,6 +95,8 @@ export function Escalas({ ctx }: { ctx: Contexto }) {
           {ctx.podeEscalar && <button className="btn btn-sec" onClick={() => ir({ t: 'editar', id: ev.id })}>Editar</button>}
           {ctx.podeEscalar && <button className="btn btn-perigo" onClick={() => void excluir()}>Excluir</button>}
         </div>
+        {ev.escalas.length > 0 && <EnviarGrupo ministerioId={m.id} texto={texto} podeMudar={ctx.podeEscalar} />}
+        <ListaEvento ctx={ctx} ev={ev} recarregar={carregar} />
       </>
     )
   }

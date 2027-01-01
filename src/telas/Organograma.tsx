@@ -1,3 +1,4 @@
+import { linkConversa } from '../lib/lista'
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { iniciais } from '../lib/comQuem'
 import { corDe } from '../lib/cores'
@@ -68,7 +69,7 @@ export function Organograma({ membros, extra }: { membros: Membro[]; extra?: (me
         <span className="iniciais grande" style={{ ['--cat' as string]: corDe(pessoa.nome) }} aria-hidden="true">{iniciais(pessoa.nome)}</span>
         <h2>{pessoa.nome}</h2>
         <p className="muted">{[pessoa.cargo, pessoa.funcao].filter(Boolean).join(' · ')}</p>
-        {pessoa.telefone && <a className="btn btn-sec" href={`tel:${pessoa.telefone.replace(/[^\d+]/g, '')}`}>Ligar · {pessoa.telefone}</a>}
+        {pessoa.telefone && <a className="btn btn-sec" href={linkConversa(pessoa.telefone)} target="_blank" rel="noopener noreferrer">Ligar · {pessoa.telefone}</a>}
         {extra && membros.some(m => m.id === pessoa.id) && extra(pessoa.id)}
         {colegas.length > 0 && <>
           <h3 className="secao-titulo">{pessoa.nome.split(' ')[0]} trabalha com</h3>

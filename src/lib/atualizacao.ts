@@ -12,6 +12,7 @@ const NOVIDADES = [
   'O botão e a busca do topo mudam conforme a aba',
   'Cargos acumulados: líder, coordenador e tesoureiro',
   'Cultos fixos na agenda, postos com vagas e “Vou / Não posso”',
+  'Lista de nomes no evento, convidado do Louvor e grupos do WhatsApp',
   'Toque na foto do item para ampliar',
   'Peças do item e cadastro sem etiqueta',
   'Apagar agora pede duas confirmações',

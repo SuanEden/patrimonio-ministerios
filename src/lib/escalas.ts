@@ -1,7 +1,8 @@
 import type { Posto } from './agenda'
+import type { DadosLista } from './lista'
 
 export interface Escalado { id?: string; membro_id: string; funcao: string; resposta?: 'vai' | 'nao' | null }
-export interface Evento { id: string; nome: string; inicio: string; recado: string | null; chegada?: string | null; escalas: Escalado[] }
+export interface Evento extends Omit<DadosLista, 'nome' | 'inicio' | 'recado'> { id: string; nome: string; inicio: string; recado: string | null; chegada?: string | null; escalas: Escalado[] }
 
 export const TIPOS_EVENTO = ['Culto domingo', 'Culto jovem', 'Ensaio', 'Outro']
 

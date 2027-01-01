@@ -1054,3 +1054,20 @@ fieldset.posto label { flex: 1 0 100%; margin: 0; }
 .confirmar-presenca .acoes { margin-top: 10px; }
 .confirmar-presenca .btn.btn[aria-pressed="true"] { background: #4ecb8d; border-color: #4ecb8d; color: #06210f; }
 .confirmar-presenca .btn.btn-perigo[aria-pressed="true"] { background: #ff9db0; border-color: #ff9db0; color: #2a0610; }
+/* Lista de evento, convidados e grupos */
+.lista-evento ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.lista-evento li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--primary-soft); }
+.lista-evento .numero { min-width: 22px; color: var(--muted); }
+.lista-evento .quem { flex: 1; min-width: 120px; }
+.lista-evento .quem small { display: block; color: var(--muted); }
+.lista-evento .pagou { display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+.lista-evento .pagou input { width: 16px; height: 16px; margin: 0; }
+.tirar-nome { border: 0; background: none; color: #ef8fa0; font-size: 16px; cursor: pointer; padding: 4px 8px; }
+.selo-novo, .selo-rep { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-style: normal; font-size: 11px; font-weight: 800; background: #6ee7a8; color: #06210f; }
+.selo-rep { background: var(--ouro); color: #111a25; }
+.grupo-novo { display: grid; gap: 8px; margin-top: 10px; }
+.enviar-grupo { display: grid; gap: 10px; }
+.enviar-grupo .grupo { display: flex; gap: 8px; }
+.enviar-grupo .grupo .btn-zap { flex: 1; }
+.btn.btn-zap { background: #25d366; border-color: #25d366; color: #06210f; }
+.marcar-membros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
