@@ -32,6 +32,7 @@
 - [ ] Música: músicos podem colocar um convidado
   - Convidado entra só na escala do dia (nome, instrumento e número de telefone), sem cadastro nem acesso ao sistema
   - Um líder precisa aprovar; até lá aparece como "aguardando"
+  - Desenho aprovado: músico envia, líder aprova ou recusa, aparece como "Convidado" com WhatsApp e Ligar
 - [x] Música: sem mais regras
 - [ ] Levantar as funções e regras de cada um dos outros ministérios
 
