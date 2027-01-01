@@ -71,7 +71,8 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - 4º domingo: Juventude ou Celebração (pode mudar)
 - Segunda: Oração, só um obreiro na portaria
 - Quinta: Culto de Ensino
-- A confirmar: 5º domingo e horários
+- Horários: domingo 18h; segunda e quinta 19h30
+- A confirmar: 5º domingo
 
 ## 3. Telas — A PLANEJAR
 - [ ] "Cargos e funções" em Membros (há um exemplo enviado)
