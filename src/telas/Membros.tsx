@@ -21,13 +21,15 @@ import { avisar, confirmar, confirmarExclusao } from '../lib/interacao'
 // Cargos da liderança geral.
 const GERAL: Record<string, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral' }
 
+type Escolha = Cargo | 'tesoureiro'
 const SOBRE_CARGO: Record<string, string> = {
   pastor: 'Todos os ministérios.', coordenador: 'Coordena todos os ministérios.',
-  admin: 'Tudo no ministério, inclusive membros.', editor: 'Ajuda o líder; cria só liderados.', leitor: 'Consulta e escaneia.',
+  admin: 'Tudo no ministério, inclusive membros.', editor: 'Ajuda o líder; cria só liderados.', tesoureiro: 'Cuida só do caixa.', leitor: 'Consulta e escaneia.',
 }
-const GRUPOS_CARGO: [string, Cargo[]][] = [['Liderança geral', ['pastor', 'coordenador']], ['Deste ministério', ['admin', 'editor', 'leitor']]]
-const NOME_CURTO: Record<Cargo, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral', admin: 'Líder', editor: 'Coordenador', leitor: 'Liderado' }
-const DESENHO_CARGO: Record<Cargo, string> = {
+const GRUPOS_CARGO: [string, Escolha[]][] = [['Liderança geral', ['pastor', 'coordenador']], ['Deste ministério', ['admin', 'editor', 'tesoureiro', 'leitor']]]
+const NOME_CURTO: Record<Escolha, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral', admin: 'Líder', editor: 'Coordenador', tesoureiro: 'Tesoureiro', leitor: 'Liderado' }
+const DESENHO_CARGO: Record<Escolha, string> = {
+  tesoureiro: 'M3 7h18v11H3zM3 11h18M16 15h2',
   pastor: 'M12 3v18M7 8h10',
   coordenador: 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',
   admin: 'M12 3l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.5l-5.3 2.8 1.1-5.9-4.4-4.1 6-.8z',
@@ -63,7 +65,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
   const [email, setEmail] = useState('')
   const [funcao, setFuncao] = useState('')
   const [telefone, setTelefone] = useState('')
-  const [papel, setPapel] = useState<Papel | 'pastor' | 'coordenador'>('leitor')
+  const [papel, setPapel] = useState<Escolha>('leitor')
   const [erro, setErro] = useState('')
   const [senha, setSenha] = useState('')
   const [recado, setRecado] = useState('')
@@ -101,11 +103,16 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
   // No outro ministério marcado, o meu cargo pode ser diferente.
   const possoEm = cargosQuePossoDar(lidero.find(v => v.ministerio.id === destino)?.papel ?? ctx.vinculo.papel, meuGeral)
   const escolhido = ctx.membros.find(m => m.id === aberto)
-  const cargoDe = (m: Membro) => gerais.get(m.email?.toLowerCase() ?? '') ?? PAPEL[m.papel]
+  const eTesoureiro = (m: Membro) => ctx.tesoureiros.some(t => t.membro_id === m.id)
+  const cargoDe = (m: Membro) => gerais.get(m.email?.toLowerCase() ?? '') ?? (m.papel === 'leitor' && eTesoureiro(m) ? 'Tesoureiro' : PAPEL[m.papel])
+  // Sem coordenador ou sem tesoureiro no ministério, o líder ocupa o cargo.
+  const temCoordenador = ctx.membros.some(m => m.ativo && m.papel === 'editor')
+  const temTesoureiro = ctx.membros.some(m => m.ativo && eTesoureiro(m))
+  const acumula = (m: Membro) => m.papel !== 'admin' || !m.ativo ? [] : [...(temCoordenador ? [] : ['Coordenador']), ...(temTesoureiro ? [] : ['Tesoureiro'])]
   const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
   const achados = ctx.membros.filter(m => simples(`${m.nome} ${m.funcao ?? ''} ${cargoDe(m)}`).includes(simples(busca)))
-  const tesoureiroDe = (m: Membro) => ctx.tesoureiros.some(t => t.geral && !!m.user_id && t.user_id === m.user_id) ? 'Tesoureiro geral'
-    : ctx.tesoureiros.some(t => t.membro_id === m.id) ? 'Tesoureiro' : ''
+  const geralDe = (m: Membro) => ctx.tesoureiros.some(t => t.geral && !!m.user_id && t.user_id === m.user_id) ? 'Tesoureiro geral' : ''
+  const cargosDe = (m: Membro) => [cargoDe(m), geralDe(m), ...acumula(m).map(c => `também ${c}`)].filter(Boolean).join(' · ')
   const abrirFicha = (id: string) => { setErro(''); setAberto(id) }
   const fecharFicha = () => setAberto('')
 
@@ -126,9 +133,9 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
       else if (r.data?.jaExistia) conta = 'Membro cadastrado. Esse e-mail já tinha conta: a senha dela continua a mesma.'
       else novoAcesso = { email: mail, senha: inicial, telefone }
     } else conta = 'Membro cadastrado sem acesso: para ele entrar, é preciso um e-mail.'
-    const { error } = await cliente().from('membros').insert({
-      ministerio_id: destino, nome: nome.trim(), email: vazio(mail), funcao: vazio(funcao), telefone: vazio(telefone), papel: geral ? 'leitor' : papel,
-    })
+    const { data: criado, error } = await cliente().from('membros').insert({
+      ministerio_id: destino, nome: nome.trim(), email: vazio(mail), funcao: vazio(funcao), telefone: vazio(telefone), papel: geral || papel === 'tesoureiro' ? 'leitor' : papel as Papel,
+    }).select('id')
     // A conta já pode ter sido criada: a senha aparece mesmo que o cadastro na equipe falhe.
     // Cargo geral que falhou antes deixa o cadastro feito: com o mesmo e-mail, segue para dar o cargo.
     const jaCadastrado = !!geral && !!error?.message.includes('membros_email_unico')
@@ -137,6 +144,12 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
     if (geral) {
       const r = temConta ? await cliente().rpc('tornar_pastor', { p_email: mail, p_cargo: geral }) : null
       if (!r || r.error) semCargo = `O cargo de ${GERAL[geral]} não foi dado. ${motivoDoCargo(r?.error?.message)}`
+    }
+    if (papel === 'tesoureiro') {
+      const novo = (criado as { id: string }[] | null)?.[0]?.id
+      const r = novo ? await cliente().rpc('definir_tesoureiro', { p_membro: novo, p_sim: true }) : null
+      if (!r || r.error) semCargo = 'Cadastrado como liderado: o cargo de tesoureiro não foi dado.'
+      await ctx.carregarTesoureiros()
     }
     // Mesma pessoa nos outros ministérios marcados; a conta é uma só, ligada pelo e-mail.
     const falhas: string[] = []
@@ -219,8 +232,9 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
               <span className="linha-corpo">
                 <strong>{m.nome}{m.id === ctx.vinculo.membroId ? ' (você)' : ''}</strong>
                 <span className="etiquetas">
-                  <span className={gerais.has(m.email?.toLowerCase() ?? '') || m.papel !== 'leitor' ? 'et et-cargo' : 'et'}>{cargoDe(m)}</span>
-                  {tesoureiroDe(m) && <span className="et et-cargo">{tesoureiroDe(m)}</span>}
+                  <span className={gerais.has(m.email?.toLowerCase() ?? '') || m.papel !== 'leitor' || eTesoureiro(m) ? 'et et-cargo' : 'et'}>{cargoDe(m)}</span>
+                  {geralDe(m) && <span className="et et-cargo">{geralDe(m)}</span>}
+                  {acumula(m).map(c => <span key={c} className="et">Também {c.toLowerCase()}</span>)}
                   {separarFuncoes(m.funcao).map(f => <span key={f} className="et et-funcao">{f}</span>)}
                   {!m.ativo && <span className="selo selo-neutro">Inativo</span>}
                   {!m.user_id && <span className="selo selo-aviso">Aguardando primeiro acesso</span>}
@@ -250,7 +264,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
           <fieldset className="passo"><legend><b aria-hidden="true">3</b>No ministério</legend>
             <div className="cargos" role="group" aria-label="Cargo">
               {GRUPOS_CARGO.map(([titulo, cargos]) => {
-                const visiveis = cargos.filter(k => possoEm.includes(k))
+                const visiveis = cargos.filter(k => possoEm.includes(k === 'tesoureiro' ? 'editor' : k))
                 return visiveis.length > 0 && <div key={titulo}>
                   <h3>{titulo}</h3>
                   <div>{visiveis.map(k => <button type="button" key={k} aria-pressed={papel === k} onClick={() => setPapel(k)}>
@@ -273,8 +287,8 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
         </form>
       )}
       </div>
-      {escolhido && <FichaLateral key={escolhido.id} m={escolhido} cargo={[cargoDe(escolhido), tesoureiroDe(escolhido)].filter(Boolean).join(' · ')} erro={erro} fechar={fecharFicha}
-        eu={escolhido.id === ctx.vinculo.membroId} abaixo={posso.includes(escolhido.papel)} ctx={ctx} abrir={abrir} ministerios={geral?.vinculos ?? lidero}
+      {escolhido && <FichaLateral key={escolhido.id} m={escolhido} cargo={cargosDe(escolhido)} erro={erro} fechar={fecharFicha}
+        eu={escolhido.id === ctx.vinculo.membroId} abaixo={posso.includes(escolhido.papel) && (!eTesoureiro(escolhido) || posso.includes('editor'))} ctx={ctx} abrir={abrir} ministerios={geral?.vinculos ?? lidero}
         novaSenha={() => void novaSenha(escolhido)} ativar={() => void mudar(escolhido, { ativo: !escolhido.ativo })} apagar={() => void apagar(escolhido)} />}
       </div>}
     </>

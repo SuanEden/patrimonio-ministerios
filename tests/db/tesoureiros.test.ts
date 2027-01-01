@@ -38,6 +38,19 @@ describe('tesoureiros', () => {
     await expect(lancar('liderado', 'entrada', 100)).rejects.toThrow()
   })
 
+  it('coordenador e tesoureiro estão no mesmo nível: um não muda o outro', async () => {
+    const id = await membro(ids.liderado)
+    await db.query(`insert into membros (ministerio_id, user_id, nome, papel) values ($1, $2, 'coord', 'editor')`, [midia, uid(ids.outro)])
+    await expect(q('outro', 'select definir_tesoureiro($1, true)', [id])).rejects.toThrow('acima')
+    await q('lider', 'select definir_tesoureiro($1, true)', [id])
+    await expect(q('outro', `update membros set papel = 'editor' where id = $1`, [id])).rejects.toThrow('abaixo')
+    await expect(q('outro', 'delete from membros where id = $1', [id])).rejects.toThrow('abaixo')
+    await expect(q('outro', 'select conta_para_resetar($1)', [id])).rejects.toThrow('tesoureiro')
+    await q('lider', `update membros set papel = 'editor' where id = $1`, [id])
+    expect(await q('lider', 'select * from tesoureiros() where not geral')).toEqual([])
+    await q('lider', `update membros set papel = 'leitor' where id = $1`, [id])
+  })
+
   it('tesoureiro geral mexe em todos; só a liderança geral nomeia e o líder não troca a senha dele', async () => {
     const id = await membro(ids.liderado)
     await expect(q('lider', 'select definir_tesoureiro_geral($1, true)', [id])).rejects.toThrow('Só o pastor')

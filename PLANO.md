@@ -3,9 +3,9 @@
 Regra: uma etapa por vez. Antes de cada tela, mostrar o exemplo; publicar só com autorização.
 
 ## Etapa 1 — Fechar o que está pronto
-- [ ] Ajustar o tesoureiro: cargo na mesma lista e no mesmo nível do coordenador; só cuida do caixa
-- [ ] Só líder e acima nomeiam; coordenador e tesoureiro não mudam um ao outro
-- [ ] Sem coordenador ou sem tesoureiro, o líder aparece ocupando o cargo
+- [x] Ajustar o tesoureiro: cargo na mesma lista e no mesmo nível do coordenador; só cuida do caixa
+- [x] Só líder e acima nomeiam; coordenador e tesoureiro não mudam um ao outro
+- [x] Sem coordenador ou sem tesoureiro, o líder aparece ocupando o cargo
 - [ ] Rodar os SQL no Supabase, publicar (junto com o topo que muda conforme a aba) e testar
 
 ## Etapa 2 — Organização à vista

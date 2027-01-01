@@ -42,17 +42,23 @@ export function MinisteriosDaPessoa({ ctx, m, ministerios, fechar }: { ctx: Cont
     setErro('')
     const { error } = await cliente().rpc(funcao, { p_membro: membro, p_sim: sim })
     if (error) return setErro(/^(Só|Essa)/.test(error.message) ? error.message : 'Não foi possível salvar. Falta rodar no Supabase a atualização dos tesoureiros.')
-    await ctx.carregarTesoureiros(); avisar('Salvo')
+    await ctx.carregarTesoureiros()
+    if (funcao === 'definir_tesoureiro_geral') avisar('Salvo')
   }
 
   const falhou = (msg: string) => setErro(msg.includes('ao menos um administrador') ? 'O ministério precisa ter ao menos um líder ativo.'
     : msg.includes('abaixo do seu') ? msg : 'Não foi possível salvar. Tente de novo.')
   async function depois(texto: string) { avisar(texto); await carregar(); await ctx.recarregar() }
 
-  async function mudarCargo(l: Linha, papel: Papel) {
+  async function mudarCargo(l: Linha, escolha: Papel | 'tesoureiro', eraTesoureiro: boolean) {
     setErro('')
-    const { error } = await cliente().from('membros').update({ papel }).eq('id', l.id)
-    if (error) return falhou(error.message)
+    const virar = escolha === 'tesoureiro'
+    const papel = virar ? 'leitor' : escolha
+    if (papel !== l.papel) {
+      const { error } = await cliente().from('membros').update({ papel }).eq('id', l.id)
+      if (error) return falhou(error.message)
+    }
+    if (virar || eraTesoureiro) await tesoureiro('definir_tesoureiro', l.id, virar)
     await depois('Cargo salvo')
   }
 
@@ -85,17 +91,18 @@ export function MinisteriosDaPessoa({ ctx, m, ministerios, fechar }: { ctx: Cont
       {erro && <p className="erro" role="alert">{erro}</p>}
       <ul>{dele.map(({ v, l }) => {
         const posso = dou(v)
-        const mudo = posso.includes(l.papel as Cargo)
+        // Tesoureiro fica no mesmo nível do coordenador: só o líder e acima mudam.
+        const tes = l.papel === 'leitor' && ctx.tesoureiros.some(t => t.membro_id === l.id)
+        const mudo = posso.includes(l.papel as Cargo) && (!tes || posso.includes('editor'))
         return <li key={l.id}>
           <i aria-hidden="true" style={{ background: v.ministerio.cor || corDe(v.ministerio.nome) }} />
-          <span><strong>{v.ministerio.nome}</strong>{!l.ativo && <small>Inativo</small>}{!mudo && <small>{PAPEL[l.papel]}</small>}</span>
-          {mudo && <Seletor aria-label={`Cargo em ${v.ministerio.nome}`} value={l.papel} onChange={e => void mudarCargo(l, e.target.value as Papel)}>
+          <span><strong>{v.ministerio.nome}</strong>{!l.ativo && <small>Inativo</small>}{!mudo && <small>{tes ? 'Tesoureiro ministerial' : PAPEL[l.papel]}</small>}</span>
+          {mudo && <Seletor aria-label={`Cargo em ${v.ministerio.nome}`} value={tes ? 'tesoureiro' : l.papel} onChange={e => void mudarCargo(l, e.target.value as Papel | 'tesoureiro', tes)}>
             {Object.entries(PAPEL).filter(([k]) => posso.includes(k as Cargo)).map(([k, r]) => <option key={k} value={k}>{r}</option>)}
+            {posso.includes('editor') && <option value="tesoureiro">Tesoureiro ministerial</option>}
           </Seletor>}
           {mudo && podeTirar && <button type="button" className="tirar" aria-label={`Tirar de ${v.ministerio.nome}`} title="Tirar deste ministério" onClick={() => void tirar(l, v.ministerio.nome)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13M10 11v5M14 11v5" /></svg></button>}
-          {(posso.includes('leitor') || ctx.tesoureiros.some(t => t.membro_id === l.id)) && <label className="chave tesoureiro"><span><strong>Tesoureiro ministerial</strong><small>mexe no caixa de {v.ministerio.nome}</small></span>
-            <input type="checkbox" role="switch" disabled={!posso.includes('leitor')} checked={ctx.tesoureiros.some(t => t.membro_id === l.id)} onChange={e => void tesoureiro('definir_tesoureiro', l.id, e.target.checked)} /></label>}
         </li>
       })}</ul>
       {(meuGeral || geralDele) && <label className="chave tesoureiro-geral"><span><strong>Tesoureiro geral</strong><small>{conta ? 'mexe no caixa de todos os ministérios' : 'a pessoa precisa entrar no sistema uma vez antes'}</small></span>

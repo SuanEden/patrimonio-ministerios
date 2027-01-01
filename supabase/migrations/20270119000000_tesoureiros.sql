@@ -13,16 +13,48 @@ language sql stable security definer set search_path = public as $$
                where x.ministerio_id = m and x.user_id = auth.uid() and x.ativo)
 $$;
 
--- Quem nomeia: o do ministério, quem está acima de liderado; o geral, o pastor ou o coordenador geral.
+-- Quem nomeia: o ministerial, o líder e quem está acima; o geral, o pastor ou o coordenador geral.
 create or replace function definir_tesoureiro(p_membro uuid, p_sim boolean) returns void
 language plpgsql security definer set search_path = public as $$
 declare m membros;
 begin
   select * into m from membros where id = p_membro;
-  if m.id is null or not pode_gerir_papel(m.ministerio_id, 'leitor') then raise exception 'Só quem está acima nomeia o tesoureiro.'; end if;
+  if m.id is null or not pode_gerir_papel(m.ministerio_id, 'editor') then raise exception 'Só quem está acima nomeia o tesoureiro.'; end if;
+  if p_sim and m.papel <> 'leitor' then raise exception 'Só um cargo por pessoa: mude o cargo para tesoureiro primeiro.'; end if;
   if p_sim then insert into tesoureiros_ministeriais values (p_membro) on conflict do nothing;
   else delete from tesoureiros_ministeriais where membro_id = p_membro; end if;
 end $$;
+
+-- O tesoureiro fica no mesmo nível do coordenador: um não muda nem apaga o outro.
+create or replace function e_tesoureiro(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from tesoureiros_ministeriais where membro_id = p)
+$$;
+
+create or replace function proteger_tesoureiro() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if current_user = 'authenticated' and e_tesoureiro(old.id) and old.user_id is distinct from auth.uid()
+     and not pode_gerir_papel(old.ministerio_id, 'editor') then
+    if tg_op = 'DELETE' then raise exception 'Você só muda cargos abaixo do seu.'; end if;
+    if (new.papel, new.permissoes, new.ativo, new.email, new.user_id, new.ministerio_id) is distinct from (old.papel, old.permissoes, old.ativo, old.email, old.user_id, old.ministerio_id) then
+      raise exception 'Você só muda cargos abaixo do seu.';
+    end if;
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end $$;
+drop trigger if exists membros_tesoureiro on membros;
+create trigger membros_tesoureiro before update or delete on membros for each row execute function proteger_tesoureiro();
+
+-- Quem sobe de cargo deixa de ser tesoureiro.
+create or replace function tirar_tesoureiro() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.papel <> 'leitor' then delete from tesoureiros_ministeriais where membro_id = new.id; end if;
+  return null;
+end $$;
+drop trigger if exists membros_tesoureiro_sai on membros;
+create trigger membros_tesoureiro_sai after update of papel on membros for each row execute function tirar_tesoureiro();
 
 create or replace function definir_tesoureiro_geral(p_membro uuid, p_sim boolean) returns void
 language plpgsql security definer set search_path = public as $$
@@ -133,6 +165,9 @@ begin
   if not e_pastor() and exists (select 1 from tesoureiros_gerais where user_id = conta) then
     raise exception 'Só quem está acima troca a senha do tesoureiro geral.';
   end if;
+  if not pode_gerir_papel(m.ministerio_id, 'editor') and e_tesoureiro(m.id) then
+    raise exception 'Só quem está acima troca a senha do tesoureiro.';
+  end if;
   select cargo into geral from pastores where user_id = conta;
   if geral is not null then
     if not (sou_coordenador_geral() or (geral = 'coordenador' and pastor_titular())) then
@@ -145,6 +180,6 @@ begin
   return conta;
 end $$;
 
-revoke all on function pode_caixa(uuid), definir_tesoureiro(uuid, boolean), definir_tesoureiro_geral(uuid, boolean), tesoureiros() from public;
-grant execute on function pode_caixa(uuid), definir_tesoureiro(uuid, boolean), definir_tesoureiro_geral(uuid, boolean), tesoureiros() to authenticated;
+revoke all on function e_tesoureiro(uuid), pode_caixa(uuid), definir_tesoureiro(uuid, boolean), definir_tesoureiro_geral(uuid, boolean), tesoureiros() from public;
+grant execute on function e_tesoureiro(uuid), pode_caixa(uuid), definir_tesoureiro(uuid, boolean), definir_tesoureiro_geral(uuid, boolean), tesoureiros() to authenticated;
 notify pgrst, 'reload schema';
