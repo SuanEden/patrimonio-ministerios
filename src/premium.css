@@ -1071,3 +1071,13 @@ fieldset.posto label { flex: 1 0 100%; margin: 0; }
 .enviar-grupo .grupo .btn-zap { flex: 1; }
 .btn.btn-zap { background: #25d366; border-color: #25d366; color: #06210f; }
 .marcar-membros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+/* Rotinas do ministério */
+.rotina ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.rotina li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--primary-soft); }
+.rotina li input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
+.rotina li.feito .quem { text-decoration: line-through; opacity: .6; }
+.rotina .quem { flex: 1; min-width: 140px; }
+.rotina .quem small { display: block; color: var(--muted); }
+.rotina h2 small { color: var(--ouro); font-size: 13px; }
+.rotina-novo { display: grid; gap: 8px; margin-top: 10px; }
+.selo-vencido { padding: 2px 8px; border-radius: 999px; font-style: normal; font-size: 11px; font-weight: 800; background: #ff9db0; color: #2a0610; }

@@ -13,6 +13,7 @@ const NOVIDADES = [
   'Cargos acumulados: líder, coordenador e tesoureiro',
   'Cultos fixos na agenda, postos com vagas e “Vou / Não posso”',
   'Lista de nomes no evento, convidado do Louvor e grupos do WhatsApp',
+  'Rotinas: conferência, compras, validade, visitas e ocorrências',
   'Toque na foto do item para ampliar',
   'Peças do item e cadastro sem etiqueta',
   'Apagar agora pede duas confirmações',

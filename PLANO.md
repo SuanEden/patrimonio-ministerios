@@ -135,7 +135,7 @@ Topo que muda conforme a aba e uma versão parcial do tesoureiro. Os SQL dos tes
 - [ ] Cargos: escolher vários já no cadastro; organograma pela ordem de poder; tela "Cargos e funções"; ministérios Financeiro e Coordenação
 - [x] Eventos fixos, postos por ministério, confirmar presença, mensagem formatada
 - [x] Convidado, lista de evento (pagamento, espera, quem entrou e saiu), grupos e "Ligar" pelo WhatsApp
-- [ ] Itens de cada ministério (listas, estoques, ocorrências, visitas)
+- [x] Rotinas de cada ministério: conferência, compras (com lançamento no caixa), validade, visitas, ocorrências, recolhimento de dízimo (estoque com "acabando" já existe nos consumíveis)
 - [ ] Início, busca única, avisos, primeiro acesso
 - [ ] Histórico, cópia de segurança, troca de pastor
 - [ ] Nome e link novos, SQL e publicação

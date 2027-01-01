@@ -36,10 +36,11 @@ const Emprestimos = lazy(() => import('./Emprestimos').then(m => ({ default: m.E
 const Completar = lazy(() => import('./Completar').then(m => ({ default: m.Completar })))
 const Importar = lazy(() => import('./Importar').then(m => ({ default: m.Importar })))
 const Escalas = lazy(() => import('./Escalas').then(m => ({ default: m.Escalas })))
+const Rotinas = lazy(() => import('./Rotinas').then(m => ({ default: m.Rotinas })))
 const Caixa = lazy(() => import('./Caixa').then(m => ({ default: m.Caixa })))
 const AgendaTela = lazy(() => import('./Reservas').then(m => ({ default: m.Agenda })))
 
-type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'completar' | 'ministerios' | 'escalas' | 'caixa' | 'locais' | 'mais'
+type Rota = 'inicio' | 'estoque' | 'escanear' | 'etiquetas' | 'inventario' | 'agenda' | 'emprestimos' | 'relatorios' | 'membros' | 'importar' | 'orcamentos' | 'completar' | 'ministerios' | 'escalas' | 'rotinas' | 'caixa' | 'locais' | 'mais'
 
 const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'inicio', rotulo: 'Início', barra: true },
@@ -48,6 +49,7 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'membros', rotulo: 'Ministério', barra: true },
   { id: 'ministerios', rotulo: 'Ministérios', barra: false },
   { id: 'escalas', rotulo: 'Escalas', barra: false },
+  { id: 'rotinas', rotulo: 'Rotinas', barra: false },
   { id: 'caixa', rotulo: 'Caixa', barra: false },
   { id: 'orcamentos', rotulo: 'Orçamentos', barra: false },
   { id: 'etiquetas', rotulo: 'Etiquetas QR', barra: false },
@@ -64,18 +66,18 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
 /** O que se usa todo dia fica solto; o resto, em pastas. O "Mais" do celular usa as mesmas pastas. */
 const PRINCIPAIS: Rota[] = ['inicio']
 /** Telas da pasta "Ministério". No celular, são escolhidas pelo botão no canto direito. */
-const ROTAS_MINISTERIO: Rota[] = ['membros', 'escalas', 'ministerios']
+const ROTAS_MINISTERIO: Rota[] = ['membros', 'escalas', 'rotinas', 'ministerios']
 /** Telas da pasta "Dinheiro". */
 const ROTAS_DINHEIRO: Rota[] = ['caixa', 'orcamentos']
 const PASTAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
   // "agenda" é a outra metade de "Reservas e empréstimos"
   { titulo: 'Estoque', icone: 'estoque', rotas: ['estoque', 'emprestimos'] },
-  { titulo: 'Ministério', icone: 'membros', rotas: ['membros', 'escalas', 'ministerios'] },
+  { titulo: 'Ministério', icone: 'membros', rotas: ['membros', 'escalas', 'rotinas', 'ministerios'] },
   { titulo: 'Dinheiro', icone: 'orcamentos', rotas: ['caixa', 'orcamentos'] },
   { titulo: 'Análises', icone: 'relatorios', rotas: ['relatorios'] },
 ]
 
-const ORDEM: Rota[] = ['ministerios', 'inicio', 'estoque', 'escanear', 'membros', 'escalas', 'caixa', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'importar', 'completar', 'locais', 'mais']
+const ORDEM: Rota[] = ['ministerios', 'inicio', 'estoque', 'escanear', 'membros', 'escalas', 'rotinas', 'caixa', 'orcamentos', 'emprestimos', 'agenda', 'inventario', 'etiquetas', 'relatorios', 'importar', 'completar', 'locais', 'mais']
 const nivel = (r: Rota, v: Vista) => ORDEM.indexOf(r) * 10 + (r !== 'estoque' || v.t === 'lista' ? 0 : v.t === 'detalhe' ? 1 : 2)
 
 interface Pacote { equipamentos: Equipamento[]; membros: Membro[]; emprestimos: Emprestimo[]; reservas: Reserva[] }
@@ -245,7 +247,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const inicial = (eu?.nome ?? atual.ministerio.nome).charAt(0).toUpperCase()
   const titulo = ROTAS.find(r => r.id === rota)?.rotulo ?? ''
   // O topo segue a aba: nas telas de itens oferece equipamento; nas outras, o que a própria tela cria.
-  const telaDeItens = !['membros', 'ministerios', 'escalas', 'caixa', 'orcamentos', 'mais'].includes(rota)
+  const telaDeItens = !['membros', 'ministerios', 'escalas', 'rotinas', 'caixa', 'orcamentos', 'mais'].includes(rota)
   const noBarra = ['inicio', 'estoque', 'escanear', 'membros', 'mais']
   const rotulo = (id: Rota) => ROTAS.find(r => r.id === id)!.rotulo
   const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor) && (id !== 'caixa' || veCaixa))
@@ -329,10 +331,11 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           {rota === 'emprestimos' && !offline && <Emprestimos ctx={ctx} />}
           {rota === 'relatorios' && <Relatorios ctx={ctx} abrir={abrir} />}
           {rota === 'escalas' && !offline && <Escalas ctx={ctx} />}
+          {rota === 'rotinas' && !offline && <Rotinas key={atual.ministerio.id} ctx={ctx} veCaixa={veCaixa} />}
           {rota === 'caixa' && !offline && veCaixa && <Caixa key={atual.ministerio.id} ctx={ctx} verOrcamentos={() => ir('orcamentos')} />}
           {rota === 'orcamentos' && !offline && <Orcamentos ctx={ctx} abrir={abrir} />}
           {rota === 'importar' && !offline && <Importar ctx={ctx} pastor={pastor} meuNome={eu?.nome ?? 'Pastor'} aoMudar={aoMudar} />}
-          {['inventario', 'emprestimos', 'orcamentos', 'importar', 'escalas', 'caixa'].includes(rota) && offline && <><h1>{titulo}</h1><div className="card"><p>Esta área precisa de conexão.</p></div></>}
+          {['inventario', 'emprestimos', 'orcamentos', 'importar', 'escalas', 'rotinas', 'caixa'].includes(rota) && offline && <><h1>{titulo}</h1><div className="card"><p>Esta área precisa de conexão.</p></div></>}
         </Suspense>
         {rota === 'mais' && (
           <>
