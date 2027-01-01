@@ -993,3 +993,32 @@ button.barra-toque { cursor: pointer; }
   .ficha-lateral header .ficha-quem { padding-right: 0; }
   .ficha-lateral header .ficha-atalhos > * { flex: none; padding: 0 14px; }
 }
+/* Movimento: entradas em cascata e resposta ao toque. Só quando o aparelho não pede menos movimento. */
+@media (prefers-reduced-motion: no-preference) {
+  .lista > li, tbody > tr, .stats > *, .acoes-rapidas > *, .funcoes-busca .achadas button, .pessoa-ministerios li { animation: surge-baixo .42s cubic-bezier(.2, .9, .25, 1) backwards; }
+  :is(.lista > li, tbody > tr, .stats > *, .acoes-rapidas > *, .pessoa-ministerios li):nth-child(2) { animation-delay: 50ms; }
+  :is(.lista > li, tbody > tr, .stats > *, .acoes-rapidas > *, .pessoa-ministerios li):nth-child(3) { animation-delay: 100ms; }
+  :is(.lista > li, tbody > tr, .stats > *, .acoes-rapidas > *):nth-child(4) { animation-delay: 150ms; }
+  :is(.lista > li, tbody > tr):nth-child(5) { animation-delay: 200ms; }
+  :is(.lista > li, tbody > tr):nth-child(n + 6) { animation-delay: 240ms; }
+  .ficha-lateral { animation: desliza-lado .38s cubic-bezier(.2, .9, .25, 1) backwards; }
+  .ficha-conteudo > * { animation: surge-baixo .32s ease backwards; }
+  .ficha-quem .pessoa-letras { animation: estoura .45s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+  .pasta-itens > * { animation: desliza-menu .26s ease backwards; }
+  dialog[open]:not(.folha-opcoes) { animation: estoura .26s cubic-bezier(.2, 1.2, .4, 1); }
+  dialog[open]::backdrop { animation: aparece .26s ease; }
+  .segmentos button, .ficha-abas button, .chip, .membro, .pessoa-topo, .acao, .btn { transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s, scale .16s cubic-bezier(.2, 1.6, .4, 1), translate .2s; }
+  .segmentos button:active, .ficha-abas button:active, .chip:active, .btn:active:not(:disabled), .acoes-rapidas > *:active { scale: .95; }
+  .membros-curtos .membro:active { scale: .98; }
+  .funcoes-busca .marcadas button, .achadas button[aria-pressed="true"] b { animation: estoura .3s cubic-bezier(.2, 1.6, .4, 1); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .membros-curtos .membro:hover { translate: 4px 0; }
+  .membro:hover .seta { translate: 4px 0; }
+  .seta { transition: translate .2s; }
+}
+@keyframes surge-baixo { from { opacity: 0; translate: 0 16px; } }
+@keyframes desliza-lado { from { opacity: 0; translate: 48px 0; } }
+@keyframes desliza-menu { from { opacity: 0; translate: -10px 0; } }
+@keyframes estoura { from { opacity: 0; scale: .82; } }
+@keyframes aparece { from { opacity: 0; } }

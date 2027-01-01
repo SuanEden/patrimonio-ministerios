@@ -7,6 +7,7 @@ const NOVIDADES = [
   'Edite nome, telefone e e-mail na ficha',
   'Ficha nova ao lado da lista, em abas',
   'Lista de membros e aba Função mais fáceis de ler',
+  'Mais movimento: telas, listas, fichas e toques respondem',
   'Toque na foto do item para ampliar',
   'Peças do item e cadastro sem etiqueta',
   'Apagar agora pede duas confirmações',

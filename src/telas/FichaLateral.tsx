@@ -45,7 +45,7 @@ export function FichaLateral({ ctx, m, cargo, erro, eu, abaixo, ministerios, abr
       <div className="ficha-abas" role="tablist">
         {abas.map(a => <button key={a} type="button" role="tab" aria-selected={aba === a} onClick={() => setAba(a)}>{a}</button>)}
       </div>
-      <div className="ficha-conteudo" role="tabpanel">
+      <div key={aba} className="ficha-conteudo" role="tabpanel">
         {erro && <p className="erro" role="alert">{erro}</p>}
         {aba === 'Função' && <EditarPessoa key={versao} ctx={ctx} m={m} fechar={() => setVersao(versao + 1)} />}
         {aba === 'Ministérios' && <MinisteriosDaPessoa ctx={ctx} m={m} ministerios={ministerios} fechar={fechar} />}
