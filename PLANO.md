@@ -34,7 +34,7 @@
   - Um líder precisa aprovar; até lá aparece como "aguardando"
   - Desenho aprovado: músico envia, líder aprova ou recusa, aparece como "Convidado" com WhatsApp e Ligar
 - [x] Música: sem mais regras
-- [ ] Juventude (Jovens e Adolescentes)
+- [x] Juventude (Jovens e Adolescentes): sem regra especial; um ministério só, mas pode ter dois eventos no mesmo dia, em horas e locais diferentes
 - [ ] Infantil
 - [ ] Cozinha
 - [ ] Limpeza
