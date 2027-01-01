@@ -52,7 +52,9 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [x] Família: agenda de encontros (casais, pais e filhos); agenda de visitas; inscrição em evento só com vagas ocupadas, sem cadastro
 - [ ] Mídia (já existe no sistema; confirmar)
 
-### Escala de evento (aguardando o texto de exemplo)
+### Lista de evento (texto de exemplo recebido; sem nomes reais no repositório)
+- Campos: título, dia, saída, abertura, retorno, valor, vagas, observação; só o preenchido vai para a mensagem
+- Avisar nome possivelmente repetido; numerar sozinho; contar vagas
 - Colocar pessoa só pelo nome, sem número e sem cargo
 - Colocar várias pessoas de uma vez, colando uma lista
 - Área que mostra quem entrou e quem saiu da lista
