@@ -75,10 +75,10 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [x] Novo nome: "Ministérios"
 - [x] Novo link: suaneden.github.io/ministerios/ (trocar junto com a implementação, avisando todos; conferir o endereço no Supabase)
 
-## 4. Dia a dia — A PLANEJAR
-- [ ] Confirmar presença ou pedir troca na escala
-- [ ] Avisos por ministério
-- [ ] Primeiro acesso guiado
+## 4. Dia a dia — FECHADO
+- [x] Confirmar presença na escala ("Vou" / "Não posso"); o líder vê quem falta
+- [x] Avisos por ministério: aparecem no Início e saem prontos para o WhatsApp
+- [x] Primeiro acesso guiado, conforme o cargo
 
 ## 5. Segurança — A PLANEJAR
 - [ ] Cópia de segurança dos dados
