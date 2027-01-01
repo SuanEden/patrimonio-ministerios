@@ -90,10 +90,21 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [x] Avisos por ministério: aparecem no Início e saem prontos para o WhatsApp
 - [x] Primeiro acesso guiado, conforme o cargo
 
-## 5. Segurança — A PLANEJAR
-- [ ] Cópia de segurança dos dados
-- [ ] Passo a passo da troca de pastor
-- [ ] Organizar o código do visual e testar as telas
+## 5. Segurança — FECHADO
+- [x] Cópia de segurança: o Coordenador Geral baixa os dados
+- [x] Troca de pastor passo a passo
+- [x] Histórico de mudanças: cargos e aprovações de convidado, com data
+- Na implementação: organizar o código do visual e testar as telas
+
+## Sugestões ainda sem resposta (confirmar antes de implementar)
+- Marcar quem pagou na lista de evento (visível só para a equipe)
+- Lista de espera quando o evento lota (hoje: não deixa passar do total)
+- Telas já propostas: "Cargos e funções", busca única, novidades mais curtas, Caixa e Orçamentos no visual novo, organograma pela ordem de poder
+
+## Ordem sugerida de implementação (uma publicação só)
+1. Banco: cargos acumulados, tesoureiros, eventos fixos, convidados, histórico
+2. Telas: Início, cargos, escalas e lista de evento, ministérios
+3. Nome e link novos, testes, exemplos para aprovar, SQL e publicação
 
 ## Já pronto no branch, sem publicar (5.43.0)
 Topo que muda conforme a aba e uma versão parcial do tesoureiro. Os SQL dos tesoureiros **não devem ser rodados**: serão refeitos conforme a seção 1.
