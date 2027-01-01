@@ -16,6 +16,11 @@ Regra: uma etapa por vez. Antes de cada tela, mostrar o exemplo; publicar só co
 - Coordenador Geral, Pastor e Líder podem dar cargo a si mesmos (só os que já podem dar a outros); os demais não
 - Muda a regra atual de um cargo só por pessoa no ministério
 
+Ordem de poder: Pastor → líderes de ministério → cargos internos.
+- Coordenador Geral é um ministério à parte: líder dos coordenadores
+- Tesoureiro Geral também: líder dos tesoureiros
+- A confirmar: o Coordenador Geral continua com controle total, como TI do sistema?
+
 ## Etapa 2 — Organização à vista
 - [ ] Tela "Cargos e funções" em Membros (quem ocupa cada cargo, quem faz cada função)
 - [ ] Tela de novidades só com as mais recentes
