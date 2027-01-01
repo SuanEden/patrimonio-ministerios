@@ -36,7 +36,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
   - Convidado entra só na escala do dia (nome, instrumento e número de telefone), sem cadastro nem acesso ao sistema
   - Um líder precisa aprovar; até lá aparece como "aguardando"
   - Desenho aprovado: músico envia, líder aprova ou recusa, aparece como "Convidado" com WhatsApp e Ligar
-- [x] Música: sem mais regras
+- [x] Música/Louvor: lista de conferência dos microfones antes do culto
 - [x] Juventude (Jovens e Adolescentes): sem regra especial; um ministério só, mas pode ter dois eventos no mesmo dia, em horas e locais diferentes
   - Inscrição em evento só com o número de vagas ocupadas, sem cadastrar quem participa
   - Cada evento leva a etiqueta Jovens, Adolescentes ou Todos
