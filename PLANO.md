@@ -8,6 +8,13 @@ Regra: uma etapa por vez. Antes de cada tela, mostrar o exemplo; publicar só co
 - [x] Sem coordenador ou sem tesoureiro, o líder aparece ocupando o cargo
 - [ ] Rodar os SQL no Supabase, publicar (junto com o topo que muda conforme a aba) e testar
 
+## Em planejamento — mais de um cargo por pessoa (não implementar antes de aprovar)
+- Cargos gerais: Pastor, Coordenador Geral, Tesoureiro Geral
+- Cargos por ministério: Líder, Coordenador, Tesoureiro (Liderado é quem não tem nenhum)
+- A pessoa acumula; vale a soma do que cada cargo permite
+- Proposta: ninguém dá cargo a si mesmo, exceto o Coordenador Geral; cada cargo só é dado por quem está acima dele
+- Muda a regra atual de um cargo só por pessoa no ministério
+
 ## Etapa 2 — Organização à vista
 - [ ] Tela "Cargos e funções" em Membros (quem ocupa cada cargo, quem faz cada função)
 - [ ] Tela de novidades só com as mais recentes
