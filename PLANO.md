@@ -30,6 +30,7 @@
 
 ## 2. Ministérios específicos — A PLANEJAR (não esquecer)
 - [ ] Música: músicos podem colocar um convidado
+  - Convidado entra só na escala do dia (nome e instrumento), sem cadastro nem acesso ao sistema
 - [ ] Levantar as funções e regras de cada um dos outros ministérios
 
 ## 3. Telas — A PLANEJAR
