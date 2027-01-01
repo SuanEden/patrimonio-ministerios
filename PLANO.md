@@ -39,7 +39,8 @@
 - [ ] Cozinha
 - [ ] Limpeza
 - [ ] Obreiros
-- [ ] Financeiro
+- [x] Financeiro: é o ministério do Tesoureiro Geral (ele é o líder; os membros são os tesoureiros; vê o caixa de todos)
+- [ ] Coordenação: ministério do Coordenador Geral; os membros são os coordenadores (confirmar regras)
 - [ ] Família
 - [ ] Mídia (já existe no sistema; confirmar)
 
