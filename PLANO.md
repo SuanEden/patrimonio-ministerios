@@ -72,7 +72,8 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [x] Início: minha próxima escala; próximos eventos; "esperando você" (aprovações); atalhos do cargo; equipamentos só para quem cuida
 - [ ] Busca única (item, pessoa, evento)
 - [ ] Caixa e Orçamentos no visual novo
-- [ ] Novo nome e novo link
+- [x] Novo nome: "Ministérios"
+- [ ] Novo link (confirmar)
 
 ## 4. Dia a dia — A PLANEJAR
 - [ ] Confirmar presença ou pedir troca na escala
