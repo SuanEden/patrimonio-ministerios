@@ -88,6 +88,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - Recepção: 6
 - Venda: 6
 - Organização da igreja: 4, com dia e horário próprios para arrumar
+- A mesma pessoa pode ter 2 postos; o sistema só informa, não bloqueia
 - Pendente: frase incompleta do usuário ("... e ou")
 
 ## 3. Telas — A PLANEJAR
