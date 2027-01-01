@@ -19,7 +19,8 @@ Regra: uma etapa por vez. Antes de cada tela, mostrar o exemplo; publicar só co
 Ordem de poder: Pastor → líderes de ministério → cargos internos.
 - Coordenador Geral é um ministério à parte: líder dos coordenadores
 - Tesoureiro Geral também: líder dos tesoureiros
-- A confirmar: o Coordenador Geral continua com controle total, como TI do sistema?
+- Confirmado: o Coordenador Geral continua com controle total, como TI do sistema
+- O Tesoureiro Geral nomeia e muda os tesoureiros de todos os ministérios
 
 ## Etapa 2 — Organização à vista
 - [ ] Tela "Cargos e funções" em Membros (quem ocupa cada cargo, quem faz cada função)
