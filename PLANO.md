@@ -53,7 +53,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [ ] Mídia (já existe no sistema; confirmar)
 
 ### Lista de evento (texto de exemplo recebido; sem nomes reais no repositório)
-- Campos: título, dia, saída, abertura, retorno, valor, vagas, observação; só o preenchido vai para a mensagem
+- Campos: título, dia, local, endereço, saída, abertura, retorno, valor, vagas, observação; só o preenchido vai para a mensagem
 - Avisar nome possivelmente repetido; numerar sozinho; contar vagas
 - Vagas e valor desligados por padrão (a maioria dos eventos não tem)
 - Com limite: a mensagem mostra os números até o total, com os vagos em branco; sem limite: só os nomes
