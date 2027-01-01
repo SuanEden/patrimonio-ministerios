@@ -52,6 +52,12 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [x] Família: agenda de encontros (casais, pais e filhos); agenda de visitas; inscrição em evento só com vagas ocupadas, sem cadastro
 - [ ] Mídia (já existe no sistema; confirmar)
 
+### Escala de evento (aguardando o texto de exemplo)
+- Colocar pessoa só pelo nome, sem número e sem cargo
+- Colocar várias pessoas de uma vez, colando uma lista
+- Área que mostra quem entrou e quem saiu da lista
+- Gerar a mensagem da escala, com texto melhorado, e facilitar o envio nos grupos
+
 ## 3. Telas — A PLANEJAR
 - [ ] "Cargos e funções" em Membros (há um exemplo enviado)
 - [ ] Organograma igual à ordem de poder
