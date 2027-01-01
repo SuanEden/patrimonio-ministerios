@@ -74,6 +74,14 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - Horários: domingo 18h; segunda e quinta 19h30
 - 5º domingo: Culto Especial (o nome de cada um é definido na hora)
 
+## Escala, lista e grupos do WhatsApp
+- A escala também gera mensagem formatada, como a lista de evento
+- Na lista/escala, dá para selecionar pessoas do ministério (marcar), além de digitar ou colar
+- Cada ministério guarda o link do(s) seu(s) grupo(s); sem link, o sistema pede na hora de enviar
+- Mais de um grupo: escolher um ou vários (Juventude: Jovens e Adolescentes)
+- Limite do WhatsApp: o link do grupo não aceita texto pronto. O botão copia a mensagem e abre o grupo; a pessoa cola e envia
+- Os links dos grupos ficam só no banco, nunca no repositório
+
 ## 3. Telas — A PLANEJAR
 - [ ] "Cargos e funções" em Membros (há um exemplo enviado)
 - [ ] Organograma igual à ordem de poder
