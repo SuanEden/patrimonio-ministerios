@@ -82,6 +82,14 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - Limite do WhatsApp: o link do grupo não aceita texto pronto. O botão copia a mensagem e abre o grupo; a pessoa cola e envia
 - Os links dos grupos ficam só no banco, nunca no repositório
 
+## Escala do evento da Juventude (4º domingo) — em ajuste
+- Saudação: 2 (1ª e 2ª; confirmar)
+- Dízimos: 4 (o Financeiro registra o valor)
+- Recepção: 6
+- Venda: 6
+- Organização da igreja: 4, com dia e horário próprios para arrumar
+- Pendente: frase incompleta do usuário ("... e ou")
+
 ## 3. Telas — A PLANEJAR
 - [ ] "Cargos e funções" em Membros (há um exemplo enviado)
 - [ ] Organograma igual à ordem de poder
