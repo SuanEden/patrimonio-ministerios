@@ -35,6 +35,8 @@
   - Desenho aprovado: músico envia, líder aprova ou recusa, aparece como "Convidado" com WhatsApp e Ligar
 - [x] Música: sem mais regras
 - [x] Juventude (Jovens e Adolescentes): sem regra especial; um ministério só, mas pode ter dois eventos no mesmo dia, em horas e locais diferentes
+  - Cada evento leva a etiqueta Jovens, Adolescentes ou Todos
+  - Uma escala por evento; avisar se a pessoa estiver em dois no mesmo horário (sugestão, confirmar)
 - [ ] Infantil
 - [ ] Cozinha
 - [ ] Limpeza
