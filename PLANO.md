@@ -30,6 +30,7 @@
 
 ## 2. Ministérios específicos — A PLANEJAR (não esquecer)
 Regra geral: só é cadastrado quem faz parte do ministério (líderes, equipe e apoio, como liderados). Quem é atendido (ex.: as crianças) não tem cadastro.
+Ao planejar cada ministério, sempre sugerir ideias possíveis.
 
 - [ ] Música: músicos podem colocar um convidado
   - Convidado entra só na escala do dia (nome, instrumento e número de telefone), sem cadastro nem acesso ao sistema
@@ -40,7 +41,7 @@ Regra geral: só é cadastrado quem faz parte do ministério (líderes, equipe e
   - Cada evento leva a etiqueta Jovens, Adolescentes ou Todos
   - Uma escala por evento; avisar se a pessoa estiver em dois no mesmo horário (sugestão, confirmar)
 - [x] Infantil: cadastra só a equipe; as crianças não são cadastradas
-- [ ] Cozinha
+- [x] Cozinha: escala por evento; lista de compras ligada ao caixa; estoque de mantimentos com validade
 - [ ] Limpeza
 - [ ] Obreiros
 - [x] Financeiro: é o ministério do Tesoureiro Geral (ele é o líder; os membros são os tesoureiros; vê o caixa de todos)
