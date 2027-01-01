@@ -1,48 +1,54 @@
-# Plano por etapas
+# Planejamento
 
-Regra: uma etapa por vez. Antes de cada tela, mostrar o exemplo; publicar só com autorização.
+**Regra principal:** não implementar nada antes de terminar o planejamento. Depois, uma implementação só, para evitar remendos.
 
-## Etapa 1 — Fechar o que está pronto
-- [x] Ajustar o tesoureiro: cargo na mesma lista e no mesmo nível do coordenador; só cuida do caixa
-- [x] Só líder e acima nomeiam; coordenador e tesoureiro não mudam um ao outro
-- [x] Sem coordenador ou sem tesoureiro, o líder aparece ocupando o cargo
-- [ ] Rodar os SQL no Supabase, publicar (junto com o topo que muda conforme a aba) e testar
+## 1. Cargos — FECHADO
 
-## Em planejamento — mais de um cargo por pessoa (não implementar antes de aprovar)
-- Cargos gerais: Pastor, Coordenador Geral, Tesoureiro Geral
-- Cargos por ministério: Líder, Coordenador, Tesoureiro (Liderado é quem não tem nenhum)
-- Várias pessoas podem ter o mesmo cargo (ex.: 4 líderes de jovens e adolescentes); líderes não mudam uns aos outros. Jovens e Adolescentes é um ministério só
-- A pessoa acumula; vale a soma do que cada cargo permite
-- Coordenador Geral, Pastor e Líder podem dar cargo a si mesmos (só os que já podem dar a outros); os demais não
-- Muda a regra atual de um cargo só por pessoa no ministério
+### Ordem de poder
+1. Pastor
+2. Lideranças: líderes de ministério; Coordenador Geral (ministério à parte, líder dos coordenadores); Tesoureiro Geral (ministério à parte, líder dos tesoureiros)
+3. Cargos internos de cada ministério: Coordenador, Tesoureiro, Liderado
 
-Ordem de poder: Pastor → líderes de ministério → cargos internos.
-- Coordenador Geral é um ministério à parte: líder dos coordenadores
-- Tesoureiro Geral também: líder dos tesoureiros
-- Confirmado: o Coordenador Geral continua com controle total, como TI do sistema
-- O Tesoureiro Geral nomeia e muda os tesoureiros de todos os ministérios
+### Quem faz o quê
+| Cargo | Alcance | Poder | Caixa | Nomeado por |
+|---|---|---|---|---|
+| Pastor | igreja | tudo | todos | como hoje |
+| Coordenador Geral | igreja | controle total (TI do sistema) | todos | como hoje |
+| Tesoureiro Geral | igreja | financeiro; nomeia e muda os tesoureiros | todos | Pastor, Coordenador Geral |
+| Líder | ministério | tudo no ministério | do ministério | liderança geral |
+| Coordenador | ministério | ajuda o líder; muda só liderados | do ministério | Líder, Coordenador Geral |
+| Tesoureiro | ministério | só o caixa | do ministério | Líder, Tesoureiro Geral, Coordenador Geral, Pastor |
+| Liderado | ministério | quem não tem cargo | nenhum | — |
 
-## Etapa 2 — Organização à vista
-- [ ] Tela "Cargos e funções" em Membros (quem ocupa cada cargo, quem faz cada função)
-- [ ] Tela de novidades só com as mais recentes
+### Regras
+- Uma pessoa pode ter 2 ou mais cargos; os poderes se somam e vale a proteção do mais alto
+- Várias pessoas podem ter o mesmo cargo (Jovens e Adolescentes é um ministério só, com 4 líderes)
+- Mesmo nível não muda um ao outro
+- Coordenador Geral, Pastor e Líder podem dar cargo a si mesmos (só os que já podem dar a outros)
+- Sem coordenador ou tesoureiro, os líderes assumem o cargo
+- Na tela, os cargos são caixinhas de marcar
 
-## Etapa 3 — Ministérios com funções próprias (NÃO ESQUECER)
-- [ ] Levantar, ministério por ministério, o que cada um precisa de específico
-- [ ] Funções próprias de cada ministério
-- [ ] Música: os músicos podem colocar um convidado
-- [ ] Demais regras específicas (a informar)
+## 2. Ministérios específicos — A PLANEJAR (não esquecer)
+- [ ] Música: músicos podem colocar um convidado
+- [ ] Levantar as funções e regras de cada um dos outros ministérios
 
-## Etapa 4 — Sistema da igreja
-- [ ] Novo nome e novo link
+## 3. Telas — A PLANEJAR
+- [ ] "Cargos e funções" em Membros (há um exemplo enviado)
+- [ ] Organograma igual à ordem de poder
+- [ ] Novidades só com as mais recentes
 - [ ] Início novo e busca única (item, pessoa, evento)
+- [ ] Caixa e Orçamentos no visual novo
+- [ ] Novo nome e novo link
 
-## Etapa 5 — Dia a dia
+## 4. Dia a dia — A PLANEJAR
 - [ ] Confirmar presença ou pedir troca na escala
 - [ ] Avisos por ministério
 - [ ] Primeiro acesso guiado
-- [ ] Caixa e Orçamentos no visual novo
 
-## Etapa 6 — Segurança e manutenção
+## 5. Segurança — A PLANEJAR
 - [ ] Cópia de segurança dos dados
 - [ ] Passo a passo da troca de pastor
 - [ ] Organizar o código do visual e testar as telas
+
+## Já pronto no branch, sem publicar (5.43.0)
+Topo que muda conforme a aba e uma versão parcial do tesoureiro. Os SQL dos tesoureiros **não devem ser rodados**: serão refeitos conforme a seção 1.
