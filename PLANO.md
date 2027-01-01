@@ -11,7 +11,7 @@ Regra: uma etapa por vez. Antes de cada tela, mostrar o exemplo; publicar só co
 ## Em planejamento — mais de um cargo por pessoa (não implementar antes de aprovar)
 - Cargos gerais: Pastor, Coordenador Geral, Tesoureiro Geral
 - Cargos por ministério: Líder, Coordenador, Tesoureiro (Liderado é quem não tem nenhum)
-- Várias pessoas podem ter o mesmo cargo (ex.: 4 líderes de jovens e adolescentes); líderes não mudam uns aos outros
+- Várias pessoas podem ter o mesmo cargo (ex.: 4 líderes de jovens e adolescentes); líderes não mudam uns aos outros. Jovens e Adolescentes é um ministério só
 - A pessoa acumula; vale a soma do que cada cargo permite
 - Proposta: ninguém dá cargo a si mesmo, exceto o Coordenador Geral; cada cargo só é dado por quem está acima dele
 - Muda a regra atual de um cargo só por pessoa no ministério
