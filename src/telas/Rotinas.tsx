@@ -6,7 +6,7 @@ import { avisar, confirmarExclusao } from '../lib/interacao'
 import { linkWhatsApp } from '../lib/orcamento'
 import { secoesDe, sugestoes, validade, type Registro, type TipoRegistro } from '../lib/rotinas'
 
-const SECOES: Record<TipoRegistro, { titulo: string; novo: string; vazio: string; detalhe?: string; data?: string }> = {
+const SECOES: Record<Exclude<TipoRegistro, 'aviso'>, { titulo: string; novo: string; vazio: string; detalhe?: string; data?: string }> = {
   conferencia: { titulo: 'Conferência antes do culto', novo: 'Item para conferir', vazio: 'Nenhum item ainda.' },
   compra: { titulo: 'Lista de compras', novo: 'O que comprar', vazio: 'Nada para comprar.', detalhe: 'Quantidade' },
   validade: { titulo: 'Mantimentos e validade', novo: 'Mantimento', vazio: 'Nenhum mantimento anotado.', detalhe: 'Quantidade', data: 'Vence em' },

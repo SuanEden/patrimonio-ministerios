@@ -136,6 +136,6 @@ Topo que muda conforme a aba e uma versão parcial do tesoureiro. Os SQL dos tes
 - [x] Eventos fixos, postos por ministério, confirmar presença, mensagem formatada
 - [x] Convidado, lista de evento (pagamento, espera, quem entrou e saiu), grupos e "Ligar" pelo WhatsApp
 - [x] Rotinas de cada ministério: conferência, compras (com lançamento no caixa), validade, visitas, ocorrências, recolhimento de dízimo (estoque com "acabando" já existe nos consumíveis)
-- [ ] Início, busca única, avisos, primeiro acesso
+- [x] Início, busca única, avisos, primeiro acesso, novidades só com as mais recentes
 - [ ] Histórico, cópia de segurança, troca de pastor
 - [ ] Nome e link novos, SQL e publicação

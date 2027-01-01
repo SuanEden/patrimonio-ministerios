@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Grupos } from './Grupos'
 import { ProximaEscala } from './ProximaEscala'
+import { Mural } from './Mural'
 import { Painel } from './Painel'
 import { OutrosMinisterios, Pedidos } from './Acessos'
 import type { Contexto, Vista } from '../lib/contexto'
@@ -65,14 +66,16 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
     <>
       <h1 className="titulo-inicio">Início</h1>
       {computador && <p className="hoje">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>}
-      {computador && <div className="indicadores">
+      {computador && ctx.algumEquip && <div className="indicadores">
         {([['Itens cadastrados', todos.length, 'estoque'], ['Disponíveis', disponiveis, 'certo'], ['Emprestados', emUso, 'emprestimos'], ['Em manutenção', manutencao, 'inventario']] as const).map(([rotulo, n, icone]) => (
           <button key={rotulo} className="card" onClick={() => ir('estoque')}><span className="icone-caixa"><Icone nome={icone} /></span><span><strong>{n}</strong><span className="muted">{rotulo}</span></span></button>
         ))}
       </div>}
       <div className="painel">
       <div>
-      <section className="panorama" aria-label="Resumo do patrimônio">
+      {!ctx.offline && ctx.vinculo.membroId && <ProximaEscala ctx={ctx} abrir={() => ir('escalas')} />}
+      {!ctx.offline && <Mural ctx={ctx} abrir={() => ir('escalas')} />}
+      {ctx.algumEquip && <section className="panorama" aria-label="Resumo do patrimônio">
         <p>Patrimônio do ministério</p>
         <div className="panorama-valor">
           <strong className="valor" aria-hidden="true">{partesDoValor(moeda(valorAnimado))[0]}<span>{partesDoValor(moeda(valorAnimado))[1]}</span></strong>
@@ -84,19 +87,18 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
           <button className="f-uso" onClick={() => abrir({ t: 'lista', situacao: 'em_uso' })}><span>Emprestados</span><b>{emUso}</b></button>
           <button className="f-man" onClick={() => abrir({ t: 'lista', situacao: 'manutencao' })}><span>Em manutenção</span><b>{manutencao}</b></button>
         </div>
-      </section>
+      </section>}
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
-      {!ctx.offline && ctx.vinculo.membroId && <ProximaEscala ctx={ctx} abrir={() => ir('escalas')} />}
       <div className="acoes-rapidas">
         {ctx.algumEquip
           ? <button className="acao" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" />Cadastrar</button>
           : <button className="acao" onClick={() => ir('estoque')}><Icone nome="estoque" />Estoque</button>}
         <button className="acao" onClick={() => ir('escalas')}><Icone nome="escalas" />Escalas</button>
-        <button className="acao" onClick={() => ir('emprestimos')}><Icone nome="emprestimos" />Empréstimos</button>
-        <button className="acao" onClick={() => ir('inventario')}><Icone nome="inventario" />Inventário</button>
+        {ctx.algumEquip && <button className="acao" onClick={() => ir('emprestimos')}><Icone nome="emprestimos" />Empréstimos</button>}
+        {ctx.algumEquip && <button className="acao" onClick={() => ir('inventario')}><Icone nome="inventario" />Inventário</button>}
       </div>
       </div>
-      {((ctx.podeEditar && faltando > 0) || pendentes.length > 0 || alertas.length > 0 || computador) && <section aria-label="Pendências">
+      {ctx.algumEquip && ((ctx.podeEditar && faltando > 0) || pendentes.length > 0 || alertas.length > 0 || computador) && <section aria-label="Pendências">
         {ctx.podeEditar && faltando > 0 && <button className="card cadastro atalho-completar" onClick={() => ir('completar')}>
           <span><strong>Cadastro: {todos.length - faltando} de {todos.length} completos</strong><em>Completar</em></span>
           <i aria-hidden="true"><b style={{ width: `${Math.max(3, Math.round(((todos.length - faltando) / todos.length) * 100))}%` }} /></i>
@@ -123,7 +125,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         {computador && alertas.length === 0 && <div className="card linha-vazia"><span className="icone-caixa"><Icone nome="certo" /></span><p className="muted">Tudo em dia: nada atrasado, vencendo ou em falta.</p></div>}
       </section>}
       </div>
-      {todos.length > 0 && <><Grupos itens={todos} abrir={abrir} completar={ctx.podeEditar ? () => ir('completar') : undefined} /><Painel ctx={ctx} abrir={abrir} /></>}
+      {ctx.algumEquip && todos.length > 0 && <><Grupos itens={todos} abrir={abrir} completar={ctx.podeEditar ? () => ir('completar') : undefined} /><Painel ctx={ctx} abrir={abrir} /></>}
       {!ctx.vinculo.pastor && !ctx.offline && <OutrosMinisterios />}
       {todos.length === 0 && ctx.podeEditar && <div className="card"><p>Comece cadastrando seu primeiro equipamento.</p>
         <button className="btn" onClick={() => abrir({ t: 'form' })}>Cadastrar equipamento</button></div>}

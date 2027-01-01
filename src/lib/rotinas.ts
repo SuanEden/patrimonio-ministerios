@@ -1,10 +1,10 @@
 /** O que cada ministério usa no dia a dia, pelo nome dele. */
-export type TipoRegistro = 'conferencia' | 'compra' | 'validade' | 'visita' | 'ocorrencia'
+export type TipoRegistro = 'conferencia' | 'compra' | 'validade' | 'visita' | 'ocorrencia' | 'aviso'
 export interface Registro { id: string; tipo: TipoRegistro; texto: string; detalhe: string | null; data: string | null; feito_em: string | null; autor: string | null; criado_em: string }
 
 const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
-export function secoesDe(ministerio: string): (TipoRegistro | 'dizimos')[] {
+export function secoesDe(ministerio: string): (Exclude<TipoRegistro, 'aviso'> | 'dizimos')[] {
   const m = simples(ministerio)
   if (m.includes('cozinha')) return ['compra', 'validade', 'conferencia']
   if (m.includes('obreiro')) return ['ocorrencia', 'conferencia']

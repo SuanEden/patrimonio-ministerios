@@ -2,7 +2,7 @@
 create table if not exists registros (
   id uuid primary key default gen_random_uuid(),
   ministerio_id uuid not null references ministerios(id) on delete cascade,
-  tipo text not null check (tipo in ('conferencia', 'compra', 'validade', 'visita', 'ocorrencia')),
+  tipo text not null check (tipo in ('conferencia', 'compra', 'validade', 'visita', 'ocorrencia', 'aviso')),
   texto text not null check (length(trim(texto)) between 1 and 500),
   detalhe text check (detalhe is null or length(detalhe) <= 200),
   data date,

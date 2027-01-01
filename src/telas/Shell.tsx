@@ -93,6 +93,8 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const computador = useComputador()
   const [rota, setRota] = useState<Rota>(() => (pastor && !new URLSearchParams(window.location.search).size ? 'ministerios' : 'inicio'))
   const [vista, setVista] = useState<Vista>({ t: 'lista' })
+  /** O que a busca pediu para abrir em Membros ou Escalas. */
+  const [alvo, setAlvo] = useState<{ tipo: string; id: string; n: number } | null>(null)
   // Abre no último ministério usado; na primeira vez, naquele em que a pessoa é membro.
   const [atualId, setAtualId] = useState(() => lerCopia<string>('ministerio-atual')?.dados
     ?? (vinculos.find(v => v.membroId) ?? vinculos[0]).ministerio.id)
@@ -174,6 +176,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
 
   const mostrar = useCallback((r: Rota, v: Vista) => {
     setDir(nivel(r, v) >= nivel(posicao.current.rota, posicao.current.vista) ? 'frente' : 'volta')
+    if (r !== 'membros' && r !== 'escalas') setAlvo(null)
     setRota(r); setVista(v); setAviso('')
     window.scrollTo(0, 0) // tela nova começa do topo
   }, [])
@@ -298,7 +301,11 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
             <div><small>Ministério · {cargo}</small><strong>{atual.ministerio.nome}</strong></div>
             <span className="avatar" aria-hidden="true">{inicial}</span>
           </div>
-          {telaDeItens && <BuscaGlobal itens={equipamentos} aoEscolher={id => abrir({ t: 'detalhe', id })} />}
+          {telaDeItens && <BuscaGlobal itens={equipamentos} membros={membros} ministerioId={atual.ministerio.id} aoEscolher={a => {
+            if (a.tipo === 'item') return abrir({ t: 'detalhe', id: a.id })
+            setAlvo(x => ({ tipo: a.tipo, id: a.id, n: (x?.n ?? 0) + 1 }))
+            ir(a.tipo === 'pessoa' ? 'membros' : 'escalas')
+          }} />}
           <div id="topo-busca" className="topo-busca" />
           <div className="topo-acoes">
             <button className="btn btn-sec" aria-label="Alternar tema claro/escuro" title="Tema claro/escuro" onClick={ev => trocarTema({ x: ev.clientX, y: ev.clientY })}><Icone nome="tema" tamanho={18} /></button>
@@ -321,7 +328,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} />}
         {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} />}
         {rota === 'completar' && <Completar ctx={ctx} abrir={abrir} />}
-        {rota === 'membros' && <Membros ctx={ctx} abrir={abrir} geral={pastor ? { vinculos, abrirMinisterio: (id, membroId) => { setFicha(membroId); trocar(id) }, ficha, fichaAberta: () => setFicha('') } : undefined} />}
+        {rota === 'membros' && <Membros key={`m${alvo?.n ?? 0}`} alvo={alvo?.tipo === 'pessoa' ? alvo.id : undefined} ctx={ctx} abrir={abrir} geral={pastor ? { vinculos, abrirMinisterio: (id, membroId) => { setFicha(membroId); trocar(id) }, ficha, fichaAberta: () => setFicha('') } : undefined} />}
         {rota === 'locais' && <Locais ctx={ctx} />}
         <Suspense fallback={<p className="muted" role="status">Carregando…</p>}>
           {rota === 'ministerios' && pastor && <Ministerios vinculos={vinculos} meuNome={eu?.nome ?? 'Pastor'} aoMudar={aoMudar} abrir={id => { trocar(id); mostrar('inicio', { t: 'lista' }) }} />}
@@ -330,7 +337,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           {rota === 'agenda' && <AgendaTela ctx={ctx} abrir={abrir} />}
           {rota === 'emprestimos' && !offline && <Emprestimos ctx={ctx} />}
           {rota === 'relatorios' && <Relatorios ctx={ctx} abrir={abrir} />}
-          {rota === 'escalas' && !offline && <Escalas ctx={ctx} />}
+          {rota === 'escalas' && !offline && <Escalas key={`e${alvo?.n ?? 0}`} alvo={alvo?.tipo === 'evento' ? alvo.id : undefined} ctx={ctx} />}
           {rota === 'rotinas' && !offline && <Rotinas key={atual.ministerio.id} ctx={ctx} veCaixa={veCaixa} />}
           {rota === 'caixa' && !offline && veCaixa && <Caixa key={atual.ministerio.id} ctx={ctx} verOrcamentos={() => ir('orcamentos')} />}
           {rota === 'orcamentos' && !offline && <Orcamentos ctx={ctx} abrir={abrir} />}

@@ -16,9 +16,9 @@ import { Seletor } from './Seletor'
 
 type Tela = { t: 'lista' } | { t: 'ver'; id: string } | { t: 'editar'; id?: string; fixo?: Fixo } | { t: 'participacao' }
 
-export function Escalas({ ctx }: { ctx: Contexto }) {
+export function Escalas({ ctx, alvo }: { ctx: Contexto; alvo?: string }) {
   const [eventos, setEventos] = useState<Evento[] | null>(null)
-  const [tela, setTela] = useState<Tela>({ t: 'lista' })
+  const [tela, setTela] = useState<Tela>(alvo ? { t: 'ver', id: alvo } : { t: 'lista' })
   const [erro, setErro] = useState('')
   const m = ctx.vinculo.ministerio
   const eu = ctx.vinculo.membroId

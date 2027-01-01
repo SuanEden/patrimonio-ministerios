@@ -1,22 +1,14 @@
 import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
 
+/** Só as mais recentes: a mais nova primeiro. */
 const NOVIDADES = [
-  'Membros de todos os ministérios, separados',
-  'Na ficha, veja e mude todos os ministérios da pessoa',
-  'Edite nome, telefone e e-mail na ficha',
-  'Ficha nova ao lado da lista, em abas',
-  'Lista de membros e aba Função mais fáceis de ler',
-  'Mais movimento: telas, listas, fichas e toques respondem',
-  'Busca de pessoas; o item abre para ver, com botão Editar',
-  'O botão e a busca do topo mudam conforme a aba',
-  'Cargos acumulados: líder, coordenador e tesoureiro',
-  'Cultos fixos na agenda, postos com vagas e “Vou / Não posso”',
-  'Lista de nomes no evento, convidado do Louvor e grupos do WhatsApp',
+  'Início com avisos, próximos eventos e o que espera por você',
+  'Uma busca só: item, pessoa ou evento',
   'Rotinas: conferência, compras, validade, visitas e ocorrências',
-  'Toque na foto do item para ampliar',
-  'Peças do item e cadastro sem etiqueta',
-  'Apagar agora pede duas confirmações',
+  'Lista de nomes no evento, convidado do Louvor e grupos do WhatsApp',
+  'Cultos fixos na agenda, postos com vagas e “Vou / Não posso”',
+  'Cargos acumulados: líder, coordenador e tesoureiro',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */

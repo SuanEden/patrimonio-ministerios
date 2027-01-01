@@ -58,7 +58,7 @@ function linkWhatsApp(a: { email: string; senha: string; telefone: string }) {
   return `https://wa.me/${n.length === 10 || n.length === 11 ? '55' + n : n.length > 11 ? n : ''}?text=${encodeURIComponent(textoAcesso(a))}`
 }
 
-export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista) => void; geral?: { vinculos: Vinculo[]; abrirMinisterio: (id: string, membroId: string) => void; ficha: string; fichaAberta: () => void } }) {
+export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v: Vista) => void; alvo?: string; geral?: { vinculos: Vinculo[]; abrirMinisterio: (id: string, membroId: string) => void; ficha: string; fichaAberta: () => void } }) {
   const [todos, setTodos] = useState(false)
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
@@ -70,7 +70,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
   const [recado, setRecado] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [ver, setVer] = useState<'lista' | 'organograma'>('lista')
-  const [aberto, setAberto] = useState('')
+  const [aberto, setAberto] = useState(alvo ?? '')
   const [busca, setBusca] = useState('')
   const [adicionando, setAdicionando] = useState(false)
   const [tambem, setTambem] = useState<string[]>([])

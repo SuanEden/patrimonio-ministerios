@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { combinaBusca } from '../lib/formato'
-import type { Equipamento } from '../lib/tipos'
+import { cultosFixos } from '../lib/agenda'
+import { buscarTudo, type Achado } from '../lib/busca'
+import { carregarEventos } from '../lib/dados'
+import type { Evento } from '../lib/escalas'
+import type { Equipamento, Membro } from '../lib/tipos'
 
-export function BuscaGlobal({ itens, aoEscolher }: { itens: Equipamento[]; aoEscolher: (id: string) => void }) {
+const ROTULO = { item: 'Item', pessoa: 'Pessoa', evento: 'Evento' }
+
+export function BuscaGlobal({ itens, membros, ministerioId, aoEscolher }: { itens: Equipamento[]; membros: Membro[]; ministerioId: string; aoEscolher: (a: Achado) => void }) {
   const [q, setQ] = useState('')
+  const [eventos, setEventos] = useState<{ de: string; lista: Evento[] }>({ de: '', lista: [] })
   const campo = useRef<HTMLInputElement>(null)
   // "/" leva à busca, como atalho no computador.
   useEffect(() => {
@@ -15,16 +21,22 @@ export function BuscaGlobal({ itens, aoEscolher }: { itens: Equipamento[]; aoEsc
     addEventListener('keydown', tecla)
     return () => removeEventListener('keydown', tecla)
   }, [])
-  const achados = q.trim() ? itens.filter(e => combinaBusca(e, q)).slice(0, 8) : []
+  // Os eventos só são buscados quando alguém usa a busca.
+  const buscarEventos = () => {
+    if (eventos.de === ministerioId) return
+    carregarEventos(ministerioId).then(lista => setEventos({ de: ministerioId, lista: Array.isArray(lista) ? lista : [] })).catch(() => undefined)
+  }
+  const achados = buscarTudo(q, itens, membros, eventos.de === ministerioId ? eventos.lista : [], cultosFixos())
+  const escolher = (a: Achado) => { aoEscolher(a); setQ('') }
   return (
     <div className="busca-global">
-      <input ref={campo} type="search" aria-label="Buscar equipamento" placeholder="Buscar equipamento…" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ(''); if (e.key === 'Enter' && achados[0]) { aoEscolher(achados[0].id); setQ('') } }} />
+      <input ref={campo} type="search" aria-label="Buscar item, pessoa ou evento" placeholder="Buscar item, pessoa ou evento…" value={q} onFocus={buscarEventos} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ(''); if (e.key === 'Enter' && achados[0]) escolher(achados[0]) }} />
       {q.trim() && (
         <ul className="resultados card" aria-label="Resultados da busca">
           {achados.length === 0 && <li className="muted">Nada encontrado.</li>}
-          {achados.map(e => (
-            <li key={e.id}><button onClick={() => { aoEscolher(e.id); setQ('') }}>
-              <strong>{e.nome}</strong><span className="muted"> · {e.codigo ?? 'consumível'}{e.local ? ` · ${e.local}` : ''}</span></button></li>
+          {achados.map(a => (
+            <li key={`${a.tipo}-${a.id || a.titulo + a.sub}`}><button onClick={() => escolher(a)}>
+              <strong>{a.titulo}</strong><span className="muted"> · {ROTULO[a.tipo]}{a.sub && ` · ${a.sub}`}</span></button></li>
           ))}
         </ul>
       )}
