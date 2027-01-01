@@ -69,6 +69,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
   const [ocupado, setOcupado] = useState(false)
   const [ver, setVer] = useState<'lista' | 'organograma'>('lista')
   const [aberto, setAberto] = useState('')
+  const [busca, setBusca] = useState('')
   const [adicionando, setAdicionando] = useState(false)
   const [tambem, setTambem] = useState<string[]>([])
   const [destino, setDestino] = useState(ctx.vinculo.ministerio.id)
@@ -100,6 +101,8 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
   const possoEm = cargosQuePossoDar(lidero.find(v => v.ministerio.id === destino)?.papel ?? ctx.vinculo.papel, meuGeral)
   const escolhido = ctx.membros.find(m => m.id === aberto)
   const cargoDe = (m: Membro) => gerais.get(m.email?.toLowerCase() ?? '') ?? PAPEL[m.papel]
+  const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+  const achados = ctx.membros.filter(m => simples(`${m.nome} ${m.funcao ?? ''} ${cargoDe(m)}`).includes(simples(busca)))
   const abrirFicha = (id: string) => { setErro(''); setAberto(id) }
   const fecharFicha = () => setAberto('')
 
@@ -192,6 +195,8 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
         <p className="muted"><strong>{ctx.membros.length} {ctx.membros.length === 1 ? 'pessoa' : 'pessoas'}</strong>{ctx.ehLider ? ' · toque em alguém para ver e mudar' : ' · só o líder e o coordenador cadastram membros'}</p>
         {ctx.ehLider && !adicionando && <button type="button" className="btn novo-membro" onClick={() => setAdicionando(true)}>+ Adicionar membro</button>}
       </div>
+      {ctx.membros.length > 1 && <input type="search" className="busca-membros" aria-label="Buscar pessoa" placeholder="Buscar por nome, função ou cargo…" value={busca} onChange={e => setBusca(e.target.value)} />}
+      {busca && achados.length === 0 && <p className="muted" role="status">Ninguém encontrado.</p>}
       {erro && !escolhido && <p className="erro" role="alert">{erro}</p>}
       {recado && <p className="ok" role="status">{recado}</p>}
       {acesso && <div className="card" role="status" ref={d => d?.scrollIntoView({ block: 'center' })}>
@@ -204,7 +209,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
         </div>
       </div>}
       <ul className="lista membros-curtos">
-        {ctx.membros.map(m => (
+        {achados.map(m => (
           <li key={m.id} className="card membro pessoa">
             <button type="button" className="pessoa-topo" aria-expanded={m.id === aberto} onClick={() => abrirFicha(m.id)}>
               <span className="pessoa-letras" style={{ background: corDe(m.nome) }} aria-hidden="true">{iniciais(m.nome)}</span>

@@ -1022,3 +1022,11 @@ button.barra-toque { cursor: pointer; }
 @keyframes desliza-menu { from { opacity: 0; translate: -10px 0; } }
 @keyframes estoura { from { opacity: 0; scale: .82; } }
 @keyframes aparece { from { opacity: 0; } }
+.busca-membros { width: 100%; margin: 0 0 14px; }
+.ver-item { display: grid; gap: 12px; }
+.ver-item[hidden] { display: none; }
+.editar-item { justify-self: end; margin: 0; }
+.edicao-item[hidden] { display: none; }
+@media (max-width: 760px) {
+  .ficha-a .foto-item .foto { aspect-ratio: auto; height: 190px; max-height: 190px; }
+}

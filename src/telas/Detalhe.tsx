@@ -17,6 +17,7 @@ import { Miniatura } from './Miniatura'
 import { Formulario } from './Formulario'
 import { Manutencao } from './Manutencao'
 import { avisar, confirmar, confirmarExclusao } from '../lib/interacao'
+import { marcarDigitado } from '../lib/guarda'
 
 export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipamento; setVista: (v: Vista) => void; lido?: boolean }) {
   const podeMexer = ctx.podeItem(e)
@@ -37,6 +38,10 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
   const emprestimo = ctx.emprestimos.find(x => x.equipamento_id === e.id)
   const quemTem = emprestimo?.membro_id ? ctx.membros.find(m => m.id === emprestimo.membro_id)?.nome : undefined
   const kit = e.anexado_a ? ctx.equipamentos.find(x => x.id === e.anexado_a) : undefined
+  // O item abre só para ver. Quando ele muda (salvou, retirou…), volta a ser só leitura.
+  const chave = JSON.stringify([e, anexos.map(a => a.id)])
+  const [editandoEm, setEditandoEm] = useState('')
+  const editando = podeMexer && editandoEm === chave
 
   async function ligar(id: string) {
     setErro('')
@@ -123,6 +128,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
   }
 
   const linhas: [string, string][] = [
+    ['Local', onde(e) || '—'], ['Categoria', e.categoria ?? '—'],
     ...(e.origem === 'doado' ? [['Doado por', e.doador ?? 'não informado'] as [string, string]] : e.origem === 'comprado' ? [['Como chegou', 'Comprado'] as [string, string]] : []),
     ['Marca', e.marca ?? '—'], ['Modelo', e.modelo ?? '—'],
     ...(e.tipo === 'patrimonio' ? [['Número de série', e.numero_serie ?? '—'] as [string, string]] : []),
@@ -137,7 +143,7 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
   const temManutencao = e.tipo === 'patrimonio' && e.situacao !== 'baixado' && (podeMexer || !!e.manutencao_cada_dias)
   const abas: [string, string][] = [
     ['dados', 'Dados'],
-    ...(podeMexer ? [['adicionais', 'Adicionais'] as [string, string]] : []),
+    ...(editando ? [['adicionais', 'Adicionais'] as [string, string]] : []),
     ...(temVinculos ? [['vinculados', kit ? 'Vinculado a' : `Peças${anexos.length ? ` (${anexos.length})` : ''}`] as [string, string]] : []),
     ['movimentar', 'Movimentar'],
     ...(temManutencao ? [['manutencao', estadoManutencao(e).tipo === 'vencida' ? 'Manutenção •' : 'Manutenção'] as [string, string]] : []),
@@ -198,8 +204,13 @@ export function Detalhe({ ctx, e, setVista, lido }: { ctx: Contexto; e: Equipame
           </div>
 
           {/* A chave muda quando o item muda por outro lado (retirada, limpeza…): os campos se renovam. */}
-          {podeMexer && <Formulario key={JSON.stringify([e, anexos.map(a => a.id), rev])} ctx={ctx} vista={{ t: 'form', id: e.id }} setVista={setVista} embutido aba={aba} irAba={setAba} aoDescartar={() => setRev(v => v + 1)} />}
-          {!podeMexer && <div className="painel-aba" hidden={aba !== 'dados'}>
+          {/* Fica montado mesmo escondido: o botão de foto usa o campo de dentro dele. */}
+          {podeMexer && <div className="edicao-item" hidden={!editando} onChange={() => { if (!editando) setEditandoEm(chave) }}>
+            {editando && (aba === 'dados' || aba === 'adicionais') && <button type="button" className="link" onClick={() => { marcarDigitado(false); setRev(v => v + 1); setEditandoEm(''); setAba('dados') }}>‹ Sair da edição</button>}
+            <Formulario key={JSON.stringify([chave, rev])} ctx={ctx} vista={{ t: 'form', id: e.id }} setVista={setVista} embutido aba={aba} irAba={setAba} aoDescartar={() => { setRev(v => v + 1); setEditandoEm(''); setAba('dados') }} />
+          </div>}
+          {!editando && <div className="painel-aba ver-item" hidden={aba !== 'dados'}>
+          {podeMexer && <button type="button" className="btn editar-item" onClick={() => setEditandoEm(chave)}>Editar</button>}
           <div className="numeros">
             <div><small>{e.tipo === 'consumivel' ? 'Por unidade' : 'Valor'}</small><b className="valor">{moeda(e.valor_centavos)}</b></div>
             <div><small>Cadastrado</small><b>{e.criado_em ? new Date(e.criado_em).toLocaleDateString('pt-BR') : '—'}</b></div>
