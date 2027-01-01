@@ -73,7 +73,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [ ] Busca única (item, pessoa, evento)
 - [ ] Caixa e Orçamentos no visual novo
 - [x] Novo nome: "Ministérios"
-- [ ] Novo link (confirmar)
+- [x] Novo link: suaneden.github.io/ministerios/ (trocar junto com a implementação, avisando todos; conferir o endereço no Supabase)
 
 ## 4. Dia a dia — A PLANEJAR
 - [ ] Confirmar presença ou pedir troca na escala
