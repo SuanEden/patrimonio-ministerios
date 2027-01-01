@@ -236,6 +236,8 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const eu = membros.find(m => m.id === atual.membroId)
   const inicial = (eu?.nome ?? atual.ministerio.nome).charAt(0).toUpperCase()
   const titulo = ROTAS.find(r => r.id === rota)?.rotulo ?? ''
+  // O topo segue a aba: nas telas de itens oferece equipamento; nas outras, o que a própria tela cria.
+  const telaDeItens = !['membros', 'ministerios', 'escalas', 'caixa', 'orcamentos', 'mais'].includes(rota)
   const noBarra = ['inicio', 'estoque', 'escanear', 'membros', 'mais']
   const rotulo = (id: Rota) => ROTAS.find(r => r.id === id)!.rotulo
   const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor) && (id !== 'caixa' || atual.papel !== 'leitor'))
@@ -286,11 +288,13 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
             <div><small>Ministério · {cargo}</small><strong>{atual.ministerio.nome}</strong></div>
             <span className="avatar" aria-hidden="true">{inicial}</span>
           </div>
-          <BuscaGlobal itens={equipamentos} aoEscolher={id => abrir({ t: 'detalhe', id })} />
+          {telaDeItens && <BuscaGlobal itens={equipamentos} aoEscolher={id => abrir({ t: 'detalhe', id })} />}
+          <div id="topo-busca" className="topo-busca" />
           <div className="topo-acoes">
             <button className="btn btn-sec" aria-label="Alternar tema claro/escuro" title="Tema claro/escuro" onClick={ev => trocarTema({ x: ev.clientX, y: ev.clientY })}><Icone nome="tema" tamanho={18} /></button>
-            <button className="btn btn-sec ler-qr" onClick={() => setLeitor(true)}><Icone nome="escanear" tamanho={18} />Ler QR</button>
-            {ctx.algumEquip && <button className="btn" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" tamanho={18} />Novo equipamento</button>}
+            {telaDeItens && <button className="btn btn-sec ler-qr" onClick={() => setLeitor(true)}><Icone nome="escanear" tamanho={18} />Ler QR</button>}
+            {telaDeItens && ctx.algumEquip && <button className="btn" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" tamanho={18} />Novo equipamento</button>}
+            <div id="topo-acao" className="topo-acao" />
           </div>
         </div>
         {pastor && rota === 'inicio' && <button className="link voltar-ministerios" onClick={() => ir('ministerios')}>‹ Todos os ministérios</button>}

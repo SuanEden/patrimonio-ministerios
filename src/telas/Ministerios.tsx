@@ -1,3 +1,4 @@
+import { NoTopo } from './NoTopo'
 import { confirmarExclusao } from '../lib/interacao'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { BarrasFolha, Folha } from './Folha'
@@ -110,7 +111,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
         {projetos && <div><small>Projetos abertos</small><b>{projetos.length}</b></div>}
       </div>}
       <div className="acoes no-print">
-        {!novo && <button className="btn" onClick={() => setNovo(true)}>+ Novo ministério</button>}
+        {!novo && <NoTopo><button className="btn" onClick={() => setNovo(true)}>+ Novo ministério</button></NoTopo>}
         {somas && <button className="btn btn-sec" onClick={() => window.print()}>Relatório geral (PDF)</button>}
       </div>
       <ul className="ministerios">{vinculos.map(v => {

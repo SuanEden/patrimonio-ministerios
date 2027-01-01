@@ -1030,3 +1030,9 @@ button.barra-toque { cursor: pointer; }
 @media (max-width: 760px) {
   .ficha-a .foto-item .foto { aspect-ratio: auto; height: 190px; max-height: 190px; }
 }
+/* Topo que segue a aba */
+.topo-acao { display: flex; gap: 10px; }
+.topo-acao:empty, .topo-busca:empty { display: none; }
+.topo-busca { flex: 1; max-width: 560px; }
+.topo-busca .busca-membros { margin: 0; }
+@media (min-width: 761px) { .so-celular { display: none !important; } }

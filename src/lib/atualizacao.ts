@@ -9,6 +9,7 @@ const NOVIDADES = [
   'Lista de membros e aba Função mais fáceis de ler',
   'Mais movimento: telas, listas, fichas e toques respondem',
   'Busca de pessoas; o item abre para ver, com botão Editar',
+  'O botão e a busca do topo mudam conforme a aba',
   'Toque na foto do item para ampliar',
   'Peças do item e cadastro sem etiqueta',
   'Apagar agora pede duas confirmações',

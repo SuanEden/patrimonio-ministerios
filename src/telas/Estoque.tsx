@@ -77,7 +77,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
     <>
       <div className="titulo-linha titulo-estoque">
         <h1>Estoque</h1>
-        {ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>+ Novo<span className="so-computador"> equipamento</span></button>}
+        {ctx.podeEditar && <button className="btn so-celular" onClick={() => setVista({ t: 'form' })}>+ Novo<span className="so-computador"> equipamento</span></button>}
       </div>
       <div className="filtros card">
         <div className="filtros-linha">

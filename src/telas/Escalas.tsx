@@ -1,3 +1,4 @@
+import { NoTopo } from './NoTopo'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { Contexto } from '../lib/contexto'
 import { carregarEventos, cliente } from '../lib/dados'
@@ -97,7 +98,7 @@ export function Escalas({ ctx }: { ctx: Contexto }) {
       <h1>Escalas</h1>
       {erro && <p className="erro" role="alert">{erro}</p>}
       <div className="acoes">
-        {ctx.podeEscalar && <button className="btn" onClick={() => ir({ t: 'editar' })}>Novo evento</button>}
+        {ctx.podeEscalar && <NoTopo><button className="btn" onClick={() => ir({ t: 'editar' })}>+ Novo evento</button></NoTopo>}
         <button className="btn btn-sec" onClick={() => ir({ t: 'participacao' })}>Participação</button>
       </div>
       {minhas[0] && <button className="proxima-escala" onClick={() => ir({ t: 'ver', id: minhas[0].id })}>

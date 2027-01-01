@@ -1,3 +1,4 @@
+import { NoTopo } from './NoTopo'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { LigarCompra } from './LigarCompra'
@@ -63,7 +64,7 @@ export function Orcamentos({ ctx, abrir }: { ctx: Contexto; abrir: (v: Vista) =>
   return (
     <>
       <h1>Orçamentos</h1>
-      {ctx.podeOrcar && !novo && <button className="btn novo-orcamento" onClick={() => setNovo(true)}>+ Novo orçamento</button>}
+      {ctx.podeOrcar && !novo && <NoTopo><button className="btn novo-orcamento" onClick={() => setNovo(true)}>+ Novo orçamento</button></NoTopo>}
       {ctx.podeOrcar && novo && (
         <form className="card form-grande" onSubmit={criar}>
           <h2>Novo orçamento</h2>

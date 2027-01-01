@@ -1,3 +1,4 @@
+import { NoTopo } from './NoTopo'
 import { totais as totais_orc, type ItemOrcamento } from '../lib/orcamento'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { CATEGORIAS_GASTO, comSinal, entrou, gastosPorCategoria, nomeMes, porDia, resumoWhatsApp, totais, type Lancamento } from '../lib/caixa'
@@ -92,8 +93,8 @@ export function Caixa({ ctx, verOrcamentos }: { ctx: Contexto; verOrcamentos: ()
         <em>{saldo >= aComprar.valor ? 'O saldo dá' : `Faltam ${moeda(aComprar.valor - saldo)}`} ›</em>
       </button>}
       <div className="caixa-botoes">
-        <button className="btn" onClick={() => ir({ t: 'novo', tipo: 'entrada' })}>Entrada</button>
-        <button className="btn" onClick={() => ir({ t: 'novo', tipo: 'gasto' })}>Gasto</button>
+        <NoTopo><button className="btn" onClick={() => ir({ t: 'novo', tipo: 'entrada' })}>Entrada</button>
+        <button className="btn" onClick={() => ir({ t: 'novo', tipo: 'gasto' })}>Gasto</button></NoTopo>
         <button className="btn btn-sec" onClick={() => ir({ t: 'repasse' })}>Repassar</button>
         <button className="btn btn-sec" onClick={() => ir({ t: 'resumo' })}>Resumo</button>
       </div>

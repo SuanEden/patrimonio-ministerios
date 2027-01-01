@@ -1,3 +1,4 @@
+import { NoTopo } from './NoTopo'
 import { FichaLateral } from './FichaLateral'
 import { TodosMembros } from './TodosMembros'
 import { cargosQuePossoDar, type Cargo } from '../lib/cargos'
@@ -193,9 +194,9 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
       <div className="membros-barra">
         <p className="muted"><strong>{ctx.membros.length} {ctx.membros.length === 1 ? 'pessoa' : 'pessoas'}</strong>{ctx.ehLider ? ' · toque em alguém para ver e mudar' : ' · só o líder e o coordenador cadastram membros'}</p>
-        {ctx.ehLider && !adicionando && <button type="button" className="btn novo-membro" onClick={() => setAdicionando(true)}>+ Adicionar membro</button>}
+        {ctx.ehLider && !adicionando && <NoTopo><button type="button" className="btn novo-membro" onClick={() => setAdicionando(true)}>+ Adicionar membro</button></NoTopo>}
       </div>
-      {ctx.membros.length > 1 && <input type="search" className="busca-membros" aria-label="Buscar pessoa" placeholder="Buscar por nome, função ou cargo…" value={busca} onChange={e => setBusca(e.target.value)} />}
+      <NoTopo lugar="busca"><input type="search" className="busca-membros" aria-label="Buscar pessoa" placeholder="Buscar pessoa por nome, função ou cargo…" value={busca} onChange={e => setBusca(e.target.value)} /></NoTopo>
       {busca && achados.length === 0 && <p className="muted" role="status">Ninguém encontrado.</p>}
       {erro && !escolhido && <p className="erro" role="alert">{erro}</p>}
       {recado && <p className="ok" role="status">{recado}</p>}
