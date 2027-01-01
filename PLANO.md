@@ -38,6 +38,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
   - Desenho aprovado: músico envia, líder aprova ou recusa, aparece como "Convidado" com WhatsApp e Ligar
 - [x] Música: sem mais regras
 - [x] Juventude (Jovens e Adolescentes): sem regra especial; um ministério só, mas pode ter dois eventos no mesmo dia, em horas e locais diferentes
+  - Inscrição em evento só com o número de vagas ocupadas, sem cadastrar quem participa
   - Cada evento leva a etiqueta Jovens, Adolescentes ou Todos
   - Uma escala por evento; avisar se a pessoa estiver em dois no mesmo horário (sugestão, confirmar)
 - [x] Infantil: cadastra só a equipe; as crianças não são cadastradas
@@ -48,7 +49,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
   - Ocorrências do culto, visíveis só para a liderança; sem contagem de presença
 - [x] Financeiro: é o ministério do Tesoureiro Geral (ele é o líder; os membros são os tesoureiros; vê o caixa de todos)
 - [ ] Coordenação: ministério do Coordenador Geral; os membros são os coordenadores (confirmar regras)
-- [ ] Família
+- [x] Família: agenda de encontros (casais, pais e filhos); agenda de visitas; inscrição em evento só com vagas ocupadas, sem cadastro
 - [ ] Mídia (já existe no sistema; confirmar)
 
 ## 3. Telas — A PLANEJAR
