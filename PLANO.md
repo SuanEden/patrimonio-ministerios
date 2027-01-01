@@ -57,6 +57,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - Avisar nome possivelmente repetido; numerar sozinho; contar vagas
 - Vagas e valor desligados por padrão (a maioria dos eventos não tem)
 - Com limite: a mensagem mostra os números até o total, com os vagos em branco; sem limite: só os nomes
+- Mensagem no formato do WhatsApp (*negrito*, _itálico_); numerar como "1- " para o WhatsApp não mexer
 - Colocar pessoa só pelo nome, sem número e sem cargo
 - Colocar várias pessoas de uma vez, colando uma lista
 - Área que mostra quem entrou e quem saiu da lista
