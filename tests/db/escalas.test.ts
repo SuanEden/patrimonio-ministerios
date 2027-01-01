@@ -65,3 +65,14 @@ describe('eventos e escalas', () => {
     await expect(q(LIDER, `insert into escalas (evento_id, ministerio_id, membro_id, funcao) values ($1, $2, $3, 'x')`, [e, m, pessoa])).rejects.toThrow()
   })
 })
+
+describe('confirmar presença', () => {
+  it('cada um responde só pela própria escala', async () => {
+    const ev = (await q<{ id: string }>(LIDER, `insert into eventos (ministerio_id, nome, inicio) values ($1, 'Culto', now()) returning id`, [m]))[0].id
+    await expect(q(ANA, 'select responder_escala($1, true)', [ev])).rejects.toThrow('não está nessa escala')
+    await q(LIDER, `insert into escalas (evento_id, ministerio_id, membro_id, funcao) values ($1, $2, $3, 'Câmera')`, [ev, m, ana])
+    await q(ANA, 'select responder_escala($1, false)', [ev])
+    expect(await q(LIDER, 'select resposta from escalas where evento_id = $1', [ev])).toEqual([{ resposta: 'nao' }])
+    await expect(q(FORA, 'select responder_escala($1, true)', [ev])).rejects.toThrow()
+  })
+})

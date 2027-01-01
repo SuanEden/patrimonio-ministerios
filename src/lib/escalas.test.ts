@@ -23,9 +23,12 @@ describe('escalas', () => {
     expect(sobre(eventos, 'b', '2027-01-03T09:00:00')).toBe('já está em Culto 3 neste dia')
     expect(sobre(eventos, 'd', '2027-01-03T09:00:00')).toContain('sem escala')
   })
-  it('monta a mensagem por função', () => {
+  it('monta a mensagem por posto, com as vagas em branco', () => {
+    const v = mensagemEscala({ ...ev('8', '2027-01-03T18:00:00', ['a']), chegada: 'Chegar 16h' }, new Map([['a', 'Ana']]), 'Juventude', [{ nome: 'Câmera', vagas: 2 }, { nome: 'Organização da igreja', vagas: 1 }])
+    expect(v).toContain('*Câmera*\n1- Ana\n2- \n')
+    expect(v).toContain('*Organização da igreja*\n⚠️ _Chegar 16h_\n1- ')
     const t = mensagemEscala(ev('9', '2027-01-03T18:00:00', ['a', 'b']), new Map([['a', 'Ana'], ['b', 'Bia']]), 'Mídia')
-    expect(t).toContain('• Câmera: Ana, Bia')
+    expect(t).toContain('*Câmera*\n1- Ana\n2- Bia')
     expect(t).toContain('03/01')
   })
 })

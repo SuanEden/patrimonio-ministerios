@@ -1,5 +1,7 @@
-export interface Escalado { id?: string; membro_id: string; funcao: string }
-export interface Evento { id: string; nome: string; inicio: string; recado: string | null; escalas: Escalado[] }
+import type { Posto } from './agenda'
+
+export interface Escalado { id?: string; membro_id: string; funcao: string; resposta?: 'vai' | 'nao' | null }
+export interface Evento { id: string; nome: string; inicio: string; recado: string | null; chegada?: string | null; escalas: Escalado[] }
 
 export const TIPOS_EVENTO = ['Culto domingo', 'Culto jovem', 'Ensaio', 'Outro']
 
@@ -34,16 +36,22 @@ export function sobre(eventos: Evento[], membroId: string, inicio: string, ignor
   return vezes === 0 ? 'sem escala nos últimos 30 dias' : `${vezes}× em 30 dias`
 }
 
-export function mensagemEscala(e: Evento, nomes: Map<string, string>, ministerio: string): string {
-  const funcoes = new Map<string, string[]>()
-  for (const s of e.escalas) funcoes.set(s.funcao, [...(funcoes.get(s.funcao) ?? []), nomes.get(s.membro_id) ?? 'Alguém'])
+/** Postos do modelo primeiro; depois, qualquer outra função que já esteja na escala. */
+export function postosDaEscala(modelo: Posto[], escalas: Escalado[]): Posto[] {
+  const outros = [...new Set(escalas.map(s => s.funcao))].filter(f => !modelo.some(p => p.nome === f))
+  return [...modelo, ...outros.map(nome => ({ nome, vagas: null }))]
+}
+
+/** Mensagem no formato do WhatsApp. Posto com vagas mostra os números que faltam preencher. */
+export function mensagemEscala(e: Evento, nomes: Map<string, string>, ministerio: string, modelo: Posto[] = []): string {
   const d = new Date(e.inicio)
-  const linhas = [
-    `*📅 Escala · ${e.nome}*`,
-    `${d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`,
-    `Ministério: ${ministerio}`, '',
-    ...[...funcoes].map(([f, n]) => `• ${f}: ${n.join(', ')}`),
-    ...(e.recado ? ['', e.recado] : []),
-  ]
+  const linhas = [`*${e.nome.toUpperCase()}*`, `📅 *${d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })}* às *${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}*`, ministerio]
+  for (const p of postosDaEscala(modelo, e.escalas)) {
+    const gente = e.escalas.filter(s => s.funcao === p.nome).map(s => nomes.get(s.membro_id) ?? 'Alguém')
+    linhas.push('', `*${p.nome}*`)
+    if (e.chegada && p.nome === 'Organização da igreja') linhas.push(`⚠️ _${e.chegada}_`)
+    for (let i = 0; i < Math.max(gente.length, p.vagas ?? 0); i++) linhas.push(`${i + 1}- ${gente[i] ?? ''}`)
+  }
+  if (e.recado) linhas.push('', e.recado)
   return linhas.join('\n')
 }

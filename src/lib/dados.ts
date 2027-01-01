@@ -178,7 +178,7 @@ export async function carregarReservas(ministerioId: string): Promise<Reserva[]>
 
 export async function carregarEventos(ministerioId: string): Promise<Evento[]> {
   const desde = new Date(Date.now() - 180 * 864e5).toISOString()
-  const { data, error } = await cliente().from('eventos').select('id, nome, inicio, recado, escalas(id, membro_id, funcao)')
+  const { data, error } = await cliente().from('eventos').select('*, escalas(*)')
     .eq('ministerio_id', ministerioId).gte('inicio', desde).order('inicio').limit(1000)
   if (error) throw error
   return data as unknown as Evento[]

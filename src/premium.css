@@ -1044,3 +1044,13 @@ button.barra-toque { cursor: pointer; }
 .caixinhas label:has(:disabled) { opacity: .5; cursor: default; }
 .caixinhas input { width: 16px; height: 16px; margin: 0; }
 .pessoa-ministerios li > fieldset.caixinhas.caixinhas { flex: 1 0 100%; flex-direction: row; }
+/* Escala por posto e confirmação de presença */
+fieldset.posto { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+fieldset.posto legend small { margin-left: 6px; color: var(--ouro); }
+fieldset.posto label { flex: 1 0 100%; margin: 0; }
+.resposta { margin-left: 8px; font-style: normal; font-size: 12px; font-weight: 800; }
+.resposta.vai { color: #4ecb8d; }
+.resposta.nao { color: #ef8fa0; }
+.confirmar-presenca .acoes { margin-top: 10px; }
+.confirmar-presenca .btn.btn[aria-pressed="true"] { background: #4ecb8d; border-color: #4ecb8d; color: #06210f; }
+.confirmar-presenca .btn.btn-perigo[aria-pressed="true"] { background: #ff9db0; border-color: #ff9db0; color: #2a0610; }

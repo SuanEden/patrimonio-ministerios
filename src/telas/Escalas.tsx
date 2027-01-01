@@ -1,8 +1,9 @@
 import { NoTopo } from './NoTopo'
+import { cultosFixos, postosDe, type Fixo } from '../lib/agenda'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { Contexto } from '../lib/contexto'
 import { carregarEventos, cliente } from '../lib/dados'
-import { diaHora, mensagemEscala, meus, participacao, proximos, sobre, TIPOS_EVENTO, type Escalado, type Evento } from '../lib/escalas'
+import { diaHora, mensagemEscala, meus, participacao, postosDaEscala, proximos, sobre, TIPOS_EVENTO, type Escalado, type Evento } from '../lib/escalas'
 import { linkWhatsApp } from '../lib/orcamento'
 import { separarFuncoes } from '../lib/funcoes'
 import { iniciais } from '../lib/comQuem'
@@ -11,7 +12,7 @@ import { avisar, confirmarExclusao } from '../lib/interacao'
 import { CampoData } from './Data'
 import { Seletor } from './Seletor'
 
-type Tela = { t: 'lista' } | { t: 'ver'; id: string } | { t: 'editar'; id?: string } | { t: 'participacao' }
+type Tela = { t: 'lista' } | { t: 'ver'; id: string } | { t: 'editar'; id?: string; fixo?: Fixo } | { t: 'participacao' }
 
 export function Escalas({ ctx }: { ctx: Contexto }) {
   const [eventos, setEventos] = useState<Evento[] | null>(null)
@@ -34,14 +35,22 @@ export function Escalas({ ctx }: { ctx: Contexto }) {
 
   if (tela.t === 'editar') {
     const atual = eventos.find(e => e.id === tela.id)
-    return <Montar ctx={ctx} eventos={eventos} atual={atual} voltar={voltar} salvo={async id => { await carregar(); ir({ t: 'ver', id }) }} />
+    return <Montar key={tela.fixo?.inicio.toISOString() ?? tela.id} ctx={ctx} eventos={eventos} atual={atual} fixo={tela.fixo} voltar={voltar} salvo={async id => { await carregar(); ir({ t: 'ver', id }) }} />
   }
 
   if (tela.t === 'participacao') return <Participacao ctx={ctx} eventos={eventos} voltar={voltar} />
 
   const ev = tela.t === 'ver' ? eventos.find(e => e.id === tela.id) : undefined
   if (ev) {
-    const texto = mensagemEscala(ev, nomes, m.nome)
+    const modelo = postosDe(m.nome, ev.nome, ev.inicio)
+    const texto = mensagemEscala(ev, nomes, m.nome, modelo)
+    const minha = ev.escalas.filter(s => s.membro_id === eu)
+    const responder = async (vai: boolean) => {
+      setErro('')
+      const { error } = await cliente().rpc('responder_escala', { p_evento: ev.id, p_vai: vai })
+      if (error) return setErro('Não foi possível responder. Falta rodar no Supabase a atualização das escalas.')
+      avisar(vai ? 'Presença confirmada' : 'Aviso enviado ao líder'); await carregar()
+    }
     const excluir = async () => {
       if (!await confirmarExclusao(`Excluir "${ev.nome}" e a escala dele?`, 'Excluir')) return
       const { error } = await cliente().from('eventos').delete().eq('id', ev.id)
@@ -58,14 +67,26 @@ export function Escalas({ ctx }: { ctx: Contexto }) {
             <span className="evento-data" aria-hidden="true"><b>{new Date(ev.inicio).getDate()}</b><small>{new Date(ev.inicio).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small></span>
             <div><h2>{ev.nome}</h2><span>{diaHora(ev.inicio)} · {m.nome}</span></div>
           </header>
-          <ul>{[...new Set(ev.escalas.map(s => s.funcao))].map(f => <li key={f}>
-            <small>{f}</small>
-            <div>{ev.escalas.filter(s => s.funcao === f).map(s => { const n = nomes.get(s.membro_id) ?? 'Alguém'; return <span key={s.membro_id} className="pessoa-escalada"><i style={{ ['--cat' as string]: corDe(n) }} aria-hidden="true">{iniciais(n)}</i>{n}</span> })}</div>
-          </li>)}</ul>
+          <ul>{postosDaEscala(modelo, ev.escalas).map(p => {
+            const gente = ev.escalas.filter(s => s.funcao === p.nome)
+            return <li key={p.nome}>
+              <small>{p.nome}{p.vagas ? ` · ${gente.length}/${p.vagas}` : ''}</small>
+              <div>{gente.map(s => { const n = nomes.get(s.membro_id) ?? 'Alguém'; return <span key={s.membro_id} className="pessoa-escalada"><i style={{ ['--cat' as string]: corDe(n) }} aria-hidden="true">{iniciais(n)}</i>{n}{s.resposta && <em className={`resposta ${s.resposta}`}>{s.resposta === 'vai' ? '✓ vai' : '✕ não pode'}</em>}</span> })}
+                {gente.length === 0 && <span className="muted">ninguém</span>}</div>
+            </li>
+          })}</ul>
+          {ev.chegada && <p className="recado">Organização: {ev.chegada}</p>}
           {ev.escalas.length === 0 && <p className="muted">Ninguém escalado ainda.</p>}
           {ev.recado && <p className="recado">{ev.recado}</p>}
           <details><summary>Ver a mensagem do WhatsApp</summary><pre className="mensagem-zap">{texto.replace(/\*/g, '')}</pre></details>
         </section>
+        {minha.length > 0 && new Date(ev.inicio) > new Date() && <div className="card confirmar-presenca">
+          <strong>Você está escalado(a): {minha.map(s => s.funcao).join(', ')}</strong>
+          <div className="acoes">
+            <button className={minha.every(s => s.resposta === 'vai') ? 'btn' : 'btn btn-sec'} aria-pressed={minha.every(s => s.resposta === 'vai')} onClick={() => void responder(true)}>Vou</button>
+            <button className={minha.every(s => s.resposta === 'nao') ? 'btn btn-perigo' : 'btn btn-sec'} aria-pressed={minha.every(s => s.resposta === 'nao')} onClick={() => void responder(false)}>Não posso</button>
+          </div>
+        </div>}
         <div className="acoes escala-acoes">
           <a className="btn" href={linkWhatsApp(texto)} target="_blank" rel="noopener noreferrer">Enviar no WhatsApp</a>
           <button className="btn btn-sec" onClick={() => void navigator.clipboard.writeText(texto).then(() => avisar('Mensagem copiada'), () => setErro('Não foi possível copiar.'))}>Copiar mensagem</button>
@@ -91,6 +112,8 @@ export function Escalas({ ctx }: { ctx: Contexto }) {
     )
   }
   const pessoas = (e: Evento) => { const n = new Set(e.escalas.map(s => s.membro_id)).size; return n === 1 ? '1 membro' : `${n} membros` }
+  // Cultos fixos que ainda não têm escala neste ministério (mesmo dia e hora).
+  const semEscala = cultosFixos().filter(c => c.inicio > new Date() && !eventos.some(e => new Date(e.inicio).getTime() === c.inicio.getTime()))
   const passados = eventos.filter(e => !futuros.includes(e)).sort((a, b) => b.inicio.localeCompare(a.inicio)).slice(0, 10)
 
   return (
@@ -107,17 +130,28 @@ export function Escalas({ ctx }: { ctx: Contexto }) {
       <h2 className="secao-titulo">Todos os eventos</h2>
       {futuros.length === 0 && <div className="card"><p className="muted">Nenhum evento marcado.</p></div>}
       <ul className="lista">{futuros.map(e => linha(e, pessoas(e)))}</ul>
+      {semEscala.length > 0 && <>
+        <h2 className="secao-titulo">Cultos fixos{ctx.podeEscalar ? ' sem escala' : ''}</h2>
+        <ul className="lista">{semEscala.slice(0, 6).map(c => {
+          const corpo = <><span className="evento-data" aria-hidden="true"><b>{c.inicio.getDate()}</b><small>{c.inicio.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small></span>
+            <span className="linha-corpo"><strong>{c.nome}</strong><span className="muted">{diaHora(c.inicio.toISOString())}</span></span></>
+          return <li key={c.inicio.toISOString()}>{ctx.podeEscalar
+            ? <button className="evento" onClick={() => ir({ t: 'editar', fixo: c })}>{corpo}<span className="linha-fim">Montar escala</span></button>
+            : <div className="evento">{corpo}</div>}</li>
+        })}</ul>
+      </>}
       {passados.length > 0 && <details className="card passados"><summary>Já aconteceram</summary><ul className="lista">{passados.map(e => linha(e, pessoas(e)))}</ul></details>}
     </>
   )
 }
 
-function Montar({ ctx, eventos, atual, voltar, salvo }: { ctx: Contexto; eventos: Evento[]; atual?: Evento; voltar: React.ReactNode; salvo: (id: string) => Promise<void> }) {
-  const ini = atual ? new Date(atual.inicio) : null
-  const [nome, setNome] = useState(atual?.nome ?? '')
+function Montar({ ctx, eventos, atual, fixo, voltar, salvo }: { ctx: Contexto; eventos: Evento[]; atual?: Evento; fixo?: Fixo; voltar: React.ReactNode; salvo: (id: string) => Promise<void> }) {
+  const ini = atual ? new Date(atual.inicio) : fixo?.inicio ?? null
+  const [nome, setNome] = useState(atual?.nome ?? fixo?.nome ?? '')
   const [dia, setDia] = useState(ini ? ini.toLocaleDateString('en-CA') : '')
   const [hora, setHora] = useState(ini ? ini.toTimeString().slice(0, 5) : '18:00')
   const [recado, setRecado] = useState(atual?.recado ?? '')
+  const [chegada, setChegada] = useState(atual?.chegada ?? '')
   const [escolhidos, setEscolhidos] = useState<Escalado[]>(atual?.escalas ?? [])
   const [outra, setOutra] = useState({ membro: '', funcao: '' })
   const [erro, setErro] = useState('')
@@ -130,6 +164,9 @@ function Montar({ ctx, eventos, atual, voltar, salvo }: { ctx: Contexto; eventos
   const tem = (membro: string, funcao: string) => escolhidos.some(s => s.membro_id === membro && s.funcao === funcao)
   const alternar = (membro_id: string, funcao: string) => setEscolhidos(l => tem(membro_id, funcao) ? l.filter(s => !(s.membro_id === membro_id && s.funcao === funcao)) : [...l, { membro_id, funcao }])
 
+  const modelo = postosDe(ctx.vinculo.ministerio.nome, nome, inicio)
+  const postos = modelo.length ? postosDaEscala(modelo, escolhidos) : []
+
   async function salvar(ev: FormEvent) {
     ev.preventDefault()
     setErro('')
@@ -137,7 +174,7 @@ function Montar({ ctx, eventos, atual, voltar, salvo }: { ctx: Contexto; eventos
     if (!inicio) return setErro('Escolha o dia e a hora.')
     setOcupado(true)
     const c = cliente(), m = ctx.vinculo.ministerio.id
-    const dados = { nome: nome.trim(), inicio, recado: recado.trim() || null }
+    const dados = { nome: nome.trim(), inicio, recado: recado.trim() || null, ...(chegada.trim() || atual?.chegada ? { chegada: chegada.trim() || null } : {}) }
     let id = atual?.id
     const r = id ? await c.from('eventos').update(dados).eq('id', id) : await c.from('eventos').insert({ ...dados, ministerio_id: m }).select('id').single()
     if (r.error) { setOcupado(false); return setErro('Não foi possível salvar o evento.') }
@@ -168,7 +205,26 @@ function Montar({ ctx, eventos, atual, voltar, salvo }: { ctx: Contexto; eventos
             <label>Hora<input type="time" required value={hora} onChange={e => setHora(e.target.value)} /></label>
           </div>
         </div>
-        {funcoes.map(f => {
+        {postos.map(p => {
+          const gente = escolhidos.filter(s => s.funcao === p.nome)
+          const cheio = p.vagas !== null && gente.length >= p.vagas
+          return (
+            <fieldset key={p.nome} className="funcao posto">
+              <legend>{p.nome} <small>{p.vagas === null ? gente.length : `${gente.length}/${p.vagas}`}</small></legend>
+              {gente.map(s => <button type="button" key={s.membro_id} className="chip" aria-label={`Tirar ${ctx.membros.find(m => m.id === s.membro_id)?.nome ?? ''} de ${p.nome}`} onClick={() => alternar(s.membro_id, p.nome)}>{ctx.membros.find(m => m.id === s.membro_id)?.nome ?? 'Alguém'} ✕</button>)}
+              {!cheio && <Seletor aria-label={`Colocar em ${p.nome}`} value="" onChange={e => { if (e.target.value) alternar(e.target.value, p.nome) }}>
+                <option value="">+ colocar</option>
+                {ativos.filter(m => !tem(m.id, p.nome)).map(m => {
+                  const aqui = escolhidos.filter(s => s.membro_id === m.id).map(s => s.funcao).join(', ')
+                  const outro = inicio ? sobre(eventos, m.id, inicio, atual?.id) : ''
+                  return <option key={m.id} value={m.id}>{m.nome}{aqui ? ` · já está em ${aqui}` : outro.startsWith('já') ? ` · ${outro}` : ''}</option>
+                })}
+              </Seletor>}
+              {p.nome === 'Organização da igreja' && <label>Chegada de quem organiza<input maxLength={120} placeholder="Chegar dia 00/00 às 00h00" value={chegada} onChange={e => setChegada(e.target.value)} /></label>}
+            </fieldset>
+          )
+        })}
+        {postos.length === 0 && funcoes.map(f => {
           const gente = ativos.filter(m => funcoesDe(m.funcao).includes(f) || tem(m.id, f))
           return (
             <fieldset key={f} className="funcao">
