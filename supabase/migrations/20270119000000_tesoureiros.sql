@@ -1,4 +1,4 @@
--- Tesoureiro ministerial (um caixa) e tesoureiro geral (todos). Mexem no caixa eles e os superiores. Só avança.
+-- Cargos acumulados. Tesoureiro ministerial (um caixa) e tesoureiro geral (todos). Mexem no caixa eles e os superiores. Só avança.
 create table if not exists tesoureiros_ministeriais (membro_id uuid primary key references membros(id) on delete cascade);
 create table if not exists tesoureiros_gerais (user_id uuid primary key references auth.users(id) on delete cascade);
 alter table tesoureiros_ministeriais enable row level security;
@@ -13,14 +13,25 @@ language sql stable security definer set search_path = public as $$
                where x.ministerio_id = m and x.user_id = auth.uid() and x.ativo)
 $$;
 
--- Quem nomeia: o ministerial, o líder e quem está acima; o geral, o pastor ou o coordenador geral.
+-- O líder também pode marcar que é coordenador.
+alter table membros add column if not exists coordena boolean not null default false;
+
+-- Quem mexe nos cargos internos de uma pessoa: o líder e acima. Num líder, só ele mesmo ou a liderança geral.
+create or replace function pode_cargo_interno(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select pode_gerir_papel(m.ministerio_id, 'editor')
+    and (m.papel <> 'admin' or m.user_id = auth.uid() or pode_gerir_papel(m.ministerio_id, 'admin'))
+    from membros m where m.id = p), false)
+$$;
+
+-- Quem nomeia o tesoureiro ministerial: o líder e acima, ou o tesoureiro geral; o geral, o pastor ou o coordenador geral.
 create or replace function definir_tesoureiro(p_membro uuid, p_sim boolean) returns void
 language plpgsql security definer set search_path = public as $$
-declare m membros;
 begin
-  select * into m from membros where id = p_membro;
-  if m.id is null or not pode_gerir_papel(m.ministerio_id, 'editor') then raise exception 'Só quem está acima nomeia o tesoureiro.'; end if;
-  if p_sim and m.papel <> 'leitor' then raise exception 'Só um cargo por pessoa: mude o cargo para tesoureiro primeiro.'; end if;
+  if not (pode_cargo_interno(p_membro)
+      or (exists (select 1 from tesoureiros_gerais where user_id = auth.uid()) and exists (select 1 from membros where id = p_membro))) then
+    raise exception 'Só quem está acima nomeia o tesoureiro.';
+  end if;
   if p_sim then insert into tesoureiros_ministeriais values (p_membro) on conflict do nothing;
   else delete from tesoureiros_ministeriais where membro_id = p_membro; end if;
 end $$;
@@ -46,15 +57,20 @@ end $$;
 drop trigger if exists membros_tesoureiro on membros;
 create trigger membros_tesoureiro before update or delete on membros for each row execute function proteger_tesoureiro();
 
--- Quem sobe de cargo deixa de ser tesoureiro.
-create or replace function tirar_tesoureiro() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  if new.papel <> 'leitor' then delete from tesoureiros_ministeriais where membro_id = new.id; end if;
-  return null;
-end $$;
 drop trigger if exists membros_tesoureiro_sai on membros;
-create trigger membros_tesoureiro_sai after update of papel on membros for each row execute function tirar_tesoureiro();
+drop function if exists tirar_tesoureiro();
+
+create or replace function proteger_coordena() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if current_user = 'authenticated' and new.coordena is distinct from (case when tg_op = 'INSERT' then false else old.coordena end)
+     and not (case when tg_op = 'INSERT' then pode_gerir_papel(new.ministerio_id, 'admin') else pode_cargo_interno(old.id) end) then
+    raise exception 'Você só muda cargos abaixo do seu.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists membros_coordena on membros;
+create trigger membros_coordena before insert or update on membros for each row execute function proteger_coordena();
 
 create or replace function definir_tesoureiro_geral(p_membro uuid, p_sim boolean) returns void
 language plpgsql security definer set search_path = public as $$
@@ -180,6 +196,6 @@ begin
   return conta;
 end $$;
 
-revoke all on function e_tesoureiro(uuid), pode_caixa(uuid), definir_tesoureiro(uuid, boolean), definir_tesoureiro_geral(uuid, boolean), tesoureiros() from public;
-grant execute on function e_tesoureiro(uuid), pode_caixa(uuid), definir_tesoureiro(uuid, boolean), definir_tesoureiro_geral(uuid, boolean), tesoureiros() to authenticated;
+revoke all on function pode_cargo_interno(uuid), e_tesoureiro(uuid), pode_caixa(uuid), definir_tesoureiro(uuid, boolean), definir_tesoureiro_geral(uuid, boolean), tesoureiros() from public;
+grant execute on function pode_cargo_interno(uuid), e_tesoureiro(uuid), pode_caixa(uuid), definir_tesoureiro(uuid, boolean), definir_tesoureiro_geral(uuid, boolean), tesoureiros() to authenticated;
 notify pgrst, 'reload schema';

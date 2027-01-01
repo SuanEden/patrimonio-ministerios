@@ -46,9 +46,20 @@ describe('tesoureiros', () => {
     await expect(q('outro', `update membros set papel = 'editor' where id = $1`, [id])).rejects.toThrow('abaixo')
     await expect(q('outro', 'delete from membros where id = $1', [id])).rejects.toThrow('abaixo')
     await expect(q('outro', 'select conta_para_resetar($1)', [id])).rejects.toThrow('tesoureiro')
+    // Cargos se acumulam: vira coordenador e continua tesoureiro.
     await q('lider', `update membros set papel = 'editor' where id = $1`, [id])
-    expect(await q('lider', 'select * from tesoureiros() where not geral')).toEqual([])
+    expect(await q('lider', 'select * from tesoureiros() where not geral')).toHaveLength(1)
     await q('lider', `update membros set papel = 'leitor' where id = $1`, [id])
+    await q('lider', 'select definir_tesoureiro($1, false)', [id])
+  })
+
+  it('o líder acumula cargos em si mesmo; coordenador não mexe nos cargos do líder', async () => {
+    const id = await membro(ids.lider)
+    await q('lider', 'update membros set coordena = true where id = $1', [id])
+    await q('lider', 'select definir_tesoureiro($1, true)', [id])
+    await expect(q('outro', 'update membros set coordena = false where id = $1', [id])).rejects.toThrow('abaixo')
+    await expect(q('outro', 'select definir_tesoureiro($1, false)', [id])).rejects.toThrow('acima')
+    await q('lider', 'select definir_tesoureiro($1, false)', [id])
   })
 
   it('tesoureiro geral mexe em todos; só a liderança geral nomeia e o líder não troca a senha dele', async () => {
@@ -58,6 +69,8 @@ describe('tesoureiros', () => {
     await lancar('liderado', 'entrada', 500, null, louvor)
     expect(await q('liderado', 'select * from caixa_saldos()')).toHaveLength(2)
     await expect(q('lider', 'select conta_para_resetar($1)', [id])).rejects.toThrow('tesoureiro geral')
+    // O tesoureiro geral nomeia tesoureiros de qualquer ministério.
+    await q('liderado', 'select definir_tesoureiro($1, true)', [await membro(ids.lider)])
     await expect(q('liderado', 'select * from tesoureiros_gerais')).rejects.toThrow()
   })
 })

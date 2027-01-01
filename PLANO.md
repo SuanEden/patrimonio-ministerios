@@ -129,3 +129,13 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 
 ## Já pronto no branch, sem publicar (5.43.0)
 Topo que muda conforme a aba e uma versão parcial do tesoureiro. Os SQL dos tesoureiros **não devem ser rodados**: serão refeitos conforme a seção 1.
+
+## Andamento da implementação (nada publicado)
+- [x] Cargos acumulados no banco e na ficha da pessoa (caixinhas); tesoureiros; líder ocupa cargo vago
+- [ ] Cargos: escolher vários já no cadastro; organograma pela ordem de poder; tela "Cargos e funções"; ministérios Financeiro e Coordenação
+- [ ] Eventos fixos, postos por ministério, confirmar presença
+- [ ] Convidado, lista de evento, mensagens e grupos
+- [ ] Itens de cada ministério (listas, estoques, ocorrências, visitas)
+- [ ] Início, busca única, avisos, primeiro acesso
+- [ ] Histórico, cópia de segurança, troca de pastor
+- [ ] Nome e link novos, SQL e publicação

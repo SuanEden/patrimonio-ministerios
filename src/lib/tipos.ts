@@ -76,6 +76,8 @@ export interface Membro {
   area?: string | null
   permissoes?: string[]
   papel: Papel
+  /** O líder que também é coordenador. */
+  coordena?: boolean
   ativo: boolean
 }
 

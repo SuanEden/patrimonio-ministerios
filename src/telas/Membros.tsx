@@ -1,11 +1,10 @@
 import { NoTopo } from './NoTopo'
 import { FichaLateral } from './FichaLateral'
 import { TodosMembros } from './TodosMembros'
-import { cargosQuePossoDar, type Cargo } from '../lib/cargos'
+import { cargosDoMembro, cargosQuePossoDar, eCoordenador, type Cargo } from '../lib/cargos'
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { cliente } from '../lib/dados'
-import { PAPEL } from '../lib/formato'
 import type { Membro, Papel, Vinculo } from '../lib/tipos'
 import { Seletor } from './Seletor'
 import { Pedidos } from './Acessos'
@@ -104,15 +103,21 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
   const possoEm = cargosQuePossoDar(lidero.find(v => v.ministerio.id === destino)?.papel ?? ctx.vinculo.papel, meuGeral)
   const escolhido = ctx.membros.find(m => m.id === aberto)
   const eTesoureiro = (m: Membro) => ctx.tesoureiros.some(t => t.membro_id === m.id)
-  const cargoDe = (m: Membro) => gerais.get(m.email?.toLowerCase() ?? '') ?? (m.papel === 'leitor' && eTesoureiro(m) ? 'Tesoureiro' : PAPEL[m.papel])
+  const geralDe = (m: Membro) => ctx.tesoureiros.some(t => t.geral && !!m.user_id && t.user_id === m.user_id) ? 'Tesoureiro geral' : ''
+  // Todos os cargos que a pessoa tem; o cargo geral vem primeiro.
+  const listaDe = (m: Membro) => {
+    const geral = gerais.get(m.email?.toLowerCase() ?? '')
+    const doMinisterio = cargosDoMembro(m, eTesoureiro(m)).filter(c => !(geral && c === 'Liderado'))
+    return [geral, geralDe(m), ...doMinisterio].filter(Boolean) as string[]
+  }
+  const cargoDe = (m: Membro) => listaDe(m).join(' · ')
   // Sem coordenador ou sem tesoureiro no ministério, o líder ocupa o cargo.
-  const temCoordenador = ctx.membros.some(m => m.ativo && m.papel === 'editor')
+  const temCoordenador = ctx.membros.some(m => m.ativo && eCoordenador(m))
   const temTesoureiro = ctx.membros.some(m => m.ativo && eTesoureiro(m))
   const acumula = (m: Membro) => m.papel !== 'admin' || !m.ativo ? [] : [...(temCoordenador ? [] : ['Coordenador']), ...(temTesoureiro ? [] : ['Tesoureiro'])]
   const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
   const achados = ctx.membros.filter(m => simples(`${m.nome} ${m.funcao ?? ''} ${cargoDe(m)}`).includes(simples(busca)))
-  const geralDe = (m: Membro) => ctx.tesoureiros.some(t => t.geral && !!m.user_id && t.user_id === m.user_id) ? 'Tesoureiro geral' : ''
-  const cargosDe = (m: Membro) => [cargoDe(m), geralDe(m), ...acumula(m).map(c => `também ${c}`)].filter(Boolean).join(' · ')
+  const cargosDe = (m: Membro) => [cargoDe(m), ...acumula(m).map(c => `também ${c}`)].join(' · ')
   const abrirFicha = (id: string) => { setErro(''); setAberto(id) }
   const fecharFicha = () => setAberto('')
 
@@ -232,8 +237,7 @@ export function Membros({ ctx, abrir, geral }: { ctx: Contexto; abrir: (v: Vista
               <span className="linha-corpo">
                 <strong>{m.nome}{m.id === ctx.vinculo.membroId ? ' (você)' : ''}</strong>
                 <span className="etiquetas">
-                  <span className={gerais.has(m.email?.toLowerCase() ?? '') || m.papel !== 'leitor' || eTesoureiro(m) ? 'et et-cargo' : 'et'}>{cargoDe(m)}</span>
-                  {geralDe(m) && <span className="et et-cargo">{geralDe(m)}</span>}
+                  {listaDe(m).map(c => <span key={c} className={c === 'Liderado' ? 'et' : 'et et-cargo'}>{c}</span>)}
                   {acumula(m).map(c => <span key={c} className="et">Também {c.toLowerCase()}</span>)}
                   {separarFuncoes(m.funcao).map(f => <span key={f} className="et et-funcao">{f}</span>)}
                   {!m.ativo && <span className="selo selo-neutro">Inativo</span>}

@@ -9,3 +9,11 @@ export function cargosQuePossoDar(meu: Papel, geral?: 'pastor' | 'coordenador'):
   if (meu === 'admin') return ['editor', 'leitor']
   return meu === 'editor' ? ['leitor'] : []
 }
+
+export const eCoordenador = (m: { papel: Papel; coordena?: boolean }) => m.papel === 'editor' || (m.papel === 'admin' && !!m.coordena)
+
+/** Todos os cargos da pessoa no ministério; quem não tem nenhum é liderado. */
+export function cargosDoMembro(m: { papel: Papel; coordena?: boolean }, tesoureiro: boolean): string[] {
+  const cargos = [...(m.papel === 'admin' ? ['Líder do ministério'] : []), ...(eCoordenador(m) ? ['Coordenador'] : []), ...(tesoureiro ? ['Tesoureiro'] : [])]
+  return cargos.length ? cargos : ['Liderado']
+}

@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { cargosQuePossoDar, type Cargo } from '../lib/cargos'
+import { cargosDoMembro, cargosQuePossoDar, eCoordenador, type Cargo } from '../lib/cargos'
 import { corDe } from '../lib/cores'
 import type { Contexto } from '../lib/contexto'
 import { cliente } from '../lib/dados'
-import { PAPEL } from '../lib/formato'
 import { avisar, confirmarExclusao } from '../lib/interacao'
 import type { Membro, Papel, Vinculo } from '../lib/tipos'
 import { Seletor } from './Seletor'
 
-interface Linha { id: string; ministerio_id: string; user_id: string | null; email: string | null; papel: Papel; ativo: boolean }
+interface Linha { id: string; ministerio_id: string; user_id: string | null; email: string | null; papel: Papel; coordena?: boolean; ativo: boolean }
 
 /** Todos os ministérios de uma pessoa (a mesma conta ou o mesmo e-mail), com o cargo em cada um. O banco confere quem pode. */
 export function MinisteriosDaPessoa({ ctx, m, ministerios, fechar }: { ctx: Contexto; m: Membro; ministerios: Vinculo[]; fechar: () => void }) {
@@ -20,7 +19,7 @@ export function MinisteriosDaPessoa({ ctx, m, ministerios, fechar }: { ctx: Cont
   const conta = m.user_id
 
   const carregar = useCallback(async () => {
-    const r = await cliente().from('membros').select('id, ministerio_id, user_id, email, papel, ativo').in('ministerio_id', ids.split(','))
+    const r = await cliente().from('membros').select('*').in('ministerio_id', ids.split(','))
     if (r.error) return setErro('Não foi possível carregar os ministérios dessa pessoa.')
     setLinhas((r.data as Linha[]).filter(l => l.id === m.id || (!!conta && l.user_id === conta) || (!!mail && l.email?.toLowerCase() === mail)))
   }, [ids, m.id, mail, conta])
@@ -43,24 +42,25 @@ export function MinisteriosDaPessoa({ ctx, m, ministerios, fechar }: { ctx: Cont
     const { error } = await cliente().rpc(funcao, { p_membro: membro, p_sim: sim })
     if (error) return setErro(/^(Só|Essa)/.test(error.message) ? error.message : 'Não foi possível salvar. Falta rodar no Supabase a atualização dos tesoureiros.')
     await ctx.carregarTesoureiros()
-    if (funcao === 'definir_tesoureiro_geral') avisar('Salvo')
+    avisar(funcao === 'definir_tesoureiro' ? 'Cargo salvo' : 'Salvo')
   }
 
   const falhou = (msg: string) => setErro(msg.includes('ao menos um administrador') ? 'O ministério precisa ter ao menos um líder ativo.'
     : msg.includes('abaixo do seu') ? msg : 'Não foi possível salvar. Tente de novo.')
   async function depois(texto: string) { avisar(texto); await carregar(); await ctx.recarregar() }
 
-  async function mudarCargo(l: Linha, escolha: Papel | 'tesoureiro', eraTesoureiro: boolean) {
+  async function mudarCargo(l: Linha, campos: { papel: Papel; coordena?: boolean }) {
     setErro('')
-    const virar = escolha === 'tesoureiro'
-    const papel = virar ? 'leitor' : escolha
-    if (papel !== l.papel) {
-      const { error } = await cliente().from('membros').update({ papel }).eq('id', l.id)
-      if (error) return falhou(error.message)
-    }
-    if (virar || eraTesoureiro) await tesoureiro('definir_tesoureiro', l.id, virar)
+    const { error } = await cliente().from('membros').update(campos).eq('id', l.id)
+    if (error) return falhou(error.message)
     await depois('Cargo salvo')
   }
+  const marcarLider = (l: Linha, sim: boolean) => mudarCargo(l, sim
+    ? { papel: 'admin', ...(l.papel === 'editor' ? { coordena: true } : {}) }
+    : { papel: eCoordenador(l) ? 'editor' : 'leitor', ...(l.coordena ? { coordena: false } : {}) })
+  const marcarCoordenador = (l: Linha, sim: boolean) => l.papel === 'admin'
+    ? mudarCargo(l, { papel: 'admin', coordena: sim })
+    : mudarCargo(l, { papel: sim ? 'editor' : 'leitor' })
 
   async function colocar(para: string) {
     setErro('')
@@ -92,17 +92,23 @@ export function MinisteriosDaPessoa({ ctx, m, ministerios, fechar }: { ctx: Cont
       <ul>{dele.map(({ v, l }) => {
         const posso = dou(v)
         // Tesoureiro fica no mesmo nível do coordenador: só o líder e acima mudam.
-        const tes = l.papel === 'leitor' && ctx.tesoureiros.some(t => t.membro_id === l.id)
+        const tes = ctx.tesoureiros.some(t => t.membro_id === l.id)
         const mudo = posso.includes(l.papel as Cargo) && (!tes || posso.includes('editor'))
+        // Cargos internos: o líder e acima; num líder, só ele mesmo ou a liderança geral.
+        const internos = posso.includes('editor') && (l.papel !== 'admin' || souEu || posso.includes('admin'))
+        const caixas = [
+          { nome: 'Líder', marcado: l.papel === 'admin', pode: posso.includes('admin') && mudo, mudar: (x: boolean) => void marcarLider(l, x) },
+          { nome: 'Coordenador', marcado: eCoordenador(l), pode: internos, mudar: (x: boolean) => void marcarCoordenador(l, x) },
+          { nome: 'Tesoureiro', marcado: tes, pode: internos || ctx.tesoureiros.some(t => t.geral && t.eu), mudar: (x: boolean) => void tesoureiro('definir_tesoureiro', l.id, x) },
+        ]
         return <li key={l.id}>
           <i aria-hidden="true" style={{ background: v.ministerio.cor || corDe(v.ministerio.nome) }} />
-          <span><strong>{v.ministerio.nome}</strong>{!l.ativo && <small>Inativo</small>}{!mudo && <small>{tes ? 'Tesoureiro ministerial' : PAPEL[l.papel]}</small>}</span>
-          {mudo && <Seletor aria-label={`Cargo em ${v.ministerio.nome}`} value={tes ? 'tesoureiro' : l.papel} onChange={e => void mudarCargo(l, e.target.value as Papel | 'tesoureiro', tes)}>
-            {Object.entries(PAPEL).filter(([k]) => posso.includes(k as Cargo)).map(([k, r]) => <option key={k} value={k}>{r}</option>)}
-            {posso.includes('editor') && <option value="tesoureiro">Tesoureiro ministerial</option>}
-          </Seletor>}
+          <span><strong>{v.ministerio.nome}</strong><small>{!l.ativo ? 'Inativo' : cargosDoMembro(l, tes).join(' · ')}</small></span>
           {mudo && podeTirar && <button type="button" className="tirar" aria-label={`Tirar de ${v.ministerio.nome}`} title="Tirar deste ministério" onClick={() => void tirar(l, v.ministerio.nome)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13M10 11v5M14 11v5" /></svg></button>}
+          <fieldset className="caixinhas"><legend className="so-leitor">Cargos em {v.ministerio.nome}</legend>
+            {caixas.map(c => <label key={c.nome}><input type="checkbox" checked={c.marcado} disabled={!c.pode} onChange={e => c.mudar(e.target.checked)} />{c.nome}</label>)}
+          </fieldset>
         </li>
       })}</ul>
       {(meuGeral || geralDele) && <label className="chave tesoureiro-geral"><span><strong>Tesoureiro geral</strong><small>{conta ? 'mexe no caixa de todos os ministérios' : 'a pessoa precisa entrar no sistema uma vez antes'}</small></span>

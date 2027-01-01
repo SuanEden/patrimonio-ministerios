@@ -1037,3 +1037,10 @@ button.barra-toque { cursor: pointer; }
 .topo-busca .busca-membros { margin: 0; }
 @media (min-width: 761px) { .so-celular { display: none !important; } }
 .pessoa-ministerios .tesoureiro-geral { margin: 0; padding: 12px; border: 1px solid var(--ouro); border-radius: 16px; }
+.pessoa-ministerios li { flex-wrap: wrap; }
+.caixinhas { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 8px 0 0; border: 0; border-top: 1px solid var(--border); }
+.caixinhas label { display: flex; flex-direction: row; align-items: center; gap: 7px; margin: 0; padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.caixinhas label:has(:checked) { border-color: var(--ouro); }
+.caixinhas label:has(:disabled) { opacity: .5; cursor: default; }
+.caixinhas input { width: 16px; height: 16px; margin: 0; }
+.pessoa-ministerios li > fieldset.caixinhas.caixinhas { flex: 1 0 100%; flex-direction: row; }
