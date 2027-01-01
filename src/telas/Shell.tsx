@@ -22,6 +22,7 @@ import { Seletor } from './Seletor'
 import { Senha } from './Senha'
 import { AbasEstoque, ROTAS_ESTOQUE, type AbaEstoque } from './AbasEstoque'
 import { Aparencia, AvisosCelular, ValorPatrimonio } from './Ajustes'
+import { Seguranca } from './Seguranca'
 import { supabase } from '../lib/supabase'
 import { LIMITE_PATRIMONIO } from '../lib/equipamentos'
 import { categoriaDoKit, podeEquipamento } from '../lib/permissoes'
@@ -367,6 +368,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
               <h2 className="secao-titulo menu-grupo">Valor do patrimônio</h2>
               <ValorPatrimonio key={limite} limite={limite} aoSalvar={carregarLimite} />
             </>}
+            {!offline && (pastor || atual.papel !== 'leitor') && <Seguranca geral={!!pastor} abrirMinisterios={() => ir('ministerios')} />}
             <h2 className="secao-titulo menu-grupo">Minha conta</h2>
             <button className="btn btn-sec" aria-expanded={verSenha} onClick={() => setVerSenha(v => !v)}>Trocar senha</button>
             {verSenha && <Senha />}
