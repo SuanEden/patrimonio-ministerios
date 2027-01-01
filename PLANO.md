@@ -32,11 +32,13 @@
 - [ ] Música: músicos podem colocar um convidado
   - Convidado entra só na escala do dia (nome, instrumento e número de telefone), sem cadastro nem acesso ao sistema
   - Um líder precisa aprovar; até lá aparece como "aguardando"
+- [x] Música: sem mais regras
 - [ ] Levantar as funções e regras de cada um dos outros ministérios
 
 ## 3. Telas — A PLANEJAR
 - [ ] "Cargos e funções" em Membros (há um exemplo enviado)
 - [ ] Organograma igual à ordem de poder
+- [ ] Botão "Ligar" (membros e convidados) pelo WhatsApp: o link abre a conversa e a pessoa toca no telefone
 - [ ] Novidades só com as mais recentes
 - [ ] Início novo e busca única (item, pessoa, evento)
 - [ ] Caixa e Orçamentos no visual novo
