@@ -7,7 +7,7 @@ import { niveis, type LiderGeral, type Pessoa } from '../lib/organograma'
 import type { Membro } from '../lib/tipos'
 
 /** Organograma que se arrasta e aproxima. Toque numa pessoa para ver quem trabalha com ela. */
-export function Organograma({ membros, extra }: { membros: Membro[]; extra?: (membroId: string) => ReactNode }) {
+export function Organograma({ membros, tesoureiros, extra }: { membros: Membro[]; tesoureiros?: { membro_id: string | null; user_id: string | null; geral: boolean }[]; extra?: (membroId: string) => ReactNode }) {
   const [gerais, setGerais] = useState<LiderGeral[]>([])
   const [zoom, setZoom] = useState(1)
   const [escolhida, setEscolhida] = useState<string | null>(null)
@@ -28,7 +28,7 @@ export function Organograma({ membros, extra }: { membros: Membro[]; extra?: (me
     return () => { vivo = false }
   }, [])
 
-  const lista = niveis(membros, gerais)
+  const lista = niveis(membros, gerais, tesoureiros)
   // Abre no meio do desenho.
   useEffect(() => { const q = quadro.current; if (q) q.scrollLeft = (q.scrollWidth - q.clientWidth) / 2 }, [lista.length, zoom])
 

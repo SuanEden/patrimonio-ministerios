@@ -1,4 +1,4 @@
-export const MINISTERIOS_PADRAO = ['Louvor', 'Infantil', 'Jovens e Adolescentes', 'Mídia', 'Obreiros', 'Limpeza']
+export const MINISTERIOS_PADRAO = ['Louvor', 'Infantil', 'Jovens e Adolescentes', 'Mídia', 'Obreiros', 'Zeladoria', 'Cozinha', 'Família', 'Financeiro', 'Coordenação']
 
 const limpo = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 

@@ -1097,3 +1097,9 @@ fieldset.posto label { flex: 1 0 100%; margin: 0; }
 .mudancas ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; max-height: 360px; overflow: auto; }
 .mudancas li small { display: block; color: var(--muted); }
 .mudancas ol { padding-left: 20px; display: grid; gap: 6px; }
+/* Cargos e funções */
+.cargos-funcoes { display: grid; gap: 12px; }
+.cargos-funcoes .card { display: grid; gap: 8px; }
+.cargos-funcoes h2 { margin: 0; font-size: 16px; }
+.cargos-funcoes h2 small { color: var(--ouro); }
+.cargos-funcoes p { margin: 0; }

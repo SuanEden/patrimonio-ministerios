@@ -17,3 +17,12 @@ export function cargosDoMembro(m: { papel: Papel; coordena?: boolean }, tesourei
   const cargos = [...(m.papel === 'admin' ? ['Líder do ministério'] : []), ...(eCoordenador(m) ? ['Coordenador'] : []), ...(tesoureiro ? ['Tesoureiro'] : [])]
   return cargos.length ? cargos : ['Liderado']
 }
+
+export type Escolha = Cargo | 'tesoureiro'
+
+/** Líder, coordenador e tesoureiro se somam; liderado e os cargos gerais ficam sozinhos. */
+export function marcarCargo(atuais: Escolha[], k: Escolha): Escolha[] {
+  if (k === 'leitor' || k === 'pastor' || k === 'coordenador') return [k]
+  if (atuais.includes(k)) { const resto = atuais.filter(x => x !== k); return resto.length ? resto : ['leitor'] }
+  return [...atuais.filter(x => x === 'admin' || x === 'editor' || x === 'tesoureiro'), k]
+}

@@ -1,7 +1,8 @@
 import { NoTopo } from './NoTopo'
 import { FichaLateral } from './FichaLateral'
 import { TodosMembros } from './TodosMembros'
-import { cargosDoMembro, cargosQuePossoDar, eCoordenador, type Cargo } from '../lib/cargos'
+import { cargosDoMembro, cargosQuePossoDar, eCoordenador, marcarCargo, type Escolha } from '../lib/cargos'
+import { CargosFuncoes } from './CargosFuncoes'
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import { cliente } from '../lib/dados'
@@ -20,7 +21,6 @@ import { avisar, confirmar, confirmarExclusao } from '../lib/interacao'
 // Cargos da liderança geral.
 const GERAL: Record<string, string> = { pastor: 'Pastor', coordenador: 'Coordenador geral' }
 
-type Escolha = Cargo | 'tesoureiro'
 const SOBRE_CARGO: Record<string, string> = {
   pastor: 'Todos os ministérios.', coordenador: 'Coordena todos os ministérios.',
   admin: 'Tudo no ministério, inclusive membros.', editor: 'Ajuda o líder; cria só liderados.', tesoureiro: 'Cuida só do caixa.', leitor: 'Consulta e escaneia.',
@@ -64,12 +64,12 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
   const [email, setEmail] = useState('')
   const [funcao, setFuncao] = useState('')
   const [telefone, setTelefone] = useState('')
-  const [papel, setPapel] = useState<Escolha>('leitor')
+  const [escolhas, setEscolhas] = useState<Escolha[]>(['leitor'])
   const [erro, setErro] = useState('')
   const [senha, setSenha] = useState('')
   const [recado, setRecado] = useState('')
   const [ocupado, setOcupado] = useState(false)
-  const [ver, setVer] = useState<'lista' | 'organograma'>('lista')
+  const [ver, setVer] = useState<'lista' | 'organograma' | 'cargos'>('lista')
   const [aberto, setAberto] = useState(alvo ?? '')
   const [busca, setBusca] = useState('')
   const [adicionando, setAdicionando] = useState(false)
@@ -124,7 +124,9 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
   async function adicionar(ev: FormEvent) {
     ev.preventDefault()
     setErro(''); setRecado(''); setAcesso(null)
-    const geral = papel === 'pastor' || papel === 'coordenador' ? papel : null
+    const geral = escolhas[0] === 'pastor' || escolhas[0] === 'coordenador' ? escolhas[0] : null
+    const papel: Papel = escolhas.includes('admin') ? 'admin' : escolhas.includes('editor') ? 'editor' : 'leitor'
+    const coordena = escolhas.includes('admin') && escolhas.includes('editor')
     const mail = email.trim().toLowerCase()
     if (geral && !mail) return setErro(`Para ${GERAL[geral]}, informe o e-mail.`)
     setOcupado(true)
@@ -139,7 +141,7 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
       else novoAcesso = { email: mail, senha: inicial, telefone }
     } else conta = 'Membro cadastrado sem acesso: para ele entrar, é preciso um e-mail.'
     const { data: criado, error } = await cliente().from('membros').insert({
-      ministerio_id: destino, nome: nome.trim(), email: vazio(mail), funcao: vazio(funcao), telefone: vazio(telefone), papel: geral || papel === 'tesoureiro' ? 'leitor' : papel as Papel,
+      ministerio_id: destino, nome: nome.trim(), email: vazio(mail), funcao: vazio(funcao), telefone: vazio(telefone), papel, ...(coordena ? { coordena } : {}),
     }).select('id')
     // A conta já pode ter sido criada: a senha aparece mesmo que o cadastro na equipe falhe.
     // Cargo geral que falhou antes deixa o cadastro feito: com o mesmo e-mail, segue para dar o cargo.
@@ -150,10 +152,10 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
       const r = temConta ? await cliente().rpc('tornar_pastor', { p_email: mail, p_cargo: geral }) : null
       if (!r || r.error) semCargo = `O cargo de ${GERAL[geral]} não foi dado. ${motivoDoCargo(r?.error?.message)}`
     }
-    if (papel === 'tesoureiro') {
+    if (escolhas.includes('tesoureiro')) {
       const novo = (criado as { id: string }[] | null)?.[0]?.id
       const r = novo ? await cliente().rpc('definir_tesoureiro', { p_membro: novo, p_sim: true }) : null
-      if (!r || r.error) semCargo = 'Cadastrado como liderado: o cargo de tesoureiro não foi dado.'
+      if (!r || r.error) semCargo = 'Cadastrado, mas o cargo de tesoureiro não foi dado.'
       await ctx.carregarTesoureiros()
     }
     // Mesma pessoa nos outros ministérios marcados; a conta é uma só, ligada pelo e-mail.
@@ -167,7 +169,7 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
     setOcupado(false); setTambem([])
     const avisos = [falhas.length ? `Não entrou em: ${falhas.join(', ')}.` : '', semCargo].filter(Boolean)
     if (avisos.length) setErro(avisos.join(' '))
-    setRecado(conta); setAcesso(novoAcesso); setSenha(''); setNome(''); setEmail(''); setFuncao(''); setTelefone(''); setPapel('leitor')
+    setRecado(conta); setAcesso(novoAcesso); setSenha(''); setNome(''); setEmail(''); setFuncao(''); setTelefone(''); setEscolhas(['leitor'])
     await ctx.recarregar()
   }
 
@@ -207,10 +209,10 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
     <>
       <h1>Membros</h1>
       <div className="visoes">
-        <div className="segmentos" role="group" aria-label="Como ver">{([['lista', 'Lista'], ['organograma', 'Organograma']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={ver === k} onClick={() => setVer(k)}>{r}</button>)}</div>
+        <div className="segmentos" role="group" aria-label="Como ver">{([['lista', 'Lista'], ['organograma', 'Organograma'], ['cargos', 'Cargos e funções']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={ver === k} onClick={() => setVer(k)}>{r}</button>)}</div>
         {ver === 'lista' && geral && !ctx.offline && <div className="segmentos" role="group" aria-label="De qual ministério">{([[false, ctx.vinculo.ministerio.nome], [true, 'Todos os ministérios']] as const).map(([k, r]) => <button key={r} type="button" aria-pressed={todos === k} onClick={() => setTodos(k)}>{r}</button>)}</div>}
       </div>
-      {ver === 'lista' && todos && geral && !ctx.offline ? <TodosMembros {...geral} /> : ver === 'organograma' ? <Organograma membros={ctx.membros} extra={id => <VidaDoMembro ctx={ctx} membroId={id} abrir={abrir} />} /> : <div className={escolhido ? 'membros-lado aberta' : 'membros-lado'}><div className="membros-col">
+      {ver === 'lista' && todos && geral && !ctx.offline ? <TodosMembros {...geral} /> : ver === 'cargos' ? <CargosFuncoes membros={ctx.membros} tesoureiro={eTesoureiro} geralDe={m => gerais.get(m.email?.toLowerCase() ?? '') || geralDe(m)} abrir={id => { setVer('lista'); abrirFicha(id) }} /> : ver === 'organograma' ? <Organograma membros={ctx.membros} tesoureiros={ctx.tesoureiros} extra={id => <VidaDoMembro ctx={ctx} membroId={id} abrir={abrir} />} /> : <div className={escolhido ? 'membros-lado aberta' : 'membros-lado'}><div className="membros-col">
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
       <div className="membros-barra">
         <p className="muted"><strong>{ctx.membros.length} {ctx.membros.length === 1 ? 'pessoa' : 'pessoas'}</strong>{ctx.ehLider ? ' · toque em alguém para ver e mudar' : ' · só o líder e o coordenador cadastram membros'}</p>
@@ -266,15 +268,16 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
             </div>
           </fieldset>
           <fieldset className="passo"><legend><b aria-hidden="true">3</b>No ministério</legend>
+            <p className="muted">Pode marcar mais de um: líder, coordenador e tesoureiro se somam.</p>
             <div className="cargos" role="group" aria-label="Cargo">
               {GRUPOS_CARGO.map(([titulo, cargos]) => {
                 const visiveis = cargos.filter(k => possoEm.includes(k === 'tesoureiro' ? 'editor' : k))
                 return visiveis.length > 0 && <div key={titulo}>
                   <h3>{titulo}</h3>
-                  <div>{visiveis.map(k => <button type="button" key={k} aria-pressed={papel === k} onClick={() => setPapel(k)}>
+                  <div>{visiveis.map(k => <button type="button" key={k} aria-pressed={escolhas.includes(k)} onClick={() => setEscolhas(l => marcarCargo(l, k))}>
                     <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d={DESENHO_CARGO[k]} /></svg></i>
                     <span><strong>{NOME_CURTO[k]}</strong><small>{SOBRE_CARGO[k]}</small></span>
-                    <b aria-hidden="true">{papel === k ? '✓' : ''}</b></button>)}</div>
+                    <b aria-hidden="true">{escolhas.includes(k) ? '✓' : ''}</b></button>)}</div>
                 </div>
               })}
             </div>

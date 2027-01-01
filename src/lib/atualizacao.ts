@@ -3,12 +3,12 @@ import { comemorar } from './efeitos'
 
 /** Só as mais recentes: a mais nova primeiro. */
 const NOVIDADES = [
+  'Tela “Cargos e funções” e organograma pela ordem de poder',
   'Histórico de mudanças, cópia de segurança e guia de troca de pastor',
   'Início com avisos, próximos eventos e o que espera por você',
   'Uma busca só: item, pessoa ou evento',
   'Rotinas: conferência, compras, validade, visitas e ocorrências',
   'Lista de nomes no evento, convidado do Louvor e grupos do WhatsApp',
-  'Cultos fixos na agenda, postos com vagas e “Vou / Não posso”',
 ]
 
 /** Tela mostrada na primeira abertura depois de uma versão nova. */
