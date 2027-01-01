@@ -55,6 +55,8 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 ### Lista de evento (texto de exemplo recebido; sem nomes reais no repositório)
 - Campos: título, dia, saída, abertura, retorno, valor, vagas, observação; só o preenchido vai para a mensagem
 - Avisar nome possivelmente repetido; numerar sozinho; contar vagas
+- Vagas e valor desligados por padrão (a maioria dos eventos não tem)
+- Com limite: a mensagem mostra os números até o total, com os vagos em branco; sem limite: só os nomes
 - Colocar pessoa só pelo nome, sem número e sem cargo
 - Colocar várias pessoas de uma vez, colando uma lista
 - Área que mostra quem entrou e quem saiu da lista
