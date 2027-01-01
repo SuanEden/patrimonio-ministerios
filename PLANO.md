@@ -34,7 +34,14 @@
   - Um líder precisa aprovar; até lá aparece como "aguardando"
   - Desenho aprovado: músico envia, líder aprova ou recusa, aparece como "Convidado" com WhatsApp e Ligar
 - [x] Música: sem mais regras
-- [ ] Levantar as funções e regras de cada um dos outros ministérios
+- [ ] Juventude (Jovens e Adolescentes)
+- [ ] Infantil
+- [ ] Cozinha
+- [ ] Limpeza
+- [ ] Obreiros
+- [ ] Financeiro
+- [ ] Família
+- [ ] Mídia (já existe no sistema; confirmar)
 
 ## 3. Telas — A PLANEJAR
 - [ ] "Cargos e funções" em Membros (há um exemplo enviado)
