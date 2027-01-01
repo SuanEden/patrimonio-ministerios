@@ -2,9 +2,9 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import pkg from './package.json' with { type: 'json' }
 
-// GitHub Pages publica em /patrimonio-ministerios/
+// GitHub Pages publica em /<nome do repositório>/ ; o fluxo de publicação informa o nome.
 export default defineConfig({
-  base: process.env.VITE_BASE ?? '/patrimonio-ministerios/',
+  base: process.env.VITE_BASE ?? '/ministerios/',
   plugins: [react(), {
     // Permite ao app aberto perceber que saiu uma versão nova.
     name: 'versao-publicada',

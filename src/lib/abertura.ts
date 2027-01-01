@@ -15,7 +15,7 @@ export function tocarAbertura() {
     ['M3 4h18v12H3z M8 21h8 M12 16v5', '-160px', '180px', '#ff9aae'],
     ['M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10', '155px', '190px', '#9b8cff'],
   ].map(([d, x, y, cor], i) => `<svg class="ab-coisa" viewBox="0 0 24 24" style="--x:${x};--y:${y};color:${cor};animation-delay:${i * 0.11}s"><path d="${d}"/></svg>`).join('')
-  const letras = [...'Patrimônio'].map((l, i) => `<b style="animation-delay:${1.25 + i * 0.04}s">${l}</b>`).join('')
+  const letras = [...'Ministérios'].map((l, i) => `<b style="animation-delay:${1.25 + i * 0.04}s">${l}</b>`).join('')
   caixa.innerHTML = `<div class="ab-palco">${coisas}<span class="ab-clarao"></span>
 <img class="ab-logo" src="${import.meta.env.BASE_URL}favicon.svg" alt="" width="104" height="104">
 <span class="ab-mira"><i></i></span></div><strong>${letras}</strong><small>Tudo do ministério no lugar.</small>`

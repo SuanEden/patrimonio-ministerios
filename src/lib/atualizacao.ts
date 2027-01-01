@@ -3,6 +3,7 @@ import { comemorar } from './efeitos'
 
 /** Só as mais recentes: a mais nova primeiro. */
 const NOVIDADES = [
+  'Novo nome: Ministérios',
   'Tela “Cargos e funções” e organograma pela ordem de poder',
   'Histórico de mudanças, cópia de segurança e guia de troca de pastor',
   'Início com avisos, próximos eventos e o que espera por você',

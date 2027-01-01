@@ -9,4 +9,4 @@ export const CabecalhoFolha = ({ sub, titulo, canto }: { sub: string; titulo: st
   </header>
 )
 
-export const RodapeFolha = ({ nota }: { nota?: string }) => <p className="rodape">{nota && <>{nota} · </>}{NOME_IGREJA} · Sistema Patrimônio</p>
+export const RodapeFolha = ({ nota }: { nota?: string }) => <p className="rodape">{nota && <>{nota} · </>}{NOME_IGREJA} · Sistema Ministérios</p>

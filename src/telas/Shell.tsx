@@ -265,7 +265,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   return (
     <div className="shell">
       <nav className="lateral" aria-label="Navegação principal">
-        <strong className="marca"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />Patrimônio</strong>
+        <strong className="marca"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />Ministérios</strong>
         {vinculos.length > 1 ? (
           <Seletor aria-label="Ministério" value={atual.ministerio.id} onChange={e => trocar(e.target.value)}>
             {vinculos.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}

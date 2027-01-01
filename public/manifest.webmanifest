@@ -1,6 +1,6 @@
 {
-  "name": "Patrimônio dos Ministérios",
-  "short_name": "Patrimônio",
+  "name": "Ministérios",
+  "short_name": "Ministérios",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -10,6 +10,8 @@
  */
 
 export const LINK_LEGADO = 'https://suaneden.github.io/patrimonio-midia-igreja/'
+/** Endereço usado antes do nome "Ministérios": há etiquetas impressas com ele. */
+export const LINK_ANTERIOR = 'https://suaneden.github.io/patrimonio-ministerios/'
 
 export interface OpcoesLeitura {
   /** Endereço do app (origem + caminho base), ex.: https://suaneden.github.io/patrimonio-ministerios/ */
@@ -56,20 +58,20 @@ export function lerEtiqueta(bruto: unknown, opcoes: OpcoesLeitura): string | nul
   }
   if (!url) return normalizarCodigo(texto, opcoes.siglaPadrao)
 
-  const legados = opcoes.legados ?? [{ url: LINK_LEGADO, parametro: 'patrimonio' }]
-  for (const l of legados) {
-    if (mesmoCaminho(url, new URL(l.url))) {
-      const valores = url.searchParams.getAll(l.parametro)
-      return valores.length === 1 ? normalizarCodigo(valores[0]) : null
-    }
-  }
-
   if (mesmoCaminho(url, new URL(opcoes.appUrl))) {
     const valores = url.searchParams.getAll('e')
     const hash = url.hash.match(/^#\/e\/([^/?#]+)$/)
     if (valores.length === 1 && !hash) return normalizarCodigo(valores[0])
     if (valores.length === 0 && hash) return normalizarCodigo(decodeURIComponent(hash[1]))
     return null
+  }
+
+  const legados = opcoes.legados ?? [{ url: LINK_LEGADO, parametro: 'patrimonio' }, { url: LINK_ANTERIOR, parametro: 'e' }]
+  for (const l of legados) {
+    if (mesmoCaminho(url, new URL(l.url))) {
+      const valores = url.searchParams.getAll(l.parametro)
+      return valores.length === 1 ? normalizarCodigo(valores[0]) : null
+    }
   }
   return null
 }

@@ -1,5 +1,5 @@
 // Abre o app sem internet. Só guarda arquivos do próprio app; nunca dados do Supabase.
-const V = 'patrimonio-v2'
+const V = 'ministerios-v1'
 const RAIZ = new URL('./', self.registration.scope).href
 
 self.addEventListener('install', () => self.skipWaiting())
@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {}
   try { d = e.data.json() } catch { /* sem conteúdo */ }
-  e.waitUntil(self.registration.showNotification(d.titulo || 'Patrimônio', { body: d.corpo || '', icon: RAIZ + 'icone-192.png' }))
+  e.waitUntil(self.registration.showNotification(d.titulo || 'Ministérios', { body: d.corpo || '', icon: RAIZ + 'icone-192.png' }))
 })
 self.addEventListener('notificationclick', e => {
   e.notification.close()

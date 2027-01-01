@@ -127,9 +127,6 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 2. Telas: Início, cargos, escalas e lista de evento, ministérios
 3. Nome e link novos, testes, exemplos para aprovar, SQL e publicação
 
-## Já pronto no branch, sem publicar (5.43.0)
-Topo que muda conforme a aba e uma versão parcial do tesoureiro. Os SQL dos tesoureiros **não devem ser rodados**: serão refeitos conforme a seção 1.
-
 ## Andamento da implementação (nada publicado)
 - [x] Cargos acumulados no banco e na ficha da pessoa (caixinhas); tesoureiros; líder ocupa cargo vago
 - [x] Cargos: escolher vários já no cadastro; organograma pela ordem de poder; tela "Cargos e funções"; Financeiro e Coordenação (e os outros) nas sugestões de ministério
@@ -138,4 +135,5 @@ Topo que muda conforme a aba e uma versão parcial do tesoureiro. Os SQL dos tes
 - [x] Rotinas de cada ministério: conferência, compras (com lançamento no caixa), validade, visitas, ocorrências, recolhimento de dízimo (estoque com "acabando" já existe nos consumíveis)
 - [x] Início, busca única, avisos, primeiro acesso, novidades só com as mais recentes
 - [x] Histórico, cópia de segurança (sem as fotos e anexos), troca de pastor
-- [ ] Nome e link novos, SQL e publicação
+- [x] Nome "Ministérios" e link novo (com redirecionamento do antigo); SQL em supabase/ATUALIZACAO.sql
+- [ ] Publicação (passos em PUBLICAR.md)

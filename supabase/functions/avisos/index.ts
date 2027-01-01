@@ -34,7 +34,7 @@ Deno.serve(async req => {
   async function mandar(c: Config, i: Inscricao, titulo: string, corpo: string) {
     try {
       await webpush.sendNotification({ endpoint: i.endpoint, keys: { p256dh: i.p256dh, auth: i.auth } }, JSON.stringify({ titulo, corpo }), {
-        vapidDetails: { subject: 'https://suaneden.github.io/patrimonio-ministerios/', publicKey: c.publica, privateKey: c.privada }, TTL: 43200,
+        vapidDetails: { subject: 'https://suaneden.github.io/ministerios/', publicKey: c.publica, privateKey: c.privada }, TTL: 43200,
       })
       return true
     } catch (e) {
@@ -73,7 +73,7 @@ Deno.serve(async req => {
     if (acao === 'testar') {
       const aparelhos = (await db.from('push_inscricoes').select('*').eq('user_id', user.id)).data as Inscricao[] | null
       let enviados = 0
-      for (const i of aparelhos ?? []) if (await mandar(c, i, 'Patrimônio', 'Os avisos estão funcionando neste aparelho.')) enviados++
+      for (const i of aparelhos ?? []) if (await mandar(c, i, 'Ministérios', 'Os avisos estão funcionando neste aparelho.')) enviados++
       return responder(200, { enviados })
     }
     return responder(400, { erro: 'Pedido desconhecido.' })

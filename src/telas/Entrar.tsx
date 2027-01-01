@@ -57,7 +57,7 @@ export function Entrar() {
     <main className="centro">
       <form className="form card" onSubmit={enviar}>
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={48} height={48} />
-        <h1>Patrimônio</h1>
+        <h1>Ministérios</h1>
         <p className="muted">{porLink ? 'Enviaremos um link de acesso para o e-mail cadastrado. Depois de entrar, crie sua senha em Mais.' : 'Entre com o e-mail cadastrado pelo líder do seu ministério.'}</p>
         <label>
           E-mail
