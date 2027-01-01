@@ -52,7 +52,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [x] Família: agenda de encontros (casais, pais e filhos); agenda de visitas; inscrição em evento só com vagas ocupadas, sem cadastro
 - [ ] Mídia (já existe no sistema; confirmar)
 
-### Lista de evento (texto de exemplo recebido; sem nomes reais no repositório)
+### Lista de evento — modelo APROVADO (sem nomes reais no repositório)
 - Campos: título, dia, local, endereço, saída, abertura, retorno, valor, vagas, observação; só o preenchido vai para a mensagem
 - Avisar nome possivelmente repetido; numerar sozinho; contar vagas
 - Vagas e valor desligados por padrão (a maioria dos eventos não tem)
