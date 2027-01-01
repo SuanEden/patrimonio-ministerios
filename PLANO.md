@@ -50,7 +50,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [x] Financeiro: é o ministério do Tesoureiro Geral (ele é o líder; os membros são os tesoureiros; vê o caixa de todos)
 - [ ] Coordenação: ministério do Coordenador Geral; os membros são os coordenadores (confirmar regras)
 - [x] Família: agenda de encontros (casais, pais e filhos); agenda de visitas; inscrição em evento só com vagas ocupadas, sem cadastro
-- [ ] Mídia (já existe no sistema; confirmar)
+- [x] Mídia: escala por posto; conferência antes do culto com a internet (microfones são do Louvor, não da Mídia); sem pedidos de arte
 
 ### Lista de evento — modelo APROVADO (sem nomes reais no repositório)
 - Campos: título, dia, local, endereço, saída, abertura, retorno, valor, vagas, observação; só o preenchido vai para a mensagem
