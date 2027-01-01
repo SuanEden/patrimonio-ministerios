@@ -99,7 +99,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [ ] Busca única (item, pessoa, evento)
 - [ ] Caixa e Orçamentos no visual novo
 - [x] Novo nome: "Ministérios"
-- [x] Novo link: suaneden.github.io/ministerios/ (trocar junto com a implementação, avisando todos; conferir o endereço no Supabase)
+- Link novo cancelado: continua suaneden.github.io/patrimonio-ministerios/
 
 ## 4. Dia a dia — FECHADO
 - [x] Confirmar presença na escala ("Vou" / "Não posso"); o líder vê quem falta
@@ -135,5 +135,6 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - [x] Rotinas de cada ministério: conferência, compras (com lançamento no caixa), validade, visitas, ocorrências, recolhimento de dízimo (estoque com "acabando" já existe nos consumíveis)
 - [x] Início, busca única, avisos, primeiro acesso, novidades só com as mais recentes
 - [x] Histórico, cópia de segurança (sem as fotos e anexos), troca de pastor
-- [x] Nome "Ministérios" e link novo (com redirecionamento do antigo); SQL em supabase/ATUALIZACAO.sql
-- [ ] Publicação (passos em PUBLICAR.md)
+- [x] Nome "Ministérios"; o link continua o antigo (decisão do usuário); SQL em supabase/ATUALIZACAO.sql (já rodado)
+- [x] Publicação (5.50.0)
+- [ ] Atualizar a função "avisos" no Supabase (só textos)

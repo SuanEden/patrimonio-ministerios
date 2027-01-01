@@ -4,7 +4,7 @@ import pkg from './package.json' with { type: 'json' }
 
 // GitHub Pages publica em /<nome do repositório>/ ; o fluxo de publicação informa o nome.
 export default defineConfig({
-  base: process.env.VITE_BASE ?? '/ministerios/',
+  base: process.env.VITE_BASE ?? '/patrimonio-ministerios/',
   plugins: [react(), {
     // Permite ao app aberto perceber que saiu uma versão nova.
     name: 'versao-publicada',

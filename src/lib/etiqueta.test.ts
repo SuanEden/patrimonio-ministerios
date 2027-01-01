@@ -54,7 +54,3 @@ describe('escolherLeitura', () => {
   it('usa fallback quando nativo é inválido', () => expect(escolherLeitura(['x'], () => 'MID-2', valido)).toBe('MID-2'))
   it('sem fallback, devolve a inválida para avisar o usuário', () => expect(escolherLeitura(['x'], () => null, valido)).toBe('x'))
 })
-
-it('lê a etiqueta impressa com o endereço antigo no endereço novo', () => {
-  expect(lerEtiqueta('https://suaneden.github.io/patrimonio-ministerios/?e=MID-0014', { appUrl: 'https://suaneden.github.io/ministerios/', siglaPadrao: 'MID' })).toBe('MID-0014')
-})

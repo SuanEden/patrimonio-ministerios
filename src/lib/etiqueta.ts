@@ -10,8 +10,6 @@
  */
 
 export const LINK_LEGADO = 'https://suaneden.github.io/patrimonio-midia-igreja/'
-/** Endereço usado antes do nome "Ministérios": há etiquetas impressas com ele. */
-export const LINK_ANTERIOR = 'https://suaneden.github.io/patrimonio-ministerios/'
 
 export interface OpcoesLeitura {
   /** Endereço do app (origem + caminho base), ex.: https://suaneden.github.io/patrimonio-ministerios/ */
@@ -66,7 +64,7 @@ export function lerEtiqueta(bruto: unknown, opcoes: OpcoesLeitura): string | nul
     return null
   }
 
-  const legados = opcoes.legados ?? [{ url: LINK_LEGADO, parametro: 'patrimonio' }, { url: LINK_ANTERIOR, parametro: 'e' }]
+  const legados = opcoes.legados ?? [{ url: LINK_LEGADO, parametro: 'patrimonio' }]
   for (const l of legados) {
     if (mesmoCaminho(url, new URL(l.url))) {
       const valores = url.searchParams.getAll(l.parametro)
