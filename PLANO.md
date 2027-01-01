@@ -72,7 +72,7 @@ Ao planejar cada ministério, sempre sugerir ideias possíveis.
 - Segunda: Oração, só um obreiro na portaria
 - Quinta: Culto de Ensino
 - Horários: domingo 18h; segunda e quinta 19h30
-- A confirmar: 5º domingo
+- 5º domingo: Culto Especial (o nome de cada um é definido na hora)
 
 ## 3. Telas — A PLANEJAR
 - [ ] "Cargos e funções" em Membros (há um exemplo enviado)
