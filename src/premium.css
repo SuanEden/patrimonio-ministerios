@@ -1563,3 +1563,49 @@ input[type='checkbox'], input[type='radio'] { accent-color: #2e6f73; }
 .etiquetas .et { border: 1px solid transparent; line-height: 1.5; }
 .etiquetas .et-funcao { border-color: color-mix(in srgb, var(--muted) 45%, transparent); }
 .etiquetas .et:not(.et-cargo, .et-funcao) { background: color-mix(in srgb, var(--muted) 20%, transparent); }
+
+/* Todos os ministérios em tela larga: totais, cartões com o escolhido ao lado ou comparação em lista */
+.mi-numeros { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 12px; }
+.mi-numeros > .card { display: grid; gap: 2px; align-content: center; margin: 0; padding: 14px 18px; }
+.mi-numeros small { color: var(--muted); }
+.mi-numeros b { font: 800 24px Manrope, sans-serif; color: var(--text-strong); }
+.mi-numeros em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--ouro); }
+.mi-numeros > .mi-total { background: linear-gradient(120deg, #12403f, #2e6f73); color: #fff; }
+.mi-numeros .mi-total small { color: #cfe6e6; }
+.mi-numeros .mi-total b { color: #fff; font-size: 32px; }
+.mi-visao { justify-self: start; }
+.mi-grade { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.mi-cartoes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
+.mi-cartoes li { display: flex; }
+.mi-cartoes button { flex: 1; display: flex; align-items: center; gap: 12px; margin: 0; padding: 16px; border: 2px solid transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: translate .2s; }
+.mi-cartoes button:hover { translate: 0 -3px; }
+.mi-cartoes button[aria-pressed='true'] { border-color: var(--ouro); }
+.mi-cartoes span { display: grid; min-width: 0; }
+.mi-cartoes small { color: var(--muted); }
+.mi-cartoes i, .mi-nome i, .mi-painel header i { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; background: var(--cat); color: #161e2f; font-style: normal; font-weight: 800; }
+.mi-painel { position: sticky; top: 86px; }
+.mi-painel header { display: flex; align-items: center; gap: 12px; }
+.mi-painel h2 { margin: 0; color: #fff; overflow-wrap: anywhere; }
+.mi-painel dd { text-align: right; }
+.mi-tabela { margin: 0; padding: 4px 0; overflow-x: auto; }
+.mi-tabela table { width: 100%; border-collapse: collapse; }
+.mi-tabela th, .mi-tabela td { padding: 10px 16px; text-align: left; border-top: 1px solid var(--border); }
+.mi-tabela thead th { border-top: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mi-tabela .n { text-align: right; }
+.mi-tabela tbody tr { cursor: pointer; }
+.mi-tabela tbody tr:hover { background: var(--primary-soft); }
+.mi-nome { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.mi-nome i { width: 34px; height: 34px; border-radius: 11px; font-size: 13px; }
+.mi-barra { min-width: 180px; }
+.mi-barra i { display: block; height: 7px; margin-top: 4px; border-radius: 9px; background: color-mix(in srgb, var(--muted) 25%, transparent); }
+.mi-barra i b { display: block; height: 100%; border-radius: 9px; background: var(--cat); }
+@media (max-width: 1099px) { .mi-numeros { grid-template-columns: 1fr 1fr; } .mi-grade { grid-template-columns: minmax(0, 1fr) 260px; } }
+
+@media (min-width: 900px) {
+  .mi-tela { display: grid; gap: 14px; }
+  .mi-tela > * { margin: 0; min-width: 0; }
+  .mi-tela > .acoes:empty { display: none; }
+  .mi-titulo .btn { width: auto; min-height: 44px; margin-left: auto; }
+  .mi-lideres { display: flex; flex-wrap: wrap; gap: 12px; }
+  .mi-lideres > li { margin: 0; padding: 12px 18px; display: flex; align-items: center; gap: 14px; }
+}
