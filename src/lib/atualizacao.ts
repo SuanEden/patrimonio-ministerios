@@ -3,6 +3,7 @@ import { comemorar } from './efeitos'
 
 /** Só as mais recentes: a mais nova primeiro. */
 const NOVIDADES = [
+  'Agenda no computador: calendário do mês, com opção de ver em lista',
   'Celular: barra com as 5 áreas e um Início mais simples',
   'Início novo: resumo das áreas, o que precisa de você e o próximo culto ao lado',
   'Visual novo: cores, tela de entrada, menus e a chama da igreja como logo',
