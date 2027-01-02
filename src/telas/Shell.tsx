@@ -8,6 +8,7 @@ import { podeSair, temDigitado } from '../lib/guarda'
 import { useInstalar } from '../lib/instalar'
 import { notarNovos } from '../lib/efeitos'
 import { Marca } from './Marca'
+import { Escalados } from './Escalados'
 import { ligarSozinho } from '../lib/avisos'
 import { trocarTema, useComputador } from '../lib/movimento'
 import type { Contexto, Tesoureiro, Vista } from '../lib/contexto'
@@ -65,8 +66,20 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
   { id: 'mais', rotulo: 'Mais', barra: true },
 ]
 
-/** O que se usa todo dia fica solto; o resto, em pastas. O "Mais" do celular usa as mesmas pastas. */
-const PRINCIPAIS: Rota[] = ['inicio']
+/** No computador: as áreas do menu; as telas de cada uma viram abas no topo. */
+const AREAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
+  { titulo: 'Hoje', icone: 'inicio', rotas: ['inicio'] },
+  { titulo: 'Agenda', icone: 'escalas', rotas: ['escalas', 'rotinas'] },
+  { titulo: 'Pessoas', icone: 'membros', rotas: ['membros', 'ministerios'] },
+  { titulo: 'Patrimônio', icone: 'estoque', rotas: ['estoque', 'emprestimos'] },
+  { titulo: 'Caixa', icone: 'caixa', rotas: ['caixa', 'orcamentos', 'relatorios'] },
+]
+/** Telas que pertencem a uma área sem ter aba própria. */
+const DENTRO_DE: Partial<Record<Rota, Rota>> = { agenda: 'emprestimos', inventario: 'estoque', etiquetas: 'estoque', completar: 'estoque', importar: 'estoque', locais: 'estoque' }
+const ABA: Partial<Record<Rota, string>> = { estoque: 'Itens', emprestimos: 'Reservas e empréstimos', ministerios: 'Todos os ministérios' }
+
+/** Pastas do "Mais" no celular. */
+
 /** Telas da pasta "Ministério". No celular, são escolhidas pelo botão no canto direito. */
 const ROTAS_MINISTERIO: Rota[] = ['membros', 'escalas', 'rotinas', 'ministerios']
 /** Telas da pasta "Dinheiro". */
@@ -116,7 +129,6 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   useEffect(() => { void carregarLimite() }, [carregarLimite])
   useEffect(() => ligarSozinho(), [])   // avisos no celular ligados por padrão
   const [verSenha, setVerSenha] = useState(false)
-  const [pastas, setPastas] = useState<Record<string, boolean>>({})
   const [offlineDesde, setOfflineDesde] = useState<string | null>(null)
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
@@ -258,12 +270,6 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const rotulo = (id: Rota) => ROTAS.find(r => r.id === id)!.rotulo
   const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor) && (id !== 'caixa' || veCaixa))
   const marcada = (id: Rota) => rota === id || (id === 'estoque' && ROTAS_ESTOQUE.includes(rota as AbaEstoque))
-  const NA_PASTA: Partial<Record<Rota, string>> = { membros: 'Membros', estoque: 'Itens', emprestimos: 'Reservas e empréstimos', completar: 'Completar', importar: 'Importar' }
-  const itemLateral = (id: Rota) => (
-    <button key={id} aria-current={rota === id || (id === 'emprestimos' && rota === 'agenda') ? 'page' : undefined} onClick={() => ir(id)}>
-      <Icone nome={(id === 'locais' ? 'local' : id) as NomeIcone} tamanho={19} />{NA_PASTA[id] ?? rotulo(id)}
-    </button>
-  )
   return (
     <div className="shell">
       <nav className="lateral" aria-label="Navegação principal">
@@ -278,19 +284,15 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
             {vinculos.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
           </Seletor>
         ) : <span className="muted">{atual.ministerio.nome}</span>}
-        <div className="grupo">{PRINCIPAIS.map(id => itemLateral(id))}</div>
-        {PASTAS.map(p => {
-          const tem = p.titulo === 'Estoque' ? ROTAS_ESTOQUE.includes(rota as AbaEstoque) : p.rotas.includes(rota)
-          const aberta = pastas[p.titulo] ?? tem // a pasta da tela atual já vem aberta
+        <div className="grupo">{AREAS.map(a => {
+          const rotas = permitidas(a.rotas)
           return (
-            <div key={p.titulo} className="pasta">
-              <button className={tem ? 'pasta-titulo ativa' : 'pasta-titulo'} aria-expanded={aberta} onClick={() => setPastas({ [p.titulo]: !aberta })}>
-                <Icone nome={p.icone} tamanho={19} />{p.titulo}<Icone nome="abrir" tamanho={16} />
-              </button>
-              {aberta && <div className="pasta-itens">{permitidas(p.rotas).map(id => itemLateral(id))}</div>}
-            </div>
+            <button key={a.titulo} aria-current={a.rotas.includes(DENTRO_DE[rota] ?? rota) ? 'page' : undefined} onClick={() => ir(rotas[0])}>
+              <Icone nome={a.icone} tamanho={19} />{a.titulo}
+            </button>
           )
-        })}
+        })}</div>
+        {!offline && <Escalados ctx={ctx} />}
         <div className="rodape">
           <button aria-current={rota === 'mais' ? 'page' : undefined} onClick={() => ir('mais')}><Icone nome="mais" tamanho={19} />Ajustes</button>
         </div>
@@ -322,6 +324,13 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {erro && <p className="erro" role="alert">{erro} <button className="link" onClick={() => void recarregar()}>Tentar de novo</button></p>}
         {aviso && <p className="erro" role="alert">{aviso}</p>}
         {!carregado && !erro && <div className="esqueleto" role="status"><span className="so-leitor">Carregando estoque…</span><i /><i /><i /></div>}
+        {computador && (() => {
+          const aqui = DENTRO_DE[rota] ?? rota
+          const rotas = permitidas(AREAS.find(a => a.rotas.includes(aqui))?.rotas ?? [])
+          return rotas.length > 1 && <nav className="abas-area no-print" aria-label="Telas desta área">
+            {rotas.map(id => <button key={id} type="button" className="chip" aria-pressed={aqui === id} onClick={() => ir(id)}>{ABA[id] ?? rotulo(id)}</button>)}
+          </nav>
+        })()}
         <div className="tela" data-dir={dir} key={rota === 'estoque' ? `estoque-${vista.t}` : rota}>
         {ROTAS_ESTOQUE.includes(rota as AbaEstoque) && (rota !== 'estoque' || vista.t === 'lista') && <AbasEstoque rota={rota} ir={ir} podeImportar={ctx.ehAdmin} soFerramentas={computador} />}
         {!computador && ROTAS_MINISTERIO.includes(rota) && <MenuSecao nome="Menu do ministério" rota={rota} ir={ir}
