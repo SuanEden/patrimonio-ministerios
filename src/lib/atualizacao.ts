@@ -25,7 +25,7 @@ export function mostrarAtualizacao() {
   document.body.append(d)
   const botao = d.querySelector('button')!
   botao.onclick = () => { d.classList.add('saindo'); setTimeout(() => d.remove(), 350) }
-  setTimeout(() => { if (d.isConnected) { comemorar(); botao.focus() } }, 1500)
+  setTimeout(() => { if (d.isConnected) { comemorar(); botao.focus({ preventScroll: true }) } }, 1500)
 }
 
 /** Com o app aberto, avisa quando sair versão nova e atualiza com um toque. */
