@@ -1668,3 +1668,11 @@ input[type='checkbox'], input[type='radio'] { accent-color: #2e6f73; }
   .membros-lado .ficha-lateral > :is(header, .ficha-abas, footer) { flex: none; }
   .membros-lado .ficha-conteudo { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
 }
+
+/* Cargos na ficha: o próprio botão é a caixa, sem quadradinho dentro */
+.ficha-conteudo .caixinhas label { position: relative; }
+.ficha-conteudo .caixinhas.caixinhas input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ficha-conteudo .caixinhas.caixinhas input:disabled { cursor: default; }
+.ficha-conteudo .caixinhas label:has(:checked) { background: var(--ouro); border-color: var(--ouro); color: #1c2436; }
+.ficha-conteudo .caixinhas label:has(:focus-visible) { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.ficha-conteudo .caixinhas label:not(:has(:checked)) { border-color: color-mix(in srgb, var(--text) 24%, transparent); }

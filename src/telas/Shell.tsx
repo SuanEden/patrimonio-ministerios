@@ -27,6 +27,7 @@ import { Seguranca } from './Seguranca'
 import { supabase } from '../lib/supabase'
 import { LIMITE_PATRIMONIO } from '../lib/equipamentos'
 import { categoriaDoKit, podeEquipamento } from '../lib/permissoes'
+import { telaRecarregada } from '../lib/recarga'
 
 const Ministerios = lazy(() => import('./Ministerios').then(m => ({ default: m.Ministerios })))
 const LeitorJanela = lazy(() => import('./LeitorJanela'))
@@ -101,8 +102,8 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const pastor = !!vinculos[0].pastor
   const [ficha, setFicha] = useState('')   // pessoa escolhida na lista de todos os ministérios
   const computador = useComputador()
-  const [rota, setRota] = useState<Rota>(() => (pastor && !new URLSearchParams(window.location.search).size ? 'ministerios' : 'inicio'))
-  const [vista, setVista] = useState<Vista>({ t: 'lista' })
+  const [rota, setRota] = useState<Rota>(() => telaRecarregada<Rota, Vista>()?.rota ?? 'inicio')
+  const [vista, setVista] = useState<Vista>(() => telaRecarregada<Rota, Vista>()?.vista ?? { t: 'lista' })
   /** O que a busca pediu para abrir em Membros ou Escalas. */
   const [alvo, setAlvo] = useState<{ tipo: string; id: string; n: number } | null>(null)
   // Abre no último ministério usado; na primeira vez, naquele em que a pessoa é membro.
