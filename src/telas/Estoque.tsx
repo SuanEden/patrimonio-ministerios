@@ -13,6 +13,7 @@ import { Marca } from './Marca'
 import { Deslizar } from './Deslizar'
 import { Tabela } from './Tabela'
 import { Detalhe } from './Detalhe'
+import { Cartoes, PainelItem } from './PatrimonioPainel'
 import { emArvore, onde } from '../lib/ligados'
 import { alternarUso, motivoSemTroca, podeAlternar } from '../lib/uso'
 import { avisar } from '../lib/interacao'
@@ -34,6 +35,10 @@ type Filtro = 'todos' | 'garantia' | 'baixo'
 
 function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista) => void; inicial: Extract<Vista, { t: 'lista' }> }) {
   const computador = useComputador()
+  // Em tela larga: cartões (padrão) ou lista, com o item escolhido ao lado.
+  const largo = computador && (window.matchMedia?.('(min-width: 900px)').matches ?? false)
+  const [visao, setVisao] = useState(() => localStorage.getItem('patrimonio-visao') === 'lista' ? 'lista' : 'cartoes')
+  const [escolha, setEscolha] = useState('')
   const [q, setQ] = useState('')
   const [tipo, setTipo] = useState('')
   const [situacao, setSituacao] = useState(inicial.situacao ?? '')
@@ -62,7 +67,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
   const [abertos, setAbertos] = useState<Set<string>>(new Set())
   const [fechados, setFechados] = useState<Set<string>>(new Set())
   // Na busca, abre sozinho o principal que tem dentro algo que combinou.
-  const fotos = useMiniaturas(computador ? [] : todos.map(e => e.foto_path))
+  const fotos = useMiniaturas(computador && !largo ? [] : todos.map(e => e.foto_path))
   const trocarUso = (e: Equipamento) => !ctx.offline && ctx.podeItem(e) && podeAlternar(e) ? () => void alternarUso(e, ctx.recarregar) : undefined
   const estaAberto = (id: string) => abertos.has(id) || (!!q && !fechados.has(id) && dentro(id).some(x => naLista.has(x.id)))
   const alternar = (id: string) => {
@@ -71,12 +76,15 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
     setAbertos(s => troca(s, abrir)); setFechados(s => troca(s, !abrir))
   }
   const porCategoria = agrupar(todos, 'categoria').filter(g => g.nome)
+  const marcado = lista.find(e => e.id === escolha) ?? lista[0]
+  const movimentar = (id: string) => { setVista({ t: 'detalhe', id }); setTimeout(() => { const aba = document.getElementById('aba-mov'); aba?.click(); aba?.scrollIntoView({ behavior: 'smooth' }) }, 400) }
   const filtrando = !!(q || tipo || situacao || categoria || local || filtro !== 'todos')
 
   return (
     <>
       <div className="titulo-linha titulo-estoque">
-        <h1>Estoque</h1>
+        <h1>{largo ? 'Patrimônio' : 'Estoque'}</h1>
+        {largo && <div className="segmentos" role="group" aria-label="Visão">{([['cartoes', 'Cartões'], ['lista', 'Lista']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={visao === k} onClick={() => { setVisao(k); localStorage.setItem('patrimonio-visao', k) }}>{r}</button>)}</div>}
         {ctx.podeEditar && <button className="btn so-celular" onClick={() => setVista({ t: 'form' })}>+ Novo<span className="so-computador"> equipamento</span></button>}
       </div>
       <div className="filtros card">
@@ -112,7 +120,11 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
       <p className="muted" role="status">{lista.length} {lista.length === 1 ? 'item' : 'itens'}{lista.length > 0 && <span> · valor <span className="valor">{moeda(total)}</span></span>}</p>
       {todos.length === 0 && <div className="card"><p>Nenhum equipamento cadastrado no ministério <strong>{ctx.vinculo.ministerio.nome}</strong>.{ctx.vinculo.pastor && ' Se esperava ver itens, troque o ministério no alto do menu.'}</p>{ctx.podeEditar && <button className="btn" onClick={() => setVista({ t: 'form' })}>Cadastrar o primeiro</button>}</div>}
       {todos.length > 0 && lista.length === 0 && <div className="card"><p>Nada encontrado com esses filtros.</p></div>}
-      {computador ? lista.length > 0 && <Tabela trocarUso={trocarUso} semTroca={e => avisar(motivoSemTroca(e, ctx.offline))} itens={raizes} dentro={dentro} aberto={estaAberto} alternar={alternar} aoAbrir={id => setVista({ t: 'detalhe', id })} /> : grupos.map(g => (
+      {computador ? lista.length > 0 && <div className={largo && marcado ? 'pt-grade' : undefined}>
+        <div>{largo && visao === 'cartoes' ? <Cartoes itens={lista} fotos={fotos} escolhido={marcado?.id} escolher={setEscolha} /> : <Tabela trocarUso={trocarUso} semTroca={e => avisar(motivoSemTroca(e, ctx.offline))} itens={raizes} dentro={dentro} aberto={estaAberto} alternar={alternar} aoAbrir={id => largo ? setEscolha(id) : setVista({ t: 'detalhe', id })} />}</div>
+        {largo && marcado && <PainelItem e={marcado} foto={fotos.get(marcado.foto_path ?? '')} abrir={() => setVista({ t: 'detalhe', id: marcado.id })}
+          movimentar={ctx.podeItem(marcado) && !ctx.offline ? () => movimentar(marcado.id) : undefined} trocarUso={trocarUso(marcado)} />}
+      </div> : grupos.map(g => (
         <section key={g.nome} className="grupo-local" aria-label={g.nome || 'Sem local'}>
           {(grupos.length > 1 || g.nome) && <h2><span>{g.nome || 'Sem local'}</span>{g.valor > 0 && <span className="valor">{moeda(g.valor)}</span>}</h2>}
           <ul className="lista">{g.itens.map(e => { const filhos = dentro(e.id), ver = estaAberto(e.id); return (
