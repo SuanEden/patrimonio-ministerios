@@ -3,6 +3,7 @@ import { comemorar } from './efeitos'
 
 /** Só as mais recentes: a mais nova primeiro. */
 const NOVIDADES = [
+  'Visual novo: cores, tela de entrada, menus e a chama da igreja como logo',
   'Novo nome: Ministérios',
   'Tela “Cargos e funções” e organograma pela ordem de poder',
   'Histórico de mudanças, cópia de segurança e guia de troca de pastor',
