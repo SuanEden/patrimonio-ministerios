@@ -1496,3 +1496,57 @@ button.avatar { border: 0; cursor: pointer; font: inherit; font-weight: 800; }
   .org-arvore ul { flex-direction: column; flex-wrap: nowrap; width: 100%; }
   .org-arvore .org-cartao { width: 100%; }
 }
+
+/* Ficha como menu lateral de altura inteira: cabeçalho e rodapé fixos, só o meio rola */
+@media (min-width: 1100px) {
+  .conteudo:has(.membros-lado.aberta .ficha-lateral) { padding-right: 424px; }
+  .membros-lado.aberta, .membros-lado.aberta.em-cartoes { grid-template-columns: minmax(0, 1fr); }
+  .membros-lado .ficha-lateral { position: fixed; z-index: 30; top: 12px; right: 12px; bottom: 12px; width: 400px; max-height: none; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(10, 30, 40, .55); }
+  .membros-lado .ficha-lateral > :is(header, .ficha-abas, footer) { flex: none; }
+  .membros-lado .ficha-conteudo { flex: 1; min-height: 0; overflow-y: auto; align-content: start; scrollbar-width: thin; }
+}
+.membros-lado .ficha-lateral header { gap: 10px; padding-block: 14px; }
+.membros-lado .ficha-quem .pessoa-letras { width: 52px; height: 52px; font-size: 18px; }
+.membros-lado .ficha-conteudo { padding: 14px 16px; }
+.membros-lado .ficha-lateral footer { gap: 10px; padding: 10px 16px; }
+.membros-lado .ficha-lateral footer button { flex: 1; min-height: 40px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; }
+.membros-lado .ficha-lateral footer button:last-child { border-color: color-mix(in srgb, var(--danger, #c2415b) 35%, transparent); background: color-mix(in srgb, var(--danger, #c2415b) 10%, transparent); }
+
+/* Funções como pastilhas lado a lado, sem lista corrida */
+.funcoes-busca { border: 0; border-radius: 0; overflow: visible; display: grid; gap: 8px; }
+.funcoes-busca .marcadas { display: none; }
+.funcoes-busca input { width: 100%; margin: 0; }
+.funcoes-busca .achadas, .ficha-conteudo .funcoes-busca .achadas { display: flex; flex-wrap: wrap; gap: 8px; max-height: none; overflow: visible; border: 0; }
+.funcoes-busca .achadas button { width: auto; min-height: 38px; gap: 7px; padding: 0 14px 0 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; font-weight: 700; }
+.funcoes-busca .achadas button[aria-pressed="true"] { border-color: var(--ouro); }
+.funcoes-busca .achadas b { width: 18px; height: 18px; font-size: 11px; }
+
+/* Permissões em cartões finos e o "ver mais" com cara de botão */
+.funcao-aba .chave { min-height: 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: 14px; }
+.funcao-aba .chave small { font-size: 12px; }
+.funcao-aba details { display: grid; gap: 8px; }
+.funcao-aba details[open] > :not(summary) { margin-top: 8px; }
+.funcao-aba summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--primary-soft); color: var(--text); list-style: none; }
+.funcao-aba summary::-webkit-details-marker { display: none; }
+.funcao-aba summary::after { content: '›'; font-size: 18px; transition: rotate .2s; }
+.funcao-aba details[open] > summary::after { rotate: 90deg; }
+.funcao-aba .salvar { z-index: 1; bottom: -14px; box-shadow: 0 0 0 10px var(--surface), 0 14px 0 10px var(--surface); }
+
+/* Nada de controle cru do navegador: abrir/fechar, anexar arquivo e caixinhas no padrão do app */
+details > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details:not(.recolher, .sec-orc) > summary::after { content: '›'; flex: none; font-size: 20px; line-height: 1; color: var(--ouro); transition: rotate .2s; }
+details[open]:not(.recolher, .sec-orc) > summary::after { rotate: 90deg; }
+details:not([class]) > summary { padding: 0 16px; border-radius: 999px; background: var(--primary-soft); color: var(--text); }
+details:not([class])[open] > summary { margin-bottom: 10px; }
+input[type='file']:not(.so-leitor) { width: 100%; padding: 8px; border: 1.5px dashed var(--border); border-radius: 16px; background: var(--surface); color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+input[type='file']::file-selector-button { margin-right: 12px; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--primary-soft); color: var(--text); font: inherit; font-weight: 800; cursor: pointer; }
+input[type='checkbox'], input[type='radio'] { accent-color: #2e6f73; }
+
+/* Título e abas na mesma linha, para a página ficar mais curta */
+.titulo-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 14px; }
+.titulo-linha > * { margin: 0; }
+.titulo-linha .segmentos button { padding-inline: 13px; }
+@media (max-width: 599px) { .titulo-linha > .visoes { width: 100%; } }
+/* no computador cada grupo de abas entra na linha do título, um a um */
+@media (min-width: 600px) { .titulo-linha > .visoes { display: contents; } .titulo-linha { column-gap: 12px; } .titulo-linha .segmentos button { padding-inline: 11px; } }

@@ -92,7 +92,7 @@ export function Caixa({ ctx: base, verOrcamentos }: { ctx: Contexto; verOrcament
 
   return (
     <>
-      <h1>Caixa</h1>
+      {!largo && <h1>Caixa</h1>}
       {erro && <p className="erro" role="alert">{erro}</p>}
       {souGeral && saldos.length > 1 && <label className="caixa-filtro"><span>Caixa de</span><Seletor value={m.id} onChange={e => { const x = saldos.find(s => s.ministerio_id === e.target.value)!; setLista(null); setAlvo({ ...base.vinculo.ministerio, id: x.ministerio_id, nome: x.nome }) }}>
         {saldos.map(s => <option key={s.ministerio_id} value={s.ministerio_id}>{s.nome}</option>)}
@@ -110,6 +110,7 @@ export function Caixa({ ctx: base, verOrcamentos }: { ctx: Contexto; verOrcament
         <em>{saldo >= aComprar.valor ? 'O saldo dá' : `Faltam ${moeda(aComprar.valor - saldo)}`} ›</em>
       </button>}
       <div className={largo ? 'cx-barra' : 'cx-solta'}>
+      {largo && <h1>Caixa</h1>}
       <div className="caixa-botoes">
         <NoTopo><button className="btn" onClick={() => ir({ t: 'novo', tipo: 'entrada' })}>Entrada</button>
         <button className="btn" onClick={() => ir({ t: 'novo', tipo: 'gasto' })}>Gasto</button></NoTopo>

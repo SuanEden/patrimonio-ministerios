@@ -211,11 +211,13 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
 
   return (
     <>
+      <div className="titulo-linha">
       <h1>Membros</h1>
       <div className="visoes">
         <div className="segmentos" role="group" aria-label="Como ver">{([['lista', 'Equipe'], ['organograma', 'Organograma'], ['cargos', 'Cargos e funções']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={ver === k} onClick={() => setVer(k)}>{r}</button>)}</div>
         {ver === 'lista' && geral && !ctx.offline && <div className="segmentos" role="group" aria-label="De qual ministério">{([[false, ctx.vinculo.ministerio.nome], [true, 'Todos os ministérios']] as const).map(([k, r]) => <button key={r} type="button" aria-pressed={todos === k} onClick={() => setTodos(k)}>{r}</button>)}</div>}
         {ver === 'lista' && !todos && <div className="segmentos visao-membros" role="group" aria-label="Visão">{([['cartoes', 'Cartões'], ['lista', 'Lista']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={visao === k} onClick={() => { setVisao(k); localStorage.setItem('membros-visao', k) }}>{r}</button>)}</div>}
+      </div>
       </div>
       {ver === 'lista' && todos && geral && !ctx.offline ? <TodosMembros {...geral} /> : ver === 'cargos' ? <CargosFuncoes membros={ctx.membros} tesoureiro={eTesoureiro} geralDe={m => gerais.get(m.email?.toLowerCase() ?? '') || geralDe(m)} abrir={id => { setVer('lista'); abrirFicha(id) }} /> : ver === 'organograma' ? <Organograma membros={ctx.membros} tesoureiros={ctx.tesoureiros} extra={id => <VidaDoMembro ctx={ctx} membroId={id} abrir={abrir} />} abrirFicha={id => { setVer('lista'); abrirFicha(id) }} /> : <div className={`membros-lado${escolhido ? ' aberta' : ''}${visao === 'cartoes' ? ' em-cartoes' : ''}`}><div className="membros-col">
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
