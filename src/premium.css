@@ -1381,3 +1381,36 @@ button.avatar { border: 0; cursor: pointer; font: inherit; font-weight: 800; }
   .membros-lado .ficha-lateral .ficha-cargo { display: block; width: fit-content; border-radius: 12px; }
 }
 @media (min-width: 900px) { .membros-lado .ficha-lateral header .ficha-atalhos > * { color: var(--text-strong); } }
+
+/* Sub abas de Membros: quadros de cargos e funções; organograma com a pessoa ao lado */
+.cf-quadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px; align-items: stretch; }
+.cargos-funcoes .cf-quadros > .card { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.cf-quadros h2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; }
+.cf-quadros h2 small { padding: 2px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--text); font-size: 12px; }
+.cf-quadros h2 small.so-um { background: var(--ouro); color: #fff; }
+:root[data-tema='escuro'] .cf-quadros h2 small.so-um { color: #161e2f; }
+.cf-quadros p { margin: 0; font-size: 13px; }
+.cf-pessoas { display: flex; flex-wrap: wrap; gap: 10px; }
+.cf-pessoas button { display: grid; justify-items: center; align-content: start; gap: 4px; width: 72px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.cf-pessoas i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #141e2b; font-style: normal; font-weight: 800; transition: translate .2s; }
+.cf-pessoas button:hover i { translate: 0 -3px; }
+.cf-pessoas span { overflow-wrap: anywhere; text-align: center; }
+.org-perfil header { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.org-perfil header h2, .org-perfil header p { margin: 0; }
+@media (min-width: 900px) {
+  .org.com-perfil { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+  .org.com-perfil .org-zoom { grid-column: 1 / -1; justify-self: end; }
+  .org.com-perfil .org-quadro { min-width: 0; margin: 0; }
+  .org.com-perfil .org-perfil { margin: 0; padding: 0 0 16px; overflow: auto; max-height: calc(100svh - 120px); position: sticky; top: 80px; }
+  .org-perfil header { padding: 20px 16px; background: var(--painel-menu); color: #fff; }
+  .org-perfil header h2 { color: #fff; }
+  .org-perfil header .btn { width: 100%; }
+  .org-perfil header .btn-sec { background: #fff; color: #0a0f14; }
+  .org.com-perfil .org-perfil > :not(header) { margin-inline: 16px; }
+}
+@media (min-width: 900px) {
+  .org.com-perfil .org-arvore { width: 100%; }
+  .org.com-perfil .org-arvore .org-cartao { width: 232px; padding: 12px; }
+  .org.com-perfil .org-perfil header { justify-self: stretch; align-self: stretch; box-sizing: border-box; }
+}
+@media (min-width: 900px) { .org.com-perfil .org-perfil > :not(header) { box-sizing: border-box; width: calc(100% - 28px); margin-inline: 14px; justify-self: center; } }
