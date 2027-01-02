@@ -1183,3 +1183,35 @@ fieldset.posto label { flex: 1 0 100%; margin: 0; }
   .shell .barra:not(.com-marca) button[aria-current='page']:not(.fab) { background: rgba(255, 255, 255, .16); border-radius: 18px; }
   .shell .barra button::after { display: none; }
 }
+
+/* seleção de menus: sólida, bem arredondada e encaixada na tela */
+.shell .menu-estoque ul { border-radius: 28px; padding: 8px; border-color: transparent; }
+.shell .menu-estoque li button, .shell .menu-estoque li button[aria-current='page'] { border-radius: 999px; padding-inline: 20px; box-shadow: none; }
+.shell .chip { border-color: transparent; box-shadow: var(--sombra-cartao); }
+.shell .chip[aria-pressed='true'] { background: var(--primary); color: #fff; border-color: transparent; box-shadow: var(--sombra-cartao); }
+.shell .chips.com-marca .chip[aria-pressed='true'] { background: transparent; color: var(--primary); }
+.shell .segmentos, .shell .segmentos button { border-radius: 999px; }
+.shell .abas-item { border: 0; gap: 6px; padding-block: 4px; }
+.shell .abas-item button { border: 0; border-radius: 999px; padding-inline: 18px; }
+.shell .abas-item button[aria-selected='true'] { background: var(--primary); color: #fff; }
+:root[data-tema='escuro'] .shell :is(.chips:not(.com-marca) .chip[aria-pressed='true'], .abas-item button[aria-selected='true']) { color: #161e2f; }
+@media (min-width: 761px) {
+  /* curvas que ligam o item escolhido à tela */
+  .shell .lateral button[aria-current='page'] { position: relative; overflow: visible; }
+  .shell .lateral button[aria-current='page']::before, .shell .lateral button[aria-current='page']::after { content: ''; position: absolute; right: 0; width: 20px; height: 20px; pointer-events: none; }
+  .shell .lateral button[aria-current='page']::before { bottom: 100%; background: radial-gradient(circle at 0 0, transparent 19.5px, var(--tela) 20px); }
+  .shell .lateral button[aria-current='page']::after { top: 100%; background: radial-gradient(circle at 0 100%, transparent 19.5px, var(--tela) 20px); }
+}
+@media (max-width: 760px) {
+  /* mesmo desenho do computador: o item escolhido é um pedaço da tela entrando no menu */
+  .shell .barra { align-items: stretch; }
+  .shell .barra button:not(.fab) { align-content: center; margin: 0 8px 10px; padding: 0; }
+  .shell .barra .marca-desliza, .shell .barra:not(.com-marca) button[aria-current='page']:not(.fab) { background: var(--tela); border-radius: 0 0 24px 24px; box-shadow: none; }
+  .shell .barra button[aria-current='page']:not(.fab) { color: var(--text-strong); box-shadow: none; }
+  .shell .barra.com-marca button[aria-current='page']:not(.fab) { background: transparent; }
+  .shell .barra button[aria-current='page']:not(.fab) .svg { color: var(--ouro); }
+  .shell .barra .marca-desliza::before, .shell .barra .marca-desliza::after { content: ''; position: absolute; top: 0; width: 16px; height: 16px; }
+  .shell .barra .marca-desliza::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--tela) 16px); }
+  .shell .barra .marca-desliza::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--tela) 16px); }
+  .shell .barra .fab { align-self: start; }
+}
