@@ -11,6 +11,7 @@ import { comprimirFoto } from '../lib/imagem'
 import { avisar, confirmar } from '../lib/interacao'
 import { linkWhatsApp } from '../lib/orcamento'
 import { Anel } from './Anel'
+import { Extrato, Grafico, PainelLancamento } from './CaixaLargo'
 import { CampoData } from './Data'
 import { Seletor } from './Seletor'
 
@@ -31,6 +32,10 @@ export function Caixa({ ctx: base, verOrcamentos }: { ctx: Contexto; verOrcament
   const [tela, setTela] = useState<Tela>({ t: 'lista' })
   const [mes, setMes] = useState(hoje().slice(0, 7))
   const [erro, setErro] = useState('')
+  // Em tela larga: painel com gráfico (padrão) ou extrato com o lançamento ao lado.
+  const largo = window.matchMedia?.('(min-width: 900px)').matches ?? false
+  const [visao, setVisao] = useState(() => localStorage.getItem('caixa-visao') === 'extrato' ? 'extrato' : 'painel')
+  const [escolha, setEscolha] = useState('')
 
   const carregar = useCallback(async () => {
     const [l, s] = await Promise.all([
@@ -80,6 +85,11 @@ export function Caixa({ ctx: base, verOrcamentos }: { ctx: Contexto; verOrcament
   const total = saldos.reduce((s, x) => s + x.saldo, 0)
   const maior = Math.max(1, ...saldos.map(s => s.saldo))
 
+  const ordenados = porDia(doMes).flatMap(d => d.itens)
+  const marcado = ordenados.find(l => l.id === escolha) ?? ordenados[0]
+  const desfeito = (id: string) => lista.some(x => x.estorno_de === id)
+  const falta = aComprar?.valor ?? 0
+
   return (
     <>
       <h1>Caixa</h1>
@@ -87,18 +97,19 @@ export function Caixa({ ctx: base, verOrcamentos }: { ctx: Contexto; verOrcament
       {souGeral && saldos.length > 1 && <label className="caixa-filtro"><span>Caixa de</span><Seletor value={m.id} onChange={e => { const x = saldos.find(s => s.ministerio_id === e.target.value)!; setLista(null); setAlvo({ ...base.vinculo.ministerio, id: x.ministerio_id, nome: x.nome }) }}>
         {saldos.map(s => <option key={s.ministerio_id} value={s.ministerio_id}>{s.nome}</option>)}
       </Seletor></label>}
-      <section className="panorama saldo-caixa" aria-label="Saldo">
+      {!largo && <section className="panorama saldo-caixa" aria-label="Saldo">
         <p>Em caixa · {m.nome}</p>
         <div className="panorama-valor"><strong className="valor">{inteiro}<span>,{centavos}</span></strong></div>
         <div className="caixa-mes">
           <div><small>Entrou no mês</small><b className="caixa-mais">+ {moeda(t.entrou)}</b></div>
           <div><small>Saiu no mês</small><b className="caixa-menos">− {moeda(t.saiu)}</b></div>
         </div>
-      </section>
-      {aComprar && aComprar.valor > 0 && <button className={saldo >= aComprar.valor ? 'falta-comprar da' : 'falta-comprar'} onClick={verOrcamentos}>
+      </section>}
+      {!largo && aComprar && aComprar.valor > 0 && <button className={saldo >= aComprar.valor ? 'falta-comprar da' : 'falta-comprar'} onClick={verOrcamentos}>
         <span><small>Falta comprar em {aComprar.projetos === 1 ? '1 orçamento' : `${aComprar.projetos} orçamentos`}</small><b className="valor">{moeda(aComprar.valor)}</b></span>
         <em>{saldo >= aComprar.valor ? 'O saldo dá' : `Faltam ${moeda(aComprar.valor - saldo)}`} ›</em>
       </button>}
+      <div className={largo ? 'cx-barra' : 'cx-solta'}>
       <div className="caixa-botoes">
         <NoTopo><button className="btn" onClick={() => ir({ t: 'novo', tipo: 'entrada' })}>Entrada</button>
         <button className="btn" onClick={() => ir({ t: 'novo', tipo: 'gasto' })}>Gasto</button></NoTopo>
@@ -106,8 +117,21 @@ export function Caixa({ ctx: base, verOrcamentos }: { ctx: Contexto; verOrcament
         <button className="btn btn-sec" onClick={() => ir({ t: 'resumo' })}>Resumo</button>
       </div>
       <label className="caixa-filtro"><span>Mês</span><Seletor value={mes} onChange={e => setMes(e.target.value)}>{meses.map(x => <option key={x} value={x}>{nomeMes(x)}</option>)}</Seletor></label>
-      {doMes.length === 0 && <div className="card"><p className="muted">Nenhum lançamento neste mês.</p></div>}
-      {porDia(doMes).map(d => (
+      {largo && <div className="segmentos cx-visao" role="group" aria-label="Visão">{([['painel', 'Painel'], ['extrato', 'Extrato']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={visao === k} onClick={() => { setVisao(k); localStorage.setItem('caixa-visao', k) }}>{r}</button>)}</div>}
+      </div>
+      {largo && <>
+        <div className="cx-numeros">
+          <div className="card cx-saldo"><small>Em caixa · {m.nome}</small><b className="valor">{moeda(saldo)}</b></div>
+          <div className="card"><small>Entrou no mês</small><b className="valor">{moeda(t.entrou)}</b></div>
+          <div className="card"><small>Saiu no mês</small><b className="valor">{moeda(t.saiu)}</b></div>
+          <button type="button" className="card" onClick={verOrcamentos}><small>Falta comprar</small><b className="valor">{moeda(falta)}</b>{falta > 0 && <em>{saldo >= falta ? 'o saldo dá' : `faltam ${moeda(falta - saldo)}`}</em>}</button>
+        </div>
+        {visao === 'painel'
+          ? <div className="cx-grade"><Grafico lista={lista} ate={mes} /><Extrato itens={ordenados} escolher={id => ir({ t: 'ver', id })} desfeito={desfeito} /></div>
+          : <div className={marcado ? 'cx-grade com-painel' : 'cx-grade'}><Extrato itens={ordenados} escolhido={marcado?.id ?? ''} escolher={setEscolha} desfeito={desfeito} />{marcado && <PainelLancamento l={marcado} abrir={() => ir({ t: 'ver', id: marcado.id })} />}</div>}
+      </>}
+      {!largo && doMes.length === 0 && <div className="card"><p className="muted">Nenhum lançamento neste mês.</p></div>}
+      {!largo && porDia(doMes).map(d => (
         <section key={d.data}>
           <div className="caixa-dia"><span>{d.data === hoje() ? 'Hoje' : dataBR(d.data)}</span><span>{sinal(d.total)}</span></div>
           <ul className="lista">{d.itens.map(l => (

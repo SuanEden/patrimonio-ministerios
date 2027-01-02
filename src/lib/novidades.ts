@@ -5,6 +5,10 @@ export interface Novidade { v: string; titulo: string; itens: [desenho: string, 
  * acrescente um bloco novo no topo, com até três itens, falando do ministério e não de programação.
  */
 export const NOVIDADES: Novidade[] = [
+  { v: '6.7.0', titulo: 'O caixa às claras', itens: [
+    ['M3 7h17v13H3zM3 7l13-3v3M16 13.5h.01', 'Painel do Caixa', 'No computador: saldo, o que entrou e saiu e o gráfico de 6 meses'],
+    ['M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', 'Extrato com detalhes', 'Escolha um lançamento e veja o comprovante ao lado'],
+  ] },
   { v: '6.6.0', titulo: 'Novidade que ganha vida', itens: [
     ['M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9', 'Patrimônio em cartões', 'No computador, veja a foto de cada item e os detalhes ao lado'],
     ['M12 3c3 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-7 1 2 3 3 3-4z', 'Avisos de novidade', 'Quando chegar algo novo, o app mostra com animação'],

@@ -49,6 +49,16 @@ export function porDia(lancamentos: Lancamento[]): { data: string; total: number
   return [...dias].map(([data, itens]) => ({ data, itens, total: itens.reduce((s, l) => s + comSinal(l), 0) }))
 }
 
+/** Entrou e saiu em cada um dos últimos meses, do mais antigo até `ate` (AAAA-MM). */
+export function porUltimosMeses(lancamentos: Lancamento[], ate: string, quantos: number): { mes: string; nome: string; entrou: number; saiu: number }[] {
+  const [a, m] = ate.split('-').map(Number)
+  return Array.from({ length: quantos }, (_, i) => {
+    const d = new Date(Date.UTC(a, m - quantos + i, 1))
+    const mes = d.toISOString().slice(0, 7)
+    return { mes, nome: d.toLocaleDateString('pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', ''), ...totais(lancamentos.filter(l => l.data.startsWith(mes))) }
+  })
+}
+
 export const nomeMes = (mes: string) => {
   const [a, m] = mes.split('-').map(Number)
   const t = new Date(Date.UTC(a, m - 1, 1)).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
