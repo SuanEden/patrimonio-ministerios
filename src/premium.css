@@ -1328,3 +1328,35 @@ button.avatar { border: 0; cursor: pointer; font: inherit; font-weight: 800; }
   .bilhetes button::after { content: '›'; color: var(--ouro); font-size: 24px; }
   .semana { grid-template-columns: 1fr; gap: 8px; }
 }
+
+/* Agenda no computador: mês ou lista, com o evento escolhido ao lado */
+.ag-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.ag-passo { display: flex; align-items: center; gap: 10px; }
+.ag-passo strong::first-letter { text-transform: uppercase; }
+.ag-filtro { margin-left: auto; }
+.ag-grade { display: grid; gap: 16px; align-items: start; }
+.ag-grade > ul.bilhetes, .ag-grade > .card { margin: 0; min-width: 0; }
+.ag-grade > ul.bilhetes { overflow: hidden; }
+.ag-grade .bilhetes button[aria-pressed='true'] { background: var(--primary-soft); }
+.ag-grade .painel-proximo h2 { margin: 4px 0; color: #fff; font-size: 20px; }
+.ag-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 12px; }
+.ag-dias > strong { text-align: center; color: var(--muted); font-size: 12px; text-transform: capitalize; }
+.ag-dia { display: flex; flex-direction: column; gap: 4px; min-height: 68px; padding: 5px; border-radius: 14px; background: var(--bg); min-width: 0; }
+.ag-dia.hoje { box-shadow: inset 0 0 0 2px var(--ouro); }
+.ag-dia > b { font-size: 12px; }
+.ag-marca { min-width: 0; border: 1px solid transparent; border-radius: 10px; padding: 3px 5px; background: var(--primary-soft); color: var(--text); font: inherit; font-size: 11px; font-weight: 800; text-align: left; cursor: pointer; }
+.ag-marca span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ag-marca.vazio { border: 1px dashed var(--muted); background: none; font-weight: 600; }
+.ag-marca.atencao { background: var(--ouro); color: #fff; }
+:root[data-tema='escuro'] .ag-marca.atencao { color: #161e2f; }
+.ag-marca[aria-pressed='true'] { outline: 2px solid var(--text-strong); }
+.ag-acoes { display: grid; gap: 8px; }
+.ag-acoes > * { display: grid; place-items: center; min-height: var(--control); border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; background: none; color: #fff; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.ag-acoes > .principal { background: #c6601f; border-color: #c6601f; }
+@media (min-width: 761px) {
+  .ag-grade .bilhetes button { grid-template-columns: 56px minmax(0, 1fr) auto; }
+}
+@media (min-width: 1000px) {
+  .ag-grade.com-painel { grid-template-columns: minmax(0, 1fr) 280px; }
+  .ag-grade .painel-proximo { position: sticky; top: 86px; order: 0; }
+}

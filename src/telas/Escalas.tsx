@@ -1,5 +1,6 @@
 import { NoTopo } from './NoTopo'
 import { ListaEvento } from './ListaEvento'
+import { AgendaComputador } from './AgendaComputador'
 import { EnviarGrupo } from './EnviarGrupo'
 import { cultosFixos, postosDe, type Fixo } from '../lib/agenda'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
@@ -16,7 +17,7 @@ import { Seletor } from './Seletor'
 
 type Tela = { t: 'lista' } | { t: 'ver'; id: string } | { t: 'editar'; id?: string; fixo?: Fixo } | { t: 'participacao' }
 
-export function Escalas({ ctx, alvo }: { ctx: Contexto; alvo?: string }) {
+export function Escalas({ ctx, alvo, computador }: { ctx: Contexto; alvo?: string; computador?: boolean }) {
   const [eventos, setEventos] = useState<Evento[] | null>(null)
   const [tela, setTela] = useState<Tela>(alvo ? { t: 'ver', id: alvo } : { t: 'lista' })
   const [erro, setErro] = useState('')
@@ -120,6 +121,21 @@ export function Escalas({ ctx, alvo }: { ctx: Contexto; alvo?: string }) {
   const semEscala = cultosFixos().filter(c => c.inicio > new Date() && !eventos.some(e => new Date(e.inicio).getTime() === c.inicio.getTime()))
   const passados = eventos.filter(e => !futuros.includes(e)).sort((a, b) => b.inicio.localeCompare(a.inicio)).slice(0, 10)
 
+  const historico = passados.length > 0 && <details className="card passados"><summary>Já aconteceram</summary><ul className="lista">{passados.map(e => linha(e, pessoas(e)))}</ul></details>
+
+  if (computador) return (
+    <>
+      <h1>Agenda</h1>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      <div className="acoes">
+        {ctx.podeEscalar && <NoTopo><button className="btn" onClick={() => ir({ t: 'editar' })}>+ Novo evento</button></NoTopo>}
+        <button className="btn btn-sec" onClick={() => ir({ t: 'participacao' })}>Participação</button>
+      </div>
+      <AgendaComputador ctx={ctx} eventos={eventos} fixos={semEscala} nomes={nomes} ver={id => ir({ t: 'ver', id })} montar={a => ir({ t: 'editar', ...a })} />
+      {historico}
+    </>
+  )
+
   return (
     <>
       <h1>Escalas</h1>
@@ -144,7 +160,7 @@ export function Escalas({ ctx, alvo }: { ctx: Contexto; alvo?: string }) {
             : <div className="evento">{corpo}</div>}</li>
         })}</ul>
       </>}
-      {passados.length > 0 && <details className="card passados"><summary>Já aconteceram</summary><ul className="lista">{passados.map(e => linha(e, pessoas(e)))}</ul></details>}
+      {historico}
     </>
   )
 }
