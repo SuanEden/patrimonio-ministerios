@@ -250,7 +250,7 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
                   {acumula(m).map(c => <span key={c} className="et">Também {c.toLowerCase()}</span>)}
                   {separarFuncoes(m.funcao).map(f => <span key={f} className="et et-funcao">{f}</span>)}
                   {!m.ativo && <span className="selo selo-neutro">Inativo</span>}
-                  {!m.user_id && <span className="selo selo-aviso">Aguardando primeiro acesso</span>}
+                  {!m.user_id && <span className="selo selo-aviso" title="Aguardando primeiro acesso">Sem 1º acesso</span>}
                 </span>
               </span>
               <span className="seta" aria-hidden="true">›</span>
