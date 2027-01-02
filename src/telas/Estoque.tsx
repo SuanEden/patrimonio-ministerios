@@ -1,6 +1,6 @@
 import { useMiniaturas } from '../lib/miniaturas'
 import { Miniatura } from './Miniatura'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import type { Contexto, Vista } from '../lib/contexto'
 import type { Equipamento } from '../lib/tipos'
 import { combinaBusca, estadoGarantia, estoqueBaixo, moeda, rotuloSituacao, SITUACAO } from '../lib/formato'
@@ -21,19 +21,19 @@ import { Formulario } from './Formulario'
 import { SeloGarantia, SeloSituacao } from './Selos'
 import { Seletor } from './Seletor'
 
-export function Estoque({ ctx, vista, setVista }: { ctx: Contexto; vista: Vista; setVista: (v: Vista) => void }) {
+export function Estoque({ ctx, vista, setVista, ferramentas }: { ctx: Contexto; vista: Vista; setVista: (v: Vista) => void; ferramentas?: ReactNode }) {
   if (vista.t === 'detalhe') {
     const e = ctx.equipamentos.find(x => x.id === vista.id)
     if (e) return <Detalhe key={e.id} ctx={ctx} e={e} setVista={setVista} lido={vista.lido} />
     return <div className="card"><p>Equipamento não encontrado.</p><button className="btn btn-sec" onClick={() => setVista({ t: 'lista' })}>Voltar</button></div>
   }
   if (vista.t === 'form') return <Formulario ctx={ctx} vista={vista} setVista={setVista} />
-  return <Lista ctx={ctx} setVista={setVista} inicial={vista} />
+  return <Lista ctx={ctx} setVista={setVista} inicial={vista} ferramentas={ferramentas} />
 }
 
 type Filtro = 'todos' | 'garantia' | 'baixo'
 
-function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista) => void; inicial: Extract<Vista, { t: 'lista' }> }) {
+function Lista({ ctx, setVista, inicial, ferramentas }: { ctx: Contexto; setVista: (v: Vista) => void; inicial: Extract<Vista, { t: 'lista' }>; ferramentas?: ReactNode }) {
   const computador = useComputador()
   // Em tela larga: cartões (padrão) ou lista, com o item escolhido ao lado.
   const largo = computador && (window.matchMedia?.('(min-width: 900px)').matches ?? false)
@@ -85,6 +85,7 @@ function Lista({ ctx, setVista, inicial }: { ctx: Contexto; setVista: (v: Vista)
       <div className="titulo-linha titulo-estoque">
         <h1>{largo ? 'Patrimônio' : 'Estoque'}</h1>
         {largo && <div className="segmentos" role="group" aria-label="Visão">{([['cartoes', 'Cartões'], ['lista', 'Lista']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={visao === k} onClick={() => { setVisao(k); localStorage.setItem('patrimonio-visao', k) }}>{r}</button>)}</div>}
+        {ferramentas}
         {ctx.podeEditar && <button className="btn so-celular" onClick={() => setVista({ t: 'form' })}>+ Novo<span className="so-computador"> equipamento</span></button>}
       </div>
       <div className="filtros card">

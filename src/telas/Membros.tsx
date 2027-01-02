@@ -125,6 +125,13 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
   const abrirFicha = (id: string) => { setErro(''); setAberto(id) }
   const fecharFicha = () => setAberto('-')
 
+  // No computador, os filtros da equipe ficam junto da contagem; o título fica só com as três abas.
+  const filtrosNaBarra = largo && ver === 'lista' && !(todos && geral && !ctx.offline)
+  const filtros = <>
+        {ver === 'lista' && geral && !ctx.offline && <div className="segmentos" role="group" aria-label="De qual ministério">{([[false, ctx.vinculo.ministerio.nome], [true, 'Todos os ministérios']] as const).map(([k, r]) => <button key={r} type="button" aria-pressed={todos === k} onClick={() => setTodos(k)}>{r}</button>)}</div>}
+        {ver === 'lista' && !todos && <div className="segmentos visao-membros" role="group" aria-label="Visão">{([['cartoes', 'Cartões'], ['lista', 'Lista']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={visao === k} onClick={() => { setVisao(k); localStorage.setItem('membros-visao', k) }}>{r}</button>)}</div>}
+  </>
+
   async function adicionar(ev: FormEvent) {
     ev.preventDefault()
     setErro(''); setRecado(''); setAcesso(null)
@@ -215,14 +222,14 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
       <h1>Membros</h1>
       <div className="visoes">
         <div className="segmentos" role="group" aria-label="Como ver">{([['lista', 'Equipe'], ['organograma', 'Organograma'], ['cargos', 'Cargos e funções']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={ver === k} onClick={() => setVer(k)}>{r}</button>)}</div>
-        {ver === 'lista' && geral && !ctx.offline && <div className="segmentos" role="group" aria-label="De qual ministério">{([[false, ctx.vinculo.ministerio.nome], [true, 'Todos os ministérios']] as const).map(([k, r]) => <button key={r} type="button" aria-pressed={todos === k} onClick={() => setTodos(k)}>{r}</button>)}</div>}
-        {ver === 'lista' && !todos && <div className="segmentos visao-membros" role="group" aria-label="Visão">{([['cartoes', 'Cartões'], ['lista', 'Lista']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={visao === k} onClick={() => { setVisao(k); localStorage.setItem('membros-visao', k) }}>{r}</button>)}</div>}
+        {!filtrosNaBarra && filtros}
       </div>
       </div>
       {ver === 'lista' && todos && geral && !ctx.offline ? <TodosMembros {...geral} /> : ver === 'cargos' ? <CargosFuncoes membros={ctx.membros} tesoureiro={eTesoureiro} geralDe={m => gerais.get(m.email?.toLowerCase() ?? '') || geralDe(m)} abrir={id => { setVer('lista'); abrirFicha(id) }} /> : ver === 'organograma' ? <Organograma membros={ctx.membros} tesoureiros={ctx.tesoureiros} extra={id => <VidaDoMembro ctx={ctx} membroId={id} abrir={abrir} />} abrirFicha={id => { setVer('lista'); abrirFicha(id) }} /> : <div className={`membros-lado${escolhido ? ' aberta' : ''}${visao === 'cartoes' ? ' em-cartoes' : ''}`}><div className="membros-col">
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
       <div className="membros-barra">
         <p className="muted"><strong>{ctx.membros.length} {ctx.membros.length === 1 ? 'pessoa' : 'pessoas'}</strong>{ctx.ehLider ? ' · toque em alguém para ver e mudar' : ' · só o líder e o coordenador cadastram membros'}</p>
+        {filtrosNaBarra && <div className="membros-filtros">{filtros}</div>}
         {ctx.ehLider && !adicionando && <NoTopo><button type="button" className="btn novo-membro" onClick={() => setAdicionando(true)}>+ Adicionar membro</button></NoTopo>}
       </div>
       <NoTopo lugar="busca"><input type="search" className="busca-membros" aria-label="Buscar pessoa" placeholder="Buscar pessoa por nome, função ou cargo…" value={busca} onChange={e => setBusca(e.target.value)} /></NoTopo>

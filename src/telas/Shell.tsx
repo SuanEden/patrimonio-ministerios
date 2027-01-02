@@ -328,9 +328,9 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {!carregado && !erro && <div className="esqueleto" role="status"><span className="so-leitor">Carregando estoque…</span><i /><i /><i /></div>}
         {!computador && abas}
         <div className="tela" data-dir={dir} key={rota === 'estoque' ? `estoque-${vista.t}` : rota}>
-        {ROTAS_ESTOQUE.includes(rota as AbaEstoque) && (rota !== 'estoque' || vista.t === 'lista') && <AbasEstoque rota={rota} ir={ir} podeImportar={ctx.ehAdmin} soFerramentas />}
+        {ROTAS_ESTOQUE.includes(rota as AbaEstoque) && (rota !== 'estoque' || (!computador && vista.t === 'lista')) && <AbasEstoque rota={rota} ir={ir} podeImportar={ctx.ehAdmin} soFerramentas />}
         {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} veCaixa={veCaixa} ajustes={() => ir('mais')} />}
-        {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} />}
+        {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} ferramentas={computador && <AbasEstoque rota={rota} ir={ir} podeImportar={ctx.ehAdmin} soFerramentas />} />}
         {rota === 'completar' && <Completar ctx={ctx} abrir={abrir} />}
         {rota === 'membros' && <Membros key={`m${alvo?.n ?? 0}`} alvo={alvo?.tipo === 'pessoa' ? alvo.id : undefined} ctx={ctx} abrir={abrir} geral={pastor ? { vinculos, abrirMinisterio: (id, membroId) => { setFicha(membroId); trocar(id) }, ficha, fichaAberta: () => setFicha('') } : undefined} />}
         {rota === 'locais' && <Locais ctx={ctx} />}

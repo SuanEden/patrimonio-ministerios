@@ -1649,3 +1649,22 @@ input[type='checkbox'], input[type='radio'] { accent-color: #2e6f73; }
   .topo > .abas-area { flex: none; flex-wrap: nowrap; margin: 0; }
   .topo > .busca-global, .topo > .topo-busca { min-width: 170px; }
 }
+
+/* Ferramentas na linha do título do Patrimônio */
+.titulo-estoque > .menu-estoque { margin: 0 0 0 auto; }
+
+/* A ficha é sempre um menu lateral próprio no computador: nunca passa por cima das abas */
+@media (min-width: 900px) {
+  .conteudo:has(.membros-lado.aberta .ficha-lateral) { padding-right: calc(clamp(330px, 30vw, 400px) + 24px); }
+  .membros-lado.aberta, .membros-lado.aberta.em-cartoes { grid-template-columns: minmax(0, 1fr); }
+  .membros-lado .ficha-lateral { position: fixed; z-index: 30; top: 12px; right: 12px; bottom: 12px; width: clamp(330px, 30vw, 400px); max-height: none; box-shadow: 0 30px 60px -30px rgba(10, 30, 40, .55); }
+  .membros-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .membros-barra > p { margin: 0; }
+  .membros-filtros { display: flex; flex-wrap: wrap; gap: 10px; }
+  .membros-filtros .segmentos button { padding-inline: 11px; }
+}
+@media (min-width: 900px) and (min-height: 761px) {
+  .membros-lado .ficha-lateral { display: flex; flex-direction: column; overflow: hidden; }
+  .membros-lado .ficha-lateral > :is(header, .ficha-abas, footer) { flex: none; }
+  .membros-lado .ficha-conteudo { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
+}
