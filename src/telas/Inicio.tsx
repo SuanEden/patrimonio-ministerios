@@ -129,7 +129,7 @@ export function Inicio({ ctx, abrir, ir, ajustes, veCaixa }: { ctx: Contexto; ab
 
   const cartoes = [
     { area: 'Agenda', icone: 'escalas' as const, valor: proximo ? `${semana(new Date(proximo.inicio))} ${hora(new Date(proximo.inicio))}` : 'Livre', texto: proximo?.nome ?? 'nenhum evento marcado', alerta: semResposta ? `${semResposta} sem resposta` : '', forte: true, tocar: () => ir('escalas') },
-    { area: 'Pessoas', icone: 'membros' as const, valor: String(ativos.length), texto: 'na equipe', alerta: semAcesso ? `${semAcesso} sem 1º acesso` : '', forte: false, tocar: () => ir('membros') },
+    { area: 'Membros', icone: 'membros' as const, valor: String(ativos.length), texto: 'na equipe', alerta: semAcesso ? `${semAcesso} sem 1º acesso` : '', forte: false, tocar: () => ir('membros') },
     ...(ctx.algumEquip ? [{ area: 'Patrimônio', icone: 'estoque' as const, valor: `${prontos} de ${pat.length}`, texto: 'itens prontos', alerta: urgentes ? `${urgentes} atrasado${urgentes > 1 ? 's' : ''}` : '', forte: true, tocar: () => ir('estoque') }] : []),
     ...(veCaixa ? [{ area: 'Caixa', icone: 'caixa' as const, valor: saldo === null ? '…' : moeda(saldo), texto: 'saldo do ministério', alerta: orcamentos ? `${orcamentos} orçamento${orcamentos > 1 ? 's' : ''} aguardando` : '', forte: false, tocar: () => ir(orcamentos ? 'orcamentos' : 'caixa') }] : []),
   ]

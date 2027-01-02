@@ -69,7 +69,7 @@ const ROTAS: { id: Rota; rotulo: string; barra: boolean }[] = [
 const AREAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
   { titulo: 'Hoje', icone: 'inicio', rotas: ['inicio'] },
   { titulo: 'Agenda', icone: 'escalas', rotas: ['escalas', 'rotinas'] },
-  { titulo: 'Pessoas', icone: 'membros', rotas: ['membros', 'ministerios'] },
+  { titulo: 'Membros', icone: 'membros', rotas: ['membros', 'ministerios'] },
   { titulo: 'Patrimônio', icone: 'estoque', rotas: ['estoque', 'emprestimos'] },
   { titulo: 'Caixa', icone: 'caixa', rotas: ['caixa', 'orcamentos', 'relatorios'] },
 ]
