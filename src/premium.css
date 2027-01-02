@@ -1129,3 +1129,57 @@ fieldset.posto label { flex: 1 0 100%; margin: 0; }
   .login-arte > svg.login-onda { left: auto; right: -1px; top: 0; bottom: 0; width: 90px; height: 100%; }
   .login .login-form { align-self: center; align-content: center; width: min(360px, 100%); }
 }
+
+/* visual novo: painel lateral arredondado, cartões brancos e botões em pílula */
+:root { --tela: #f3efe6; --painel-menu: #0f3d3e; --sombra-cartao: 0 14px 34px -22px rgba(10, 15, 20, .35); }
+:root[data-tema='escuro'] { --tela: #161e2f; --painel-menu: #242f49; --sombra-cartao: 0 14px 34px -22px #000; }
+.shell { background: var(--tela); position: relative; isolation: isolate; }
+.shell::before { content: ''; position: fixed; z-index: -1; width: 300px; height: 300px; left: -130px; top: -130px; border-radius: 50%; background: var(--ouro); }
+.shell .conteudo .card { border-color: transparent; border-radius: 22px; box-shadow: var(--sombra-cartao); }
+.shell .indicadores .card { border-top: 0; }
+.shell .indicadores .icone-caixa { border-radius: 999px; }
+.shell .conteudo :is(.btn, .chip, .selo, input:not([type='checkbox'], [type='radio'], [type='file'], [type='range'])) { border-radius: 999px; }
+.shell .conteudo .proxima-escala { background: var(--painel-menu); box-shadow: var(--sombra-cartao); }
+.shell .conteudo .proxima-escala small { color: #f0a36f; }
+:root[data-tema='escuro'] .shell .conteudo .proxima-escala small { color: var(--ouro); }
+.shell .titulo-inicio::after { display: none; }
+@media (min-width: 761px) {
+  .shell { grid-template-columns: 274px minmax(0, 1fr); }
+  .shell .lateral { margin: 14px 0 14px 14px; top: 14px; height: calc(100svh - 28px); padding: 20px 0 14px 14px; border-radius: 28px; border: 0; background: var(--painel-menu); box-shadow: 0 24px 40px -24px rgba(10, 15, 20, .55); }
+  .shell .lateral > * { margin-right: 14px; }
+  .shell .lateral > :is(.grupo, .pasta, .rodape) { margin-right: 0; }
+  .shell .lateral .marca { border: 0; justify-content: center; padding-bottom: 0; }
+  .shell .lateral > .muted, .shell .lateral .marca + .usuario ~ .muted { text-align: center; }
+  .shell .lateral .usuario { display: grid; justify-items: center; gap: 6px; text-align: center; background: none; padding: 6px 0 10px; border-bottom: 1px solid rgba(255, 255, 255, .12); border-radius: 0; }
+  .shell .lateral .usuario .avatar { width: 64px; height: 64px; font-size: 24px; box-shadow: 0 0 0 3px var(--painel-menu), 0 0 0 5px var(--ouro); margin: 6px 0; }
+  .shell .lateral .usuario strong, .shell .lateral .usuario small { display: block; }
+  .shell .lateral .usuario button { position: absolute; right: 10px; top: 76px; }
+  .shell .lateral .rodape { border: 0; padding-top: 0; }
+  .shell .lateral :is(.grupo, .rodape) > button, .shell .lateral .pasta-titulo, .shell .lateral .pasta-itens button { border-radius: 999px 0 0 999px; min-height: 44px; width: 100%; }
+  .shell .lateral .marca-desliza, .shell .lateral button[aria-current='page'], .shell .lateral .pasta-itens button[aria-current='page'] { background: var(--tela); border-radius: 999px 0 0 999px; box-shadow: none !important; border-left: 0; }
+  .shell .lateral.com-marca button[aria-current='page'], .shell .lateral .com-marca button[aria-current='page'] { background: transparent; }
+  .shell .lateral button[aria-current='page'], .shell .lateral.com-marca button[aria-current='page'] { color: var(--text-strong); }
+  .shell .lateral button[aria-current='page'] .svg { color: var(--ouro); }
+  .shell .conteudo > .topo { background: var(--tela); border: 0; box-shadow: none; }
+  .shell .topo :is(input, .btn) { border-radius: 999px; border-color: transparent; box-shadow: var(--sombra-cartao); }
+}
+@media (max-width: 760px) {
+  .shell::before { display: none; }
+  .shell .conteudo .topo .cabeca { background: var(--painel-menu); border-radius: 26px; padding: 18px 20px; box-shadow: var(--sombra-cartao); }
+  .shell .conteudo .topo .cabeca strong { color: #fff; }
+  .shell .conteudo .topo .cabeca small { color: #b9d4d6; }
+  .shell .conteudo .topo .cabeca .avatar { box-shadow: 0 0 0 3px var(--painel-menu), 0 0 0 5px var(--ouro); }
+  .shell .barra { inset: auto 10px calc(8px + env(safe-area-inset-bottom)) 10px; height: var(--nav-h); padding-bottom: 0; border: 0; border-radius: 26px; background: var(--painel-menu); box-shadow: 0 16px 30px -12px rgba(10, 15, 20, .55); }
+  .shell .barra button { color: #b9d4d6; }
+  .shell .barra button[aria-current='page']:not(.fab) { color: #fff; box-shadow: none; }
+  .shell .barra .fab { background: var(--ouro); color: #fff; box-shadow: 0 0 0 4px var(--tela); border-radius: 999px; }
+  :root[data-tema='escuro'] .shell .barra .fab { color: #161e2f; }
+}
+.shell .conteudo .painel { border-top: 0; }
+.shell .lateral .marca img { box-shadow: 0 0 0 2px var(--ouro); border-radius: 8px; }
+@media (max-width: 760px) {
+  .shell .barra .marca-desliza { background: rgba(255, 255, 255, .16); box-shadow: none; border-radius: 18px; }
+  .shell .barra button[aria-current='page']:not(.fab) { background: transparent; color: #fff; }
+  .shell .barra:not(.com-marca) button[aria-current='page']:not(.fab) { background: rgba(255, 255, 255, .16); border-radius: 18px; }
+  .shell .barra button::after { display: none; }
+}

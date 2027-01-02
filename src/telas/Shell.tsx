@@ -268,6 +268,11 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
     <div className="shell">
       <nav className="lateral" aria-label="Navegação principal">
         <strong className="marca"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />Ministérios</strong>
+        <div className="usuario">
+          <span className="avatar" aria-hidden="true">{inicial}</span>
+          <span><strong>{eu?.nome ?? 'Você'}</strong><small>{cargo}</small></span>
+          <button aria-label="Sair" title="Sair" onClick={() => void sair()}><Icone nome="sair" tamanho={18} /></button>
+        </div>
         {vinculos.length > 1 ? (
           <Seletor aria-label="Ministério" value={atual.ministerio.id} onChange={e => trocar(e.target.value)}>
             {vinculos.map(v => <option key={v.ministerio.id} value={v.ministerio.id}>{v.ministerio.nome}</option>)}
@@ -288,11 +293,6 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         })}
         <div className="rodape">
           <button aria-current={rota === 'mais' ? 'page' : undefined} onClick={() => ir('mais')}><Icone nome="mais" tamanho={19} />Ajustes</button>
-          <div className="usuario">
-            <span className="avatar" aria-hidden="true">{inicial}</span>
-            <span><strong>{eu?.nome ?? 'Você'}</strong><small>{cargo}</small></span>
-            <button aria-label="Sair" title="Sair" onClick={() => void sair()}><Icone nome="sair" tamanho={18} /></button>
-          </div>
         </div>
       </nav>
 
