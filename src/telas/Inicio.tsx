@@ -21,7 +21,7 @@ const semana = (d: Date) => d.toLocaleDateString('pt-BR', { weekday: 'short' }).
 const doisDigitos = (d: Date) => String(d.getDate()).padStart(2, '0')
 const hora = (d: Date) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
-export function Inicio({ ctx, abrir, ir, veCaixa }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'estoque' | 'completar' | 'escalas' | 'membros' | 'caixa' | 'orcamentos') => void; veCaixa: boolean }) {
+export function Inicio({ ctx, abrir, ir, ajustes, veCaixa }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'estoque' | 'completar' | 'escalas' | 'membros' | 'caixa' | 'orcamentos') => void; ajustes: () => void; veCaixa: boolean }) {
   const todos = ctx.equipamentos
   const faltando = incompletos(todos).length
   const pendentes = ctx.podeEditar ? faltaPatrimoniar(todos, ctx.limite) : []
@@ -134,11 +134,17 @@ export function Inicio({ ctx, abrir, ir, veCaixa }: { ctx: Contexto; abrir: (v: 
     ...(veCaixa ? [{ area: 'Caixa', icone: 'caixa' as const, valor: saldo === null ? '…' : moeda(saldo), texto: 'saldo do ministério', alerta: orcamentos ? `${orcamentos} orçamento${orcamentos > 1 ? 's' : ''} aguardando` : '', forte: false, tocar: () => ir(orcamentos ? 'orcamentos' : 'caixa') }] : []),
   ]
 
+  const escalados = [...new Set(proximo?.escalas.filter(s => s.resposta !== 'nao').map(s => s.membro_id))].map(id => ctx.membros.find(x => x.id === id)?.nome ?? 'Alguém')
+  const porConfirmar = [...new Set(proximo?.escalas.filter(s => s.resposta !== 'vai').map(s => s.funcao))]
+
   return (
-    <>
+    <div className="inicio">
       <header className="saudacao">
-        <h1>Olá{primeiroNome && `, ${primeiroNome}`}</h1>
-        <p>{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <div>
+          <h1>Olá{primeiroNome && `, ${primeiroNome}`}</h1>
+          <p><span className="so-cel">{m.nome} · </span>{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        </div>
+        <button type="button" className="avatar so-cel" aria-label="Ajustes e conta" onClick={ajustes}>{primeiroNome[0] ?? '?'}</button>
       </header>
       <div className="resumo-areas">
         {cartoes.map(c => <button key={c.area} type="button" className="card" onClick={c.tocar}>
@@ -155,7 +161,7 @@ export function Inicio({ ctx, abrir, ir, veCaixa }: { ctx: Contexto; abrir: (v: 
             {pendencias.slice(0, todasPendencias ? pendencias.length : 4).map(p => <li key={p.chave}>
               <button type="button" onClick={p.tocar}>
                 <span className="bilhete-dia"><small>{p.topo}</small><b>{p.dia}</b></span>
-                <span className="bilhete-nome"><b>{p.nome}</b><small>{p.texto}</small></span>
+                <span className="bilhete-nome"><b>{p.nome}</b><small>{p.texto}{p.topo && p.topo !== 'novo' && <span className="so-cel"> · {p.topo} {p.dia}</span>}</small></span>
                 <span className="bilhete-meio"><b>{p.quando}</b><small>{p.area}</small></span>
                 <span className={p.forte ? 'bilhete-acao forte' : 'bilhete-acao'}>{p.acao}</span>
               </button>
@@ -169,6 +175,16 @@ export function Inicio({ ctx, abrir, ir, veCaixa }: { ctx: Contexto; abrir: (v: 
           </>}
         </div>
         {proximo && <aside className="painel-proximo" aria-label="Próximo evento">
+          <div className="proximo-cel so-cel">
+            <small>{minha.length ? 'Seu próximo' : 'Próximo'} · {semana(new Date(proximo.inicio))} {doisDigitos(new Date(proximo.inicio))}, {hora(new Date(proximo.inicio))}</small>
+            <button type="button" className="nome-evento" onClick={() => ir('escalas')}>{proximo.nome}</button>
+            <small>{minha.length > 0 && `Você é ${minha.map(s => s.funcao).join(' e ')} · `}{confirmados} de {proximo.escalas.length} confirmados</small>
+            <progress max={proximo.escalas.length || 1} value={confirmados} aria-label="Confirmados" />
+            <div className="caras">
+              {escalados.slice(0, 5).map((n, i) => <i key={i} title={n}>{n[0]}</i>)}
+              {porConfirmar.length > 0 && <small>falta confirmar: {porConfirmar.join(', ')}</small>}
+            </div>
+          </div>
           <div className="par"><div><small>Próximo</small><b>{semana(new Date(proximo.inicio))} {doisDigitos(new Date(proximo.inicio))}</b></div><div><small>Horário</small><b>{hora(new Date(proximo.inicio))}</b></div></div>
           <button type="button" className="nome-evento" onClick={() => ir('escalas')}>{proximo.nome}</button>
           <div className="anel-confirmados" style={{ ['--parte' as string]: `${proximo.escalas.length ? Math.round((confirmados / proximo.escalas.length) * 100) : 0}%` }}><span><b>{confirmados}/{proximo.escalas.length}</b>confirmados</span></div>
@@ -185,6 +201,6 @@ export function Inicio({ ctx, abrir, ir, veCaixa }: { ctx: Contexto; abrir: (v: 
       {!ctx.vinculo.pastor && !ctx.offline && <OutrosMinisterios />}
       {todos.length === 0 && ctx.podeEditar && <div className="card"><p>Comece cadastrando seu primeiro equipamento.</p>
         <button className="btn" onClick={() => abrir({ t: 'form' })}>Cadastrar equipamento</button></div>}
-    </>
+    </div>
   )
 }

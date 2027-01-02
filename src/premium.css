@@ -1292,3 +1292,39 @@ button.avatar { border: 0; cursor: pointer; font: inherit; font-weight: 800; }
   .qr-solto { display: grid; place-items: center; position: fixed; z-index: 20; right: 16px; bottom: calc(var(--nav-h) + 22px + env(safe-area-inset-bottom)); width: 58px; height: 58px; border: 0; border-radius: 50%; background: var(--ouro); color: #fff; box-shadow: 0 12px 24px -8px rgba(10, 15, 20, .6); cursor: pointer; }
   :root[data-tema='escuro'] .qr-solto { color: #161e2f; }
 }
+
+/* Início enxuto no celular */
+.inicio { display: flex; flex-direction: column; gap: 14px; }
+.saudacao { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.so-cel { display: none; }
+@media (max-width: 760px) {
+  .so-cel { display: inline; }
+  .shell:has(.inicio) .cabeca { display: none; }
+  .saudacao .avatar.so-cel { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border: 2px solid var(--ouro); border-radius: 50%; background: #2e6f73; color: #fff; }
+  .saudacao h1::after { display: none; }
+  .hoje-grade { display: contents; }
+  .saudacao { order: -3; }
+  .painel-proximo { order: -2; padding: 20px; gap: 14px; }
+  .resumo-areas { order: -1; }
+  .proximo-cel.so-cel { display: grid; gap: 6px; }
+  .proximo-cel .nome-evento { text-align: left; font-size: 22px; }
+  .proximo-cel small { font-size: 13px; letter-spacing: 0; text-transform: none; }
+  .proximo-cel progress { width: 100%; height: 8px; margin-top: 6px; appearance: none; border: 0; border-radius: 9px; overflow: hidden; background: rgba(255, 255, 255, .15); }
+  .proximo-cel progress::-webkit-progress-bar { background: rgba(255, 255, 255, .15); }
+  .proximo-cel progress::-webkit-progress-value { background: #f0a64a; }
+  .proximo-cel progress::-moz-progress-bar { background: #f0a64a; }
+  .proximo-cel .caras { display: flex; align-items: center; }
+  .proximo-cel .caras i { display: grid; place-items: center; flex: none; width: 30px; height: 30px; margin-right: -7px; border: 2px solid var(--painel-menu); border-radius: 50%; background: #2e6f73; font-style: normal; font-weight: 800; font-size: 12px; }
+  .proximo-cel .caras small { margin-left: 16px; }
+  .painel-proximo .par, .painel-proximo > .nome-evento, .anel-confirmados, .painel-proximo dl, .mais-patrimonio { display: none; }
+  .resposta-painel button:first-child { background: #c6601f; border-color: #c6601f; }
+  .resposta-painel button[aria-pressed='true'] { outline: 3px solid #f0a64a; }
+  .resumo-areas .area i { display: none; }
+  .resumo-areas strong { font-size: 20px; }
+  .resumo-areas em, .resumo-areas em.forte, :root[data-tema='escuro'] .resumo-areas em.forte { margin: 0; padding: 0; background: none; color: var(--muted); }
+  .resumo-areas em.forte, :root[data-tema='escuro'] .resumo-areas em.forte { color: var(--ouro); }
+  .bilhetes button { grid-template-columns: minmax(0, 1fr) auto; min-height: 66px; }
+  .bilhete-dia, .bilhete-acao { display: none; }
+  .bilhetes button::after { content: '›'; color: var(--ouro); font-size: 24px; }
+  .semana { grid-template-columns: 1fr; gap: 8px; }
+}
