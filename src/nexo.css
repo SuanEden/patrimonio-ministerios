@@ -50,7 +50,8 @@ input, select, textarea { transition: border-color .2s ease, box-shadow .2s ease
 .abertura .barrinha::after { content: ''; display: block; width: 40%; height: 100%; background: var(--primary); animation: desliza 1s ease-in-out infinite; }
 
 /* entradas */
-.tela { animation: entra .28s ease both; }
+/* backwards, nunca both: um transform que fica preso na .tela desloca tudo que é position: fixed (a ficha caía sobre as abas) */
+.tela { animation: entra .28s ease backwards; }
 .tela > * + * { margin-top: 14px; }
 .lista > li { animation: entra .3s ease both; }
 .lista > li:nth-child(2) { animation-delay: .04s; }
