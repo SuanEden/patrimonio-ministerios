@@ -7,6 +7,12 @@ export function chaveBinaria(base64url: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(b, c => c.charCodeAt(0))
 }
 
+// Lembranças deste aparelho.
+const DESLIGOU = 'avisos-desligados' // a pessoa tocou em Desligar: não liga de novo sozinho
+const PEDIU = 'avisos-pedidos' // já mostramos o "Permitir" uma vez
+const ler = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
+const marcar = (k: string, v: boolean) => { try { if (v) localStorage.setItem(k, '1'); else localStorage.removeItem(k) } catch { /* sem armazenamento: segue */ } }
+
 async function inscricao() {
   const reg = await navigator.serviceWorker.getRegistration()
   return (await reg?.pushManager.getSubscription()) ?? null
@@ -28,6 +34,7 @@ export async function avisosLigados() {
 }
 
 export async function ligarAvisos() {
+  marcar(DESLIGOU, false)
   if ((await Notification.requestPermission()) !== 'granted') throw new Error('O celular bloqueou os avisos. Libere nas configurações do site e tente de novo.')
   const { publica } = await servidor<{ publica: string }>('chave')
   const reg = await navigator.serviceWorker.ready
@@ -46,6 +53,28 @@ export async function testarAviso() {
   await ligarAvisos() // registra de novo, caso o registro deste aparelho tenha se perdido
   const { enviados } = await servidor<{ enviados: number }>('testar')
   if (!enviados) throw new Error('O aviso não saiu. Desligue e ligue os avisos de novo.')
+}
+
+/**
+ * Avisos ligados por padrão. Com a permissão já dada, registra o aparelho sem perguntar;
+ * sem resposta ainda, o celular exige um toque: pede no primeiro toque, uma vez só.
+ * Devolve a função que cancela a espera.
+ */
+export function ligarSozinho(): () => void {
+  const nada = () => {}
+  if (!temAvisos() || ler(DESLIGOU) || Notification.permission === 'denied') return nada
+  const ligar = () => void ligarAvisos().catch(() => {}) // falhou: o botão em Avisos continua lá
+  if (Notification.permission === 'granted') { ligar(); return nada }
+  if (ler(PEDIU)) return nada
+  const noToque = () => { marcar(PEDIU, true); ligar() }
+  document.addEventListener('click', noToque, { once: true, capture: true })
+  return () => document.removeEventListener('click', noToque, { capture: true })
+}
+
+/** O botão Desligar: vale para este aparelho até a pessoa ligar de novo. */
+export async function desligarPorEscolha() {
+  marcar(DESLIGOU, true)
+  await desligarAvisos()
 }
 
 /** Também usado ao sair da conta, para o próximo usuário do aparelho não receber avisos alheios. */

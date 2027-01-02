@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { avisosLigados, desligarAvisos, ligarAvisos, temAvisos, testarAviso } from '../lib/avisos'
+import { avisosLigados, desligarPorEscolha, ligarAvisos, temAvisos, testarAviso } from '../lib/avisos'
 import { cliente } from '../lib/dados'
 import { lerValor, moeda } from '../lib/formato'
 import { avisar } from '../lib/interacao'
@@ -51,7 +51,7 @@ export function AvisosCelular() {
         <div className="acoes">
           {ligado ? <>
             <button className="btn" disabled={ocupado} onClick={() => void fazer(testarAviso, 'Aviso de teste enviado')}>Mandar um teste</button>
-            <button className="btn btn-sec" disabled={ocupado} onClick={() => void fazer(desligarAvisos, 'Avisos desligados')}>Desligar</button>
+            <button className="btn btn-sec" disabled={ocupado} onClick={() => void fazer(desligarPorEscolha, 'Avisos desligados')}>Desligar</button>
           </> : <button className="btn" disabled={ocupado || ligado === null} onClick={() => void fazer(ligarAvisos, 'Avisos ligados')}>{ocupado ? 'Ligando…' : 'Ligar avisos neste aparelho'}</button>}
         </div>
       </>}

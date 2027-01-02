@@ -8,6 +8,7 @@ import { podeSair, temDigitado } from '../lib/guarda'
 import { useInstalar } from '../lib/instalar'
 import { notarNovos } from '../lib/efeitos'
 import { Marca } from './Marca'
+import { ligarSozinho } from '../lib/avisos'
 import { trocarTema, useComputador } from '../lib/movimento'
 import type { Contexto, Tesoureiro, Vista } from '../lib/contexto'
 import { carregarEmprestimos, carregarEquipamentos, carregarMembros, carregarReservas } from '../lib/dados'
@@ -113,6 +114,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
     if (v) { setLimite(v); salvarCopia('limite', v) }
   }, [])
   useEffect(() => { void carregarLimite() }, [carregarLimite])
+  useEffect(() => ligarSozinho(), [])   // avisos no celular ligados por padrão
   const [verSenha, setVerSenha] = useState(false)
   const [pastas, setPastas] = useState<Record<string, boolean>>({})
   const [offlineDesde, setOfflineDesde] = useState<string | null>(null)
