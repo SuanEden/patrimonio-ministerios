@@ -71,6 +71,9 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
   const [ocupado, setOcupado] = useState(false)
   const [ver, setVer] = useState<'lista' | 'organograma' | 'cargos'>('lista')
   const [aberto, setAberto] = useState(alvo ?? '')
+  // No computador: cartões (padrão) ou lista, com a ficha de alguém sempre ao lado.
+  const [visao, setVisao] = useState(() => localStorage.getItem('membros-visao') === 'lista' ? 'lista' : 'cartoes')
+  const largo = window.matchMedia?.('(min-width: 900px)').matches ?? false
   const [busca, setBusca] = useState('')
   const [adicionando, setAdicionando] = useState(false)
   const [tambem, setTambem] = useState<string[]>([])
@@ -101,7 +104,6 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
   const posso = cargosQuePossoDar(ctx.vinculo.papel, meuGeral)
   // No outro ministério marcado, o meu cargo pode ser diferente.
   const possoEm = cargosQuePossoDar(lidero.find(v => v.ministerio.id === destino)?.papel ?? ctx.vinculo.papel, meuGeral)
-  const escolhido = ctx.membros.find(m => m.id === aberto)
   const eTesoureiro = (m: Membro) => ctx.tesoureiros.some(t => t.membro_id === m.id)
   const geralDe = (m: Membro) => ctx.tesoureiros.some(t => t.geral && !!m.user_id && t.user_id === m.user_id) ? 'Tesoureiro geral' : ''
   // Todos os cargos que a pessoa tem; o cargo geral vem primeiro.
@@ -117,9 +119,11 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
   const acumula = (m: Membro) => m.papel !== 'admin' || !m.ativo ? [] : [...(temCoordenador ? [] : ['Coordenador']), ...(temTesoureiro ? [] : ['Tesoureiro'])]
   const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
   const achados = ctx.membros.filter(m => simples(`${m.nome} ${m.funcao ?? ''} ${cargoDe(m)}`).includes(simples(busca)))
+  // Em tela larga a primeira pessoa já vem aberta; fechar a ficha ('-') deixa só os cartões.
+  const escolhido = ctx.membros.find(m => m.id === aberto) ?? (largo && aberto === '' ? achados[0] : undefined)
   const cargosDe = (m: Membro) => [cargoDe(m), ...acumula(m).map(c => `também ${c}`)].join(' · ')
   const abrirFicha = (id: string) => { setErro(''); setAberto(id) }
-  const fecharFicha = () => setAberto('')
+  const fecharFicha = () => setAberto('-')
 
   async function adicionar(ev: FormEvent) {
     ev.preventDefault()
@@ -209,10 +213,11 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
     <>
       <h1>Membros</h1>
       <div className="visoes">
-        <div className="segmentos" role="group" aria-label="Como ver">{([['lista', 'Lista'], ['organograma', 'Organograma'], ['cargos', 'Cargos e funções']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={ver === k} onClick={() => setVer(k)}>{r}</button>)}</div>
+        <div className="segmentos" role="group" aria-label="Como ver">{([['lista', 'Equipe'], ['organograma', 'Organograma'], ['cargos', 'Cargos e funções']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={ver === k} onClick={() => setVer(k)}>{r}</button>)}</div>
         {ver === 'lista' && geral && !ctx.offline && <div className="segmentos" role="group" aria-label="De qual ministério">{([[false, ctx.vinculo.ministerio.nome], [true, 'Todos os ministérios']] as const).map(([k, r]) => <button key={r} type="button" aria-pressed={todos === k} onClick={() => setTodos(k)}>{r}</button>)}</div>}
+        {ver === 'lista' && !todos && <div className="segmentos visao-membros" role="group" aria-label="Visão">{([['cartoes', 'Cartões'], ['lista', 'Lista']] as const).map(([k, r]) => <button key={k} type="button" aria-pressed={visao === k} onClick={() => { setVisao(k); localStorage.setItem('membros-visao', k) }}>{r}</button>)}</div>}
       </div>
-      {ver === 'lista' && todos && geral && !ctx.offline ? <TodosMembros {...geral} /> : ver === 'cargos' ? <CargosFuncoes membros={ctx.membros} tesoureiro={eTesoureiro} geralDe={m => gerais.get(m.email?.toLowerCase() ?? '') || geralDe(m)} abrir={id => { setVer('lista'); abrirFicha(id) }} /> : ver === 'organograma' ? <Organograma membros={ctx.membros} tesoureiros={ctx.tesoureiros} extra={id => <VidaDoMembro ctx={ctx} membroId={id} abrir={abrir} />} /> : <div className={escolhido ? 'membros-lado aberta' : 'membros-lado'}><div className="membros-col">
+      {ver === 'lista' && todos && geral && !ctx.offline ? <TodosMembros {...geral} /> : ver === 'cargos' ? <CargosFuncoes membros={ctx.membros} tesoureiro={eTesoureiro} geralDe={m => gerais.get(m.email?.toLowerCase() ?? '') || geralDe(m)} abrir={id => { setVer('lista'); abrirFicha(id) }} /> : ver === 'organograma' ? <Organograma membros={ctx.membros} tesoureiros={ctx.tesoureiros} extra={id => <VidaDoMembro ctx={ctx} membroId={id} abrir={abrir} />} /> : <div className={`membros-lado${escolhido ? ' aberta' : ''}${visao === 'cartoes' ? ' em-cartoes' : ''}`}><div className="membros-col">
       {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
       <div className="membros-barra">
         <p className="muted"><strong>{ctx.membros.length} {ctx.membros.length === 1 ? 'pessoa' : 'pessoas'}</strong>{ctx.ehLider ? ' · toque em alguém para ver e mudar' : ' · só o líder e o coordenador cadastram membros'}</p>
@@ -234,7 +239,7 @@ export function Membros({ ctx, abrir, geral, alvo }: { ctx: Contexto; abrir: (v:
       <ul className="lista membros-curtos">
         {achados.map(m => (
           <li key={m.id} className="card membro pessoa">
-            <button type="button" className="pessoa-topo" aria-expanded={m.id === aberto} onClick={() => abrirFicha(m.id)}>
+            <button type="button" className="pessoa-topo" aria-expanded={m.id === escolhido?.id} onClick={() => abrirFicha(m.id)}>
               <span className="pessoa-letras" style={{ background: corDe(m.nome) }} aria-hidden="true">{iniciais(m.nome)}</span>
               <span className="linha-corpo">
                 <strong>{m.nome}{m.id === ctx.vinculo.membroId ? ' (você)' : ''}</strong>
