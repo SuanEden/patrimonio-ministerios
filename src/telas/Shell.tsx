@@ -1,5 +1,4 @@
 import { Locais } from './Locais'
-import { MenuSecao } from './MenuSecao'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CARGO_GERAL, PAPEL } from '../lib/formato'
 import { APP_URL } from '../lib/app'
@@ -80,10 +79,6 @@ const ABA: Partial<Record<Rota, string>> = { estoque: 'Itens', emprestimos: 'Res
 
 /** Pastas do "Mais" no celular. */
 
-/** Telas da pasta "Ministério". No celular, são escolhidas pelo botão no canto direito. */
-const ROTAS_MINISTERIO: Rota[] = ['membros', 'escalas', 'rotinas', 'ministerios']
-/** Telas da pasta "Dinheiro". */
-const ROTAS_DINHEIRO: Rota[] = ['caixa', 'orcamentos']
 const PASTAS: { titulo: string; icone: NomeIcone; rotas: Rota[] }[] = [
   // "agenda" é a outra metade de "Reservas e empréstimos"
   { titulo: 'Estoque', icone: 'estoque', rotas: ['estoque', 'emprestimos'] },
@@ -266,10 +261,8 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const titulo = ROTAS.find(r => r.id === rota)?.rotulo ?? ''
   // O topo segue a aba: nas telas de itens oferece equipamento; nas outras, o que a própria tela cria.
   const telaDeItens = !['membros', 'ministerios', 'escalas', 'rotinas', 'caixa', 'orcamentos', 'mais'].includes(rota)
-  const noBarra = ['inicio', 'estoque', 'escanear', 'membros', 'mais']
   const rotulo = (id: Rota) => ROTAS.find(r => r.id === id)!.rotulo
   const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor) && (id !== 'caixa' || veCaixa))
-  const marcada = (id: Rota) => rota === id || (id === 'estoque' && ROTAS_ESTOQUE.includes(rota as AbaEstoque))
   return (
     <div className="shell">
       <nav className="lateral" aria-label="Navegação principal">
@@ -304,7 +297,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           {computador && seta}
           <div className="cabeca">
             <div><small>Ministério · {cargo}</small><strong>{atual.ministerio.nome}</strong></div>
-            <span className="avatar" aria-hidden="true">{inicial}</span>
+            <button type="button" className="avatar" aria-label="Ajustes e conta" onClick={() => ir('mais')}>{inicial}</button>
           </div>
           {telaDeItens && <BuscaGlobal itens={equipamentos} membros={membros} ministerioId={atual.ministerio.id} aoEscolher={a => {
             if (a.tipo === 'item') return abrir({ t: 'detalhe', id: a.id })
@@ -324,7 +317,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {erro && <p className="erro" role="alert">{erro} <button className="link" onClick={() => void recarregar()}>Tentar de novo</button></p>}
         {aviso && <p className="erro" role="alert">{aviso}</p>}
         {!carregado && !erro && <div className="esqueleto" role="status"><span className="so-leitor">Carregando estoque…</span><i /><i /><i /></div>}
-        {computador && (() => {
+        {(() => {
           const aqui = DENTRO_DE[rota] ?? rota
           const rotas = permitidas(AREAS.find(a => a.rotas.includes(aqui))?.rotas ?? [])
           return rotas.length > 1 && <nav className="abas-area no-print" aria-label="Telas desta área">
@@ -332,11 +325,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           </nav>
         })()}
         <div className="tela" data-dir={dir} key={rota === 'estoque' ? `estoque-${vista.t}` : rota}>
-        {ROTAS_ESTOQUE.includes(rota as AbaEstoque) && (rota !== 'estoque' || vista.t === 'lista') && <AbasEstoque rota={rota} ir={ir} podeImportar={ctx.ehAdmin} soFerramentas={computador} />}
-        {!computador && ROTAS_MINISTERIO.includes(rota) && <MenuSecao nome="Menu do ministério" rota={rota} ir={ir}
-          opcoes={permitidas(ROTAS_MINISTERIO).map(id => ({ id, rotulo: id === 'membros' ? 'Membros' : id === 'ministerios' ? 'Todos os ministérios' : rotulo(id) }))} />}
-        {!computador && ROTAS_DINHEIRO.includes(rota) && <MenuSecao nome="Menu do dinheiro" rota={rota} ir={ir}
-          opcoes={permitidas(ROTAS_DINHEIRO).map(id => ({ id, rotulo: rotulo(id) }))} />}
+        {ROTAS_ESTOQUE.includes(rota as AbaEstoque) && (rota !== 'estoque' || vista.t === 'lista') && <AbasEstoque rota={rota} ir={ir} podeImportar={ctx.ehAdmin} soFerramentas />}
         {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} veCaixa={veCaixa} />}
         {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} />}
         {rota === 'completar' && <Completar ctx={ctx} abrir={abrir} />}
@@ -359,15 +348,15 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {rota === 'mais' && (
           <>
           <div className="ajustes">
-            <h1>{computador ? 'Ajustes' : 'Mais'}</h1>
+            <h1>Ajustes</h1>
             <section className="card perfil" aria-label="Seu perfil">
               <span className="avatar" aria-hidden="true">{inicial}</span>
               <div><strong>{eu?.nome ?? 'Você'}</strong><span>{cargo} · {atual.ministerio.nome}</span></div>
             </section>
-            {!computador && PASTAS.filter(p => p.titulo !== 'Estoque' && p.titulo !== 'Ministério' && permitidas(p.rotas).some(id => !noBarra.includes(id))).map(p => (
+            {!computador && !veCaixa && PASTAS.filter(p => p.titulo === 'Dinheiro' || p.titulo === 'Análises').map(p => (
               <section key={p.titulo} aria-label={p.titulo}>
                 <h2 className="secao-titulo menu-grupo">{p.titulo}</h2>
-                <ul className="menu-blocos">{permitidas(p.rotas).filter(id => !noBarra.includes(id)).map(id => <li key={id}><button className="linha" onClick={() => ir(id)}>
+                <ul className="menu-blocos">{permitidas(p.rotas).map(id => <li key={id}><button className="linha" onClick={() => ir(id)}>
                   <span className="icone-caixa"><Icone nome={id as NomeIcone} /></span><strong>{rotulo(id)}</strong></button></li>)}</ul>
               </section>
             ))}
@@ -394,12 +383,13 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         </div>
       </main>
       {leitor && <Suspense fallback={null}><LeitorJanela siglaPadrao={atual.ministerio.sigla} fechar={() => setLeitor(false)} aoLer={c => { setLeitor(false); abrirCodigo(c) }} /></Suspense>}
+      {!computador && ['inicio', 'estoque'].includes(DENTRO_DE[rota] ?? rota) && (rota !== 'estoque' || vista.t === 'lista') &&
+        <button type="button" className="qr-solto no-print" aria-label="Ler QR" onClick={() => ir('escanear')}><Icone nome="escanear" tamanho={26} /></button>}
       <nav className="barra no-print" aria-label="Navegação principal">
         <Marca />
-        {ROTAS.filter(r => r.barra).map(r => (
-          <button key={r.id} className={r.id === 'escanear' ? 'fab' : undefined} aria-label={r.rotulo}
-            aria-current={marcada(r.id) || (r.id === 'membros' && ROTAS_MINISTERIO.includes(rota)) ? 'page' : undefined} onClick={() => ir(r.id)}>
-            <Icone nome={r.id as NomeIcone} tamanho={r.id === 'escanear' ? 28 : 22} />{r.id !== 'escanear' && r.rotulo}
+        {AREAS.filter(a => a.titulo !== 'Caixa' || veCaixa).map(a => (
+          <button key={a.titulo} aria-current={a.rotas.includes(DENTRO_DE[rota] ?? rota) ? 'page' : undefined} onClick={() => ir(permitidas(a.rotas)[0])}>
+            <Icone nome={a.icone} tamanho={22} />{a.titulo}
           </button>
         ))}
       </nav>

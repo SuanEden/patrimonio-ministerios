@@ -1280,3 +1280,15 @@ fieldset.posto label { flex: 1 0 100%; margin: 0; }
   .bilhete-meio { display: block; }
 }
 @media (max-width: 999px) { .painel-proximo { order: -1; } }
+
+/* celular: as 5 áreas na barra, abas no topo e o QR solto */
+.qr-solto { display: none; }
+button.avatar { border: 0; cursor: pointer; font: inherit; font-weight: 800; }
+@media (max-width: 760px) {
+  .shell .barra { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .shell .barra button:not(.fab) { margin-inline: 3px; font-size: 10.5px; }
+  .abas-area { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 2px; }
+  .abas-area .chip { flex: none; }
+  .qr-solto { display: grid; place-items: center; position: fixed; z-index: 20; right: 16px; bottom: calc(var(--nav-h) + 22px + env(safe-area-inset-bottom)); width: 58px; height: 58px; border: 0; border-radius: 50%; background: var(--ouro); color: #fff; box-shadow: 0 12px 24px -8px rgba(10, 15, 20, .6); cursor: pointer; }
+  :root[data-tema='escuro'] .qr-solto { color: #161e2f; }
+}
