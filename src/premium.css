@@ -1642,3 +1642,10 @@ input[type='checkbox'], input[type='radio'] { accent-color: #2e6f73; }
 @media (max-width: 599px) { .ficha-conteudo .caixinhas label { gap: 3px; padding-inline: 2px; font-size: 11px; } .ficha-conteudo .caixinhas input { width: 12px; height: 12px; } }
 
 .ag-controles .ag-participacao { width: auto; min-height: 40px; padding-inline: 18px; }
+
+/* Abas da área dentro da barra de cima */
+@media (min-width: 761px) {
+  .conteudo > .topo { flex-wrap: wrap; }
+  .topo > .abas-area { flex: none; flex-wrap: nowrap; margin: 0; }
+  .topo > .busca-global, .topo > .topo-busca { min-width: 170px; }
+}

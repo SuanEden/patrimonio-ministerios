@@ -263,6 +263,14 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
   const telaDeItens = !['membros', 'ministerios', 'escalas', 'rotinas', 'caixa', 'orcamentos', 'mais'].includes(rota)
   const rotulo = (id: Rota) => ROTAS.find(r => r.id === id)!.rotulo
   const permitidas = (ids: Rota[]) => ids.filter(id => (id !== 'importar' || ctx.ehAdmin) && (id !== 'ministerios' || pastor) && (id !== 'caixa' || veCaixa))
+  // As abas da área: no computador sobem para a barra de cima; no celular ficam acima da tela.
+  const abas = (() => {
+          const aqui = DENTRO_DE[rota] ?? rota
+          const rotas = permitidas(AREAS.find(a => a.rotas.includes(aqui))?.rotas ?? [])
+          return rotas.length > 1 && <nav className="abas-area no-print" aria-label="Telas desta área">
+            {rotas.map(id => <button key={id} type="button" className="chip" aria-pressed={aqui === id} onClick={() => ir(id)}>{ABA[id] ?? rotulo(id)}</button>)}
+          </nav>
+        })()
   return (
     <div className="shell">
       <nav className="lateral" aria-label="Navegação principal">
@@ -295,6 +303,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {!computador && seta}
         <div className="topo no-print">
           {computador && seta}
+          {computador && abas}
           <div className="cabeca">
             <div><small>Ministério · {cargo}</small><strong>{atual.ministerio.nome}</strong></div>
             <button type="button" className="avatar" aria-label="Ajustes e conta" onClick={() => ir('mais')}>{inicial}</button>
@@ -317,13 +326,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
         {erro && <p className="erro" role="alert">{erro} <button className="link" onClick={() => void recarregar()}>Tentar de novo</button></p>}
         {aviso && <p className="erro" role="alert">{aviso}</p>}
         {!carregado && !erro && <div className="esqueleto" role="status"><span className="so-leitor">Carregando estoque…</span><i /><i /><i /></div>}
-        {(() => {
-          const aqui = DENTRO_DE[rota] ?? rota
-          const rotas = permitidas(AREAS.find(a => a.rotas.includes(aqui))?.rotas ?? [])
-          return rotas.length > 1 && <nav className="abas-area no-print" aria-label="Telas desta área">
-            {rotas.map(id => <button key={id} type="button" className="chip" aria-pressed={aqui === id} onClick={() => ir(id)}>{ABA[id] ?? rotulo(id)}</button>)}
-          </nav>
-        })()}
+        {!computador && abas}
         <div className="tela" data-dir={dir} key={rota === 'estoque' ? `estoque-${vista.t}` : rota}>
         {ROTAS_ESTOQUE.includes(rota as AbaEstoque) && (rota !== 'estoque' || vista.t === 'lista') && <AbasEstoque rota={rota} ir={ir} podeImportar={ctx.ehAdmin} soFerramentas />}
         {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} veCaixa={veCaixa} ajustes={() => ir('mais')} />}
