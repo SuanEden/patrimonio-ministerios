@@ -1431,3 +1431,6 @@ button.avatar { border: 0; cursor: pointer; font: inherit; font-weight: 800; }
 .pt-painel { position: sticky; top: 86px; }
 .pt-painel .pt-foto { height: 130px; }
 .pt-painel h2 { margin: 0; color: #fff; font-size: 20px; }
+/* na lista ao lado do item, etiqueta e categoria já aparecem no painel */
+.pt-grade th:nth-child(2), .pt-grade td:nth-child(2), .pt-grade th:nth-child(3), .pt-grade td:nth-child(3) { display: none; }
+.pt-cartoes { padding-bottom: 14px; }

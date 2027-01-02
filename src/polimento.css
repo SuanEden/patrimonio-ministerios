@@ -133,3 +133,19 @@
 @media (prefers-reduced-motion: reduce) {
   .blocos-grupo li, .tela .lista > li, .tela .completar > li, .detalhe .foto, .achado, .visor .mira, .mira i, .nova-versao, .avisos p::before, .atualizou, .nv-caixa, .nv-corpo li, .nv-topo img, .nova-versao img { animation: none !important; }
 }
+
+/* a tela de novidades também ganha vida */
+.nv-caixa { animation: nv-chega .7s cubic-bezier(.2, .9, .25, 1.15) both; }
+.nv-topo > i { animation: nv-abre .9s cubic-bezier(.2, .9, .3, 1) both, nv-respira 3.2s 1.2s ease-in-out infinite; }
+.nv-topo > i:nth-of-type(2) { animation-delay: .12s, 1.5s; }
+.nv-topo > i:nth-of-type(3) { animation-delay: .24s, 1.8s; }
+.nv-topo img { animation: nv-acende .8s .1s cubic-bezier(.2, 1.5, .35, 1) backwards, nv-flutua 3.2s 1s ease-in-out infinite; }
+.nv-corpo h2, .nv-corpo > p { animation: entra .45s .15s both; }
+.nv-corpo .nv-ir { position: relative; overflow: hidden; }
+.nv-corpo .nv-ir::after { content: ''; position: absolute; top: 0; bottom: 0; width: 60px; left: -80px; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); animation: nv-brilho 2.6s 1.2s ease-in-out infinite; }
+@keyframes nv-chega { from { opacity: 0; transform: translateY(70px) scale(.92); } }
+@keyframes nv-abre { from { opacity: 0; transform: scale(.3); } }
+@keyframes nv-respira { 50% { transform: scale(1.06); opacity: .6; } }
+@keyframes nv-flutua { 50% { transform: translateY(-7px); } }
+@keyframes nv-brilho { 0% { left: -80px; } 45%, 100% { left: 110%; } }
+@media (prefers-reduced-motion: reduce) { .nv-caixa, .nv-topo > i, .nv-topo img, .nv-corpo h2, .nv-corpo > p, .nv-corpo .nv-ir::after { animation: none !important; } }
