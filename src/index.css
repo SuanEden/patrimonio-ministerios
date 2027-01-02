@@ -1,17 +1,17 @@
 /* Identidade Deep Indigo (herdada do Patrimônio 1.x): tokens únicos do app. */
 :root {
-  --bg: #f5f7fb; --surface: #fff; --sidebar: #0f2038; --text: #202d3d; --text-strong: #0f2038;
-  --muted: #738194; --border: #e2e8ef; --primary: #1f4e8c; --primary-hover: #173c6e; --primary-soft: #e7eefa;
-  --accent: #6c9edf; --success: #21866c; --success-soft: #e5f4ee; --warning: #ad7428; --warning-soft: #fff3df;
+  --bg: #f7f2e9; --surface: #fff; --sidebar: #0f3d3e; --text: #17222a; --text-strong: #0a0f14;
+  --muted: #738194; --border: #e6ded0; --primary: #2e6f73; --primary-hover: #0f3d3e; --primary-soft: #e0eeee;
+  --accent: #7fb3b8; --success: #21866c; --success-soft: #e5f4ee; --warning: #ad7428; --warning-soft: #fff3df;
   --danger: #bf5368; --danger-soft: #fbecef; --info: #3976ad; --info-soft: #eaf2fb;
   --radius: 14px; --control: 44px; --gutter: 16px; --nav-h: 72px;
-  --focus: 0 0 0 3px rgba(108, 158, 223, .35);
+  --focus: 0 0 0 3px rgba(127, 179, 184, .45);
   color-scheme: light;
   font-family: 'DM Sans', system-ui, sans-serif; color: var(--text); background: var(--bg);
 }
 :root[data-tema='escuro'] {
-  --bg: #111a25; --surface: #1b2635; --sidebar: #0d1520; --text: #e9f0fa; --text-strong: #f5f9ff;
-  --muted: #aab8ca; --border: #344153; --primary: #a1c1ea; --primary-hover: #b6cfef; --primary-soft: #26374e;
+  --bg: #161e2f; --surface: #242f49; --sidebar: #161e2f; --text: #e9f0fa; --text-strong: #f5f9ff;
+  --muted: #aab8ca; --border: #384358; --primary: #ffa586; --primary-hover: #ffbea8; --primary-soft: #384358;
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -21,7 +21,7 @@ button, input, select, textarea { font: inherit; }
 input, select, textarea { font-size: 16px; min-height: var(--control); border: 1px solid var(--border); border-radius: 12px; padding: 0 14px; background: var(--surface); color: var(--text); width: 100%; }
 :focus-visible { outline: none; box-shadow: var(--focus); }
 .btn { min-height: var(--control); border: 0; border-radius: 12px; padding: 0 18px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; }
-:root[data-tema='escuro'] .btn:not(.btn-sec) { color: #111a25; }
+:root[data-tema='escuro'] .btn:not(.btn-sec) { color: #161e2f; }
 .btn:hover { background: var(--primary-hover); }
 .btn:disabled { opacity: .6; cursor: progress; }
 .btn-sec { background: var(--surface); color: var(--primary); border: 1px solid var(--border); }
@@ -49,7 +49,7 @@ input, select, textarea { font-size: 16px; min-height: var(--control); border: 1
   .barra { display: none; }
   .lateral { display: flex; flex-direction: column; gap: 4px; background: var(--sidebar); color: #c9d6e6; padding: 22px 16px; position: sticky; top: 0; height: 100svh; }
   .lateral button { background: none; border: 0; color: inherit; text-align: left; min-height: 42px; padding: 0 12px; border-radius: 10px; font-weight: 600; cursor: pointer; display: flex; gap: 10px; align-items: center; }
-  .lateral button[aria-current='page'] { background: #2e4159; color: #fff; }
+  .lateral button[aria-current='page'] { background: #384358; color: #fff; }
   .conteudo { padding: 28px 32px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

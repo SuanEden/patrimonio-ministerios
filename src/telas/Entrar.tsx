@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { erroDoEnvio, erroDoLink, lerAcesso } from '../lib/acesso'
 import { supabase } from '../lib/supabase'
+import { ArteEntrada } from './ArteEntrada'
 
 export function Entrar() {
   const [email, setEmail] = useState('')
@@ -54,10 +55,10 @@ export function Entrar() {
   }
 
   return (
-    <main className="centro">
-      <form className="form card" onSubmit={enviar}>
-        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={48} height={48} />
-        <h1>Ministérios</h1>
+    <main className="login">
+      <ArteEntrada />
+      <form className="form login-form" onSubmit={enviar}>
+        <h1>Entrar</h1>
         <p className="muted">{porLink ? 'Enviaremos um link de acesso para o e-mail cadastrado. Depois de entrar, crie sua senha em Mais.' : 'Entre com o e-mail cadastrado pelo líder do seu ministério.'}</p>
         <label>
           E-mail
