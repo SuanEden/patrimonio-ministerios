@@ -181,8 +181,8 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
             })}</tbody>
           </table></div>
         ) : (
-          <div className="mi-grade">
-            <ul className="mi-cartoes">{vinculos.map(v => {
+          <div className={vinculos.length <= 2 ? 'mi-grade poucos' : 'mi-grade'}>
+            {vinculos.length > 1 && <ul className="mi-cartoes">{vinculos.map(v => {
               const r = resumo.find(x => x.id === v.ministerio.id)
               return <li key={v.ministerio.id} style={{ ['--cat' as string]: corDe(v.ministerio.nome) }}>
                 <button type="button" className="card" aria-pressed={marcado?.ministerio.id === v.ministerio.id} onClick={() => setEscolha(v.ministerio.id)}>
@@ -190,7 +190,7 @@ export function Ministerios({ vinculos, abrir, aoMudar, meuNome }: { vinculos: V
                   <span><strong>{v.ministerio.nome}</strong><small>{r?.pessoas ?? '—'} {Number(r?.pessoas) === 1 ? 'membro' : 'membros'} · {r?.itens ?? '—'} {Number(r?.itens) === 1 ? 'item' : 'itens'}</small></span>
                 </button>
               </li>
-            })}</ul>
+            })}</ul>}
             {marcado && <aside className="painel-proximo mi-painel" aria-label={`Ministério ${marcado.ministerio.nome}`} style={{ ['--cat' as string]: corDe(marcado.ministerio.nome) }}>
               <header><i aria-hidden="true">{marcado.ministerio.nome.slice(0, 2)}</i><h2>{marcado.ministerio.nome}</h2></header>
               <dl>
