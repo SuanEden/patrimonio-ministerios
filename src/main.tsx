@@ -13,8 +13,7 @@ import { mostrarAtualizacao, vigiarVersao } from './lib/atualizacao'
 
 if (localStorage.getItem('letra') === 'grande') document.documentElement.dataset.letra = 'grande'
 const vista = localStorage.getItem('versao')
-if (vista && vista !== __VERSAO__) mostrarAtualizacao()
-else tocarAbertura()
+if (!vista || vista === __VERSAO__ || !mostrarAtualizacao(vista)) tocarAbertura()
 localStorage.setItem('versao', __VERSAO__)
 if (import.meta.env.PROD) vigiarVersao()
 if (localStorage.getItem('valores') === 'ocultos') document.documentElement.dataset.valores = 'ocultos'

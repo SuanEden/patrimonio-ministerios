@@ -1,36 +1,30 @@
 import { podeSair } from './guarda'
 import { comemorar } from './efeitos'
+import { separarNovidades, type Novidade } from './novidades'
 
-/** Só as mais recentes: a mais nova primeiro. */
-const NOVIDADES = [
-  'Membros: cartões ou lista, organograma com a pessoa ao lado e quadros de cargos e funções',
-  'Agenda no computador: calendário do mês, com opção de ver em lista',
-  'Celular: barra com as 5 áreas e um Início mais simples',
-  'Início novo: resumo das áreas, o que precisa de você e o próximo culto ao lado',
-  'Visual novo: cores, tela de entrada, menus e a chama da igreja como logo',
-  'Novo nome: Ministérios',
-  'Tela “Cargos e funções” e organograma pela ordem de poder',
-  'Histórico de mudanças, cópia de segurança e guia de troca de pastor',
-  'Início com avisos, próximos eventos e o que espera por você',
-  'Uma busca só: item, pessoa ou evento',
-  'Rotinas: conferência, compras, validade, visitas e ocorrências',
-  'Lista de nomes no evento, convidado do Louvor e grupos do WhatsApp',
-]
+const cartoes = (l: Novidade[]) => l.flatMap(n => n.itens).map(([desenho, nome, texto], i) =>
+  `<li style="animation-delay:${0.25 + Math.min(i, 5) * 0.12}s"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${desenho}"/></svg></i><span><b>${nome}</b><small>${texto}</small></span></li>`).join('')
 
-/** Tela mostrada na primeira abertura depois de uma versão nova. */
-export function mostrarAtualizacao() {
+/** Tela mostrada na primeira abertura depois de uma versão com novidades. Devolve false se não há o que contar. */
+export function mostrarAtualizacao(vista: string): boolean {
+  const { novas, antigas } = separarNovidades(vista)
+  if (!novas.length) return false
   const d = document.createElement('div')
   d.className = 'atualizou no-print'
   d.setAttribute('role', 'dialog')
-  d.setAttribute('aria-label', 'O app foi atualizado')
-  d.innerHTML = `<div><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="at-trilho" cx="60" cy="60" r="50"/><circle class="at-volta" cx="60" cy="60" r="50" pathLength="100"/><path class="at-certo" d="M38 62l15 15 30-32" pathLength="100"/></svg>
-<h2><span class="at-antes">Atualizando…</span><span class="at-depois">Atualizado!</span></h2><p>Versão ${__VERSAO__}</p>
-<ul>${NOVIDADES.map((n, i) => `<li style="animation-delay:${1.7 + i * 0.18}s">${n}</li>`).join('')}</ul>
-<button class="btn" type="button">Começar</button></div>`
+  d.setAttribute('aria-label', 'Novidades do app')
+  d.innerHTML = `<div class="nv-caixa"><div class="nv-topo"><span class="nv-selo">NOVIDADE · ${__VERSAO__.replace(/\.0$/, '')}</span><i></i><i></i><i></i><img src="${import.meta.env.BASE_URL}chama.png" alt=""></div>
+<div class="nv-corpo"><h2>${novas[0].titulo}</h2><p>O que mudou para servir melhor no seu ministério</p>
+<ul>${cartoes(novas)}</ul>
+<button class="btn nv-ir" type="button">Vamos lá</button>
+${antigas.length ? '<button class="nv-antes" type="button">Ver novidades anteriores</button>' : ''}</div></div>`
   document.body.append(d)
-  const botao = d.querySelector('button')!
-  botao.onclick = () => { d.classList.add('saindo'); setTimeout(() => d.remove(), 350) }
-  setTimeout(() => { if (d.isConnected) { comemorar(); botao.focus({ preventScroll: true }) } }, 1500)
+  const ir = d.querySelector<HTMLButtonElement>('.nv-ir')!
+  ir.onclick = () => { d.classList.add('saindo'); setTimeout(() => d.remove(), 350) }
+  const antes = d.querySelector<HTMLButtonElement>('.nv-antes')
+  if (antes) antes.onclick = () => { d.querySelector('ul')!.insertAdjacentHTML('beforeend', cartoes(antigas)); antes.remove() }
+  setTimeout(() => { if (d.isConnected) { comemorar(); ir.focus({ preventScroll: true }) } }, 600)
+  return true
 }
 
 /** Com o app aberto, avisa quando sair versão nova e atualiza com um toque. */

@@ -60,23 +60,27 @@
 /* a onda não pode virar mais um item de grade ou linha */
 .btn > .onda-caixa, .acao > .onda-caixa, .chip > .onda-caixa, .linha > .onda-caixa, .bloco > .onda-caixa, .situacoes button > .onda-caixa, .barra button > .onda-caixa { margin: 0; }
 
-/* atualização de versão */
-.atualizou { position: fixed; inset: 0; z-index: 150; overflow: auto; display: flex; flex-direction: column; padding: 24px; text-align: center; color: #fff; background: linear-gradient(150deg, #0f3d3e, #2e6f73); animation: surge .3s ease; transition: opacity .3s, transform .35s; }
+/* novidades da versão nova */
+.atualizou { position: fixed; inset: 0; z-index: 150; overflow: auto; display: flex; padding: 16px; background: rgba(6, 38, 39, .92); animation: surge .3s ease; transition: opacity .3s, transform .35s; }
 .atualizou.saindo { opacity: 0; transform: scale(1.06); pointer-events: none; }
-.atualizou > div { margin: auto; flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 340px; }
-.atualizou > div > * { flex: none; }
-.atualizou svg { width: min(132px, 18vh); fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-.at-trilho { stroke: rgba(255, 255, 255, .15); }
-.at-volta { stroke: #7ee0c0; stroke-dasharray: 100; stroke-dashoffset: 100; transform: rotate(-90deg); transform-origin: center; animation: traco 1.3s .2s cubic-bezier(.5, 0, .3, 1) forwards; }
-.at-certo { stroke: #fff; stroke-dasharray: 100; stroke-dashoffset: 100; animation: traco .4s 1.45s ease-out forwards; }
-.atualizou h2 { margin: 6px 0 0; color: #fff; display: grid; }
-.atualizou h2 span { grid-area: 1 / 1; }
-.at-antes { animation: some .2s 1.5s forwards; }
-.at-depois { opacity: 0; animation: at-surge .4s 1.55s cubic-bezier(.2, .9, .3, 1.6) forwards; }
-.atualizou p { margin: 0; color: #dcecec; }
-.atualizou > div > ul { flex: 0 1 auto; min-height: 96px; overflow-y: auto; list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; width: 100%; text-align: left; }
-.atualizou li { padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, .12); font-size: 14px; animation: entra .4s both; }
-.atualizou .btn { width: 100%; background: #fff; color: #0f3d3e; animation: entra .4s 2.3s both; }
+.nv-caixa { margin: auto; width: 100%; max-width: 440px; overflow: hidden; border-radius: 32px; background: var(--bg); color: var(--text); box-shadow: 0 40px 80px -30px #000; animation: entra .4s both; }
+.nv-topo { position: relative; display: grid; place-items: center; height: clamp(140px, 26vh, 230px); overflow: hidden; background: radial-gradient(circle at 50% 120%, #c6601f 0, #c6601f 18%, #2e6f73 55%, #0f3d3e 100%); }
+.nv-topo > i { position: absolute; left: 50%; top: 50%; width: 170px; aspect-ratio: 1; translate: -50% -50%; border: 1px solid rgba(255, 255, 255, .16); border-radius: 50%; }
+.nv-topo > i:nth-of-type(2) { width: 270px; }
+.nv-topo > i:nth-of-type(3) { width: 380px; }
+.nv-topo img { position: relative; box-sizing: border-box; width: 104px; height: 104px; padding: 18px; object-fit: contain; border: 1px solid rgba(255, 255, 255, .2); border-radius: 30px; background: #0f3d3e; box-shadow: 0 20px 40px -12px #000a; animation: estoura .5s .15s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.nv-selo { position: absolute; top: 16px; left: 16px; padding: 5px 13px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; color: #fff; font-size: 12px; font-weight: 800; }
+.nv-corpo { padding: 22px 22px 20px; text-align: center; }
+.nv-corpo h2 { margin: 0; font-size: 24px; }
+.nv-corpo > p { margin: 6px 0 16px; color: var(--muted); }
+.nv-corpo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+.nv-corpo li { display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 20px; background: var(--surface); animation: entra .4s both; }
+.nv-corpo li > i { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--primary-soft); }
+.nv-corpo li svg { width: 22px; height: 22px; fill: none; stroke: var(--ouro); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nv-corpo li span { display: grid; min-width: 0; }
+.nv-corpo li small { color: var(--muted); font-size: 13px; }
+.nv-corpo .nv-ir { width: 100%; margin-top: 16px; border-radius: 999px; background: #c6601f; border-color: #c6601f; color: #fff; }
+.nv-antes { min-height: 40px; margin-top: 6px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .nova-versao { position: fixed; z-index: 120; left: 12px; right: 12px; bottom: calc(var(--nav-h, 0px) + 16px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 999px; background: #0f3d3e; color: #fff; font-weight: 700; box-shadow: 0 14px 30px -8px rgba(0, 0, 0, .5); animation: sobe .4s cubic-bezier(.2, .9, .3, 1.3); }
 
 /* avisos com "certo" que se desenha */
@@ -102,11 +106,8 @@
 @keyframes bloco { from { opacity: 0; transform: translateY(16px) scale(.9); } }
 @keyframes onda { from { opacity: .16; transform: scale(0); } to { opacity: 0; transform: scale(1); } }
 @keyframes traco { to { stroke-dashoffset: 0; } }
-@keyframes at-surge { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
 @keyframes some { to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .blocos-grupo li, .tela .lista > li, .tela .completar > li, .detalhe .foto, .achado, .visor .mira, .mira i, .nova-versao, .avisos p::before, .atualizou, .atualizou li, .atualizou .btn { animation: none !important; }
-  .at-volta, .at-certo { animation: none !important; stroke-dashoffset: 0; }
-  .at-antes { display: none; } .at-depois { opacity: 1; animation: none !important; }
+  .blocos-grupo li, .tela .lista > li, .tela .completar > li, .detalhe .foto, .achado, .visor .mira, .mira i, .nova-versao, .avisos p::before, .atualizou, .nv-caixa, .nv-corpo li, .nv-topo img { animation: none !important; }
 }
