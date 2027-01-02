@@ -328,7 +328,7 @@ export function Shell({ vinculos, aoMudar }: { vinculos: Vinculo[]; aoMudar: () 
           opcoes={permitidas(ROTAS_MINISTERIO).map(id => ({ id, rotulo: id === 'membros' ? 'Membros' : id === 'ministerios' ? 'Todos os ministérios' : rotulo(id) }))} />}
         {!computador && ROTAS_DINHEIRO.includes(rota) && <MenuSecao nome="Menu do dinheiro" rota={rota} ir={ir}
           opcoes={permitidas(ROTAS_DINHEIRO).map(id => ({ id, rotulo: rotulo(id) }))} />}
-        {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} />}
+        {rota === 'inicio' && carregado && <Inicio ctx={ctx} abrir={abrir} ir={ir} veCaixa={veCaixa} />}
         {rota === 'estoque' && <Estoque ctx={ctx} vista={vista} setVista={abrir} />}
         {rota === 'completar' && <Completar ctx={ctx} abrir={abrir} />}
         {rota === 'membros' && <Membros key={`m${alvo?.n ?? 0}`} alvo={alvo?.tipo === 'pessoa' ? alvo.id : undefined} ctx={ctx} abrir={abrir} geral={pastor ? { vinculos, abrirMinisterio: (id, membroId) => { setFicha(membroId); trocar(id) }, ficha, fichaAberta: () => setFicha('') } : undefined} />}

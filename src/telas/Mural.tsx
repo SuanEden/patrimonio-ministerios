@@ -35,7 +35,8 @@ export function Mural({ ctx, abrir }: { ctx: Contexto; abrir: () => void }) {
     carregarEventos(m.id).then(l => setEventos(lista<Evento>(l))).catch(() => undefined)
   }, [carregar, m.id])
 
-  const semResposta = meus(proximos(eventos), eu).filter(e => e.escalas.some(s => s.membro_id === eu && !s.resposta))
+  // A próxima já aparece no cartão do topo, com os botões.
+  const semResposta = meus(proximos(eventos), eu).slice(1).filter(e => e.escalas.some(s => s.membro_id === eu && !s.resposta))
   const vem = agendaProxima(eventos)
 
   function entendi() { try { localStorage.setItem(chave, '1') } catch { /* sem armazenamento */ } setVisto(true) }

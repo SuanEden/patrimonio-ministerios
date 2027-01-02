@@ -14,10 +14,11 @@ import { alternarValores, useComputador, useContador, valoresOcultos } from '../
 
 interface Alerta { chave: string; id: string; icone: NomeIcone; nome: string; texto: string; selo: string; tom: 'perigo' | 'aviso' }
 
-export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'estoque' | 'emprestimos' | 'inventario' | 'completar' | 'escalas') => void }) {
+export function Inicio({ ctx, abrir, ir, veCaixa }: { ctx: Contexto; abrir: (v: Vista) => void; ir: (r: 'estoque' | 'completar' | 'escalas' | 'membros' | 'caixa') => void; veCaixa: boolean }) {
   const computador = useComputador()
   const todos = ctx.equipamentos
   const faltando = incompletos(todos).length
+  const primeiroNome = ctx.membros.find(m => m.id === ctx.vinculo.membroId)?.nome.split(' ')[0] ?? ''
   const [oculto, setOculto] = useState(valoresOcultos)
   const [todosAlertas, setTodosAlertas] = useState(false)
   const pendentes = ctx.podeEditar ? faltaPatrimoniar(todos, ctx.limite) : []
@@ -64,17 +65,25 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
 
   return (
     <>
-      <h1 className="titulo-inicio">Início</h1>
-      {computador && <p className="hoje">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>}
-      {computador && ctx.algumEquip && <div className="indicadores">
-        {([['Itens cadastrados', todos.length, 'estoque'], ['Disponíveis', disponiveis, 'certo'], ['Emprestados', emUso, 'emprestimos'], ['Em manutenção', manutencao, 'inventario']] as const).map(([rotulo, n, icone]) => (
-          <button key={rotulo} className="card" onClick={() => ir('estoque')}><span className="icone-caixa"><Icone nome={icone} /></span><span><strong>{n}</strong><span className="muted">{rotulo}</span></span></button>
-        ))}
-      </div>}
+      <header className="saudacao">
+        <h1>Olá{primeiroNome && `, ${primeiroNome}`}</h1>
+        <p>{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })} · {ctx.vinculo.ministerio.nome}</p>
+      </header>
+      <div className="inicio-grade">
+        <div className="inicio-principal">
+          {!ctx.offline && ctx.vinculo.membroId && <ProximaEscala ctx={ctx} abrir={() => ir('escalas')} />}
+          <nav className="atalhos-redondos" aria-label="Atalhos">
+            {([['escalas', 'Escalas'], ['estoque', 'Estoque'], ['membros', 'Membros'], ...(veCaixa ? [['caixa', 'Caixa'] as const] : [])] as const).map(([rota, rotulo]) => (
+              <button key={rota} type="button" onClick={() => ir(rota)}><span><Icone nome={rota} /></span>{rotulo}</button>
+            ))}
+          </nav>
+        </div>
+        {!ctx.offline && <Mural ctx={ctx} abrir={() => ir('escalas')} />}
+      </div>
+      {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
+      {ctx.algumEquip && <h2 className="secao-titulo">Patrimônio</h2>}
       <div className="painel">
       <div>
-      {!ctx.offline && ctx.vinculo.membroId && <ProximaEscala ctx={ctx} abrir={() => ir('escalas')} />}
-      {!ctx.offline && <Mural ctx={ctx} abrir={() => ir('escalas')} />}
       {ctx.algumEquip && <section className="panorama" aria-label="Resumo do patrimônio">
         <p>Patrimônio do ministério</p>
         <div className="panorama-valor">
@@ -88,15 +97,6 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
           <button className="f-man" onClick={() => abrir({ t: 'lista', situacao: 'manutencao' })}><span>Em manutenção</span><b>{manutencao}</b></button>
         </div>
       </section>}
-      {ctx.ehAdmin && <Pedidos ministerioId={ctx.vinculo.ministerio.id} />}
-      <div className="acoes-rapidas">
-        {ctx.algumEquip
-          ? <button className="acao" onClick={() => abrir({ t: 'form' })}><Icone nome="mais_item" />Cadastrar</button>
-          : <button className="acao" onClick={() => ir('estoque')}><Icone nome="estoque" />Estoque</button>}
-        <button className="acao" onClick={() => ir('escalas')}><Icone nome="escalas" />Escalas</button>
-        {ctx.algumEquip && <button className="acao" onClick={() => ir('emprestimos')}><Icone nome="emprestimos" />Empréstimos</button>}
-        {ctx.algumEquip && <button className="acao" onClick={() => ir('inventario')}><Icone nome="inventario" />Inventário</button>}
-      </div>
       </div>
       {ctx.algumEquip && ((ctx.podeEditar && faltando > 0) || pendentes.length > 0 || alertas.length > 0 || computador) && <section aria-label="Pendências">
         {ctx.podeEditar && faltando > 0 && <button className="card cadastro atalho-completar" onClick={() => ir('completar')}>
@@ -125,7 +125,7 @@ export function Inicio({ ctx, abrir, ir }: { ctx: Contexto; abrir: (v: Vista) =>
         {computador && alertas.length === 0 && <div className="card linha-vazia"><span className="icone-caixa"><Icone nome="certo" /></span><p className="muted">Tudo em dia: nada atrasado, vencendo ou em falta.</p></div>}
       </section>}
       </div>
-      {ctx.algumEquip && todos.length > 0 && <><Grupos itens={todos} abrir={abrir} completar={ctx.podeEditar ? () => ir('completar') : undefined} /><Painel ctx={ctx} abrir={abrir} /></>}
+      {ctx.algumEquip && todos.length > 0 && <details className="mais-patrimonio"><summary>Ver detalhes do patrimônio</summary><Grupos itens={todos} abrir={abrir} completar={ctx.podeEditar ? () => ir('completar') : undefined} /><Painel ctx={ctx} abrir={abrir} /></details>}
       {!ctx.vinculo.pastor && !ctx.offline && <OutrosMinisterios />}
       {todos.length === 0 && ctx.podeEditar && <div className="card"><p>Comece cadastrando seu primeiro equipamento.</p>
         <button className="btn" onClick={() => abrir({ t: 'form' })}>Cadastrar equipamento</button></div>}

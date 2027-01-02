@@ -58,7 +58,7 @@
 .panorama .situacoes button.f-man b { color: var(--warning); }
 .panorama .situacoes button.f-ok b { color: var(--success); font-size: 14px; }
 /* No computador os indicadores do topo já mostram esses dois números. */
-@media (min-width: 761px) { .panorama .situacoes button.f-uso, .panorama .situacoes button.f-man { display: none; } }
+/* Emprestados e manutenção aparecem também no computador: os indicadores do topo saíram. */
 
 /* Etapa 2: regra do patrimônio, doação e limpeza */
 .aviso-regra { background: color-mix(in srgb, #f5a524 16%, transparent); border-radius: 14px; padding: 12px 14px; margin: 0; }
@@ -1214,4 +1214,32 @@ fieldset.posto label { flex: 1 0 100%; margin: 0; }
   .shell .barra .marca-desliza::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--tela) 16px); }
   .shell .barra .marca-desliza::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--tela) 16px); }
   .shell .barra .fab { align-self: start; }
+}
+
+/* Início: saudação, próxima escala, atalhos redondos e o resto em duas colunas */
+.saudacao h1 { font-size: 28px; }
+.saudacao p { margin: 2px 0 0; color: var(--muted); }
+.saudacao p::first-letter { text-transform: uppercase; }
+.inicio-grade { display: grid; gap: 14px; align-items: start; }
+.inicio-grade > * { margin: 0; min-width: 0; }
+.inicio-principal { display: grid; gap: 14px; }
+.shell .conteudo .proxima-escala { margin: 0; cursor: default; }
+.proxima-abrir { display: grid; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.proxima-resposta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.proxima-resposta button { min-height: var(--control); border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; background: none; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.proxima-resposta button[aria-pressed='true'] { background: var(--ouro); border-color: var(--ouro); }
+:root[data-tema='escuro'] .proxima-resposta button[aria-pressed='true'] { color: #161e2f; }
+.atalhos-redondos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.atalhos-redondos button { display: grid; justify-items: center; gap: 6px; border: 0; background: none; color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.atalhos-redondos span { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--surface); color: var(--primary); box-shadow: var(--sombra-cartao); transition: translate .2s, scale .16s; }
+.atalhos-redondos button:hover span { translate: 0 -2px; }
+.atalhos-redondos button:active span { scale: .92; }
+.mais-patrimonio > summary { min-height: var(--control); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 700; color: var(--primary); }
+.mais-patrimonio > * + * { margin-top: 14px; }
+@media (min-width: 761px) {
+  .inicio-grade { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; }
+  .inicio-principal { grid-column: 1; grid-row: 1; }
+  .inicio-grade:not(:has(> .espera)) .inicio-principal { grid-column: 1 / -1; }
+  .inicio-grade > .espera { grid-column: 2; grid-row: 1; }
+  .inicio-grade > .guia { grid-column: 1 / -1; }
 }
