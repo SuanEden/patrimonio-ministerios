@@ -125,13 +125,9 @@ export function Escalas({ ctx, alvo, computador }: { ctx: Contexto; alvo?: strin
 
   if (computador) return (
     <>
-      <h1>Agenda</h1>
       {erro && <p className="erro" role="alert">{erro}</p>}
-      <div className="acoes">
-        {ctx.podeEscalar && <NoTopo><button className="btn" onClick={() => ir({ t: 'editar' })}>+ Novo evento</button></NoTopo>}
-        <button className="btn btn-sec" onClick={() => ir({ t: 'participacao' })}>Participação</button>
-      </div>
-      <AgendaComputador ctx={ctx} eventos={eventos} fixos={semEscala} nomes={nomes} ver={id => ir({ t: 'ver', id })} montar={a => ir({ t: 'editar', ...a })} />
+      {ctx.podeEscalar && <NoTopo><button className="btn" onClick={() => ir({ t: 'editar' })}>+ Novo evento</button></NoTopo>}
+      <AgendaComputador extra={<button type="button" className="btn btn-sec ag-participacao" onClick={() => ir({ t: 'participacao' })}>Participação</button>} ctx={ctx} eventos={eventos} fixos={semEscala} nomes={nomes} ver={id => ir({ t: 'ver', id })} montar={a => ir({ t: 'editar', ...a })} />
       {historico}
     </>
   )

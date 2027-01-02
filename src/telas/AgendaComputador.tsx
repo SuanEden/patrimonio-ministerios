@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Contexto } from '../lib/contexto'
 import { postosDe, type Fixo } from '../lib/agenda'
 import { diaHora, mensagemEscala, postosDaEscala, proximos, type Evento } from '../lib/escalas'
@@ -14,6 +14,7 @@ const hora = (d: Date) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minut
 const somar = (d: Date, dias: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dias)
 
 interface Props {
+  extra?: ReactNode
   ctx: Contexto
   eventos: Evento[]
   fixos: Fixo[]
@@ -23,7 +24,7 @@ interface Props {
 }
 
 /** No computador: a agenda em mês ou em lista, com o evento escolhido ao lado. */
-export function AgendaComputador({ ctx, eventos, fixos, nomes, ver, montar }: Props) {
+export function AgendaComputador({ extra, ctx, eventos, fixos, nomes, ver, montar }: Props) {
   const [visao, setVisao] = useState<Visao>(() => localStorage.getItem(CHAVE) === 'lista' ? 'lista' : 'mes')
   const [soMinhas, setSoMinhas] = useState(false)
   const [passo, setPasso] = useState(0)
@@ -75,7 +76,8 @@ export function AgendaComputador({ ctx, eventos, fixos, nomes, ver, montar }: Pr
 
   return (
     <>
-      <div className="ag-controles">
+      <div className="ag-controles titulo-linha">
+        <h1>Agenda</h1>
         <div className="chips" role="group" aria-label="Visão da agenda">
           {VISOES.map(([v, r]) => <button key={v} type="button" className="chip" aria-pressed={visao === v} onClick={() => trocar(v)}>{r}</button>)}
         </div>
@@ -88,6 +90,7 @@ export function AgendaComputador({ ctx, eventos, fixos, nomes, ver, montar }: Pr
           <button type="button" className="chip" aria-pressed={soMinhas} onClick={() => setSoMinhas(true)}>Minhas</button>
           <button type="button" className="chip" aria-pressed={!soMinhas} onClick={() => setSoMinhas(false)}>Todas</button>
         </div>
+        {extra}
       </div>
       <div className={item ? 'ag-grade com-painel' : 'ag-grade'}>
         {visao === 'lista' && (daLista.length === 0 ? <p className="card muted">Nenhum evento marcado.</p> : <ul className="card bilhetes">
